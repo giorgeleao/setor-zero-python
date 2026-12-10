@@ -1,0 +1,9 @@
+progresso_setor_zero.json
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+Thumbs.db
+.DS_Store
+
