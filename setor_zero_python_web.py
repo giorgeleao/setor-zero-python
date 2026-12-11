@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Setor Zero - servidor web local com módulos de fases, trilha e evolução da cidade.
+"""Setor Zero - servidor web local com módulos de fases, trilha, álbum e evolução da cidade.
 Salvo em: E:\\Projetos\\setor_zero_python\\setor_zero_python_web.py
 Execução: python setor_zero_python_web.py   ->   http://localhost:8080
 """
@@ -15,10 +15,16 @@ HOST, PORTA = "0.0.0.0", 8080
 BASE_DIR = Path(__file__).parent
 PASTA_FASES = BASE_DIR / "fases"
 ARQUIVO_SAVE = BASE_DIR / "progresso_setor_zero.json"
-ARQUIVO_HTML = BASE_DIR / "index.html"
+ARQUIVO_TRILHA = BASE_DIR / "trilha.html"
+ARQUIVO_FASE = BASE_DIR / "fase.html"
+ARQUIVO_ALBUM = BASE_DIR / "album.html"
+ARQUIVO_INDEX_LEGADO = BASE_DIR / "index.html"
 
-LIMITE_CODIGO = 800      # caracteres
-LIMITE_CORPO = 8192      # bytes
+TAMANHO_BLOCO_SETOR = 50
+META_FASES_INICIAL = 500
+
+LIMITE_CODIGO = 800       # caracteres
+LIMITE_CORPO = 8192       # bytes
 LIMITE_NUMERO = 10 ** 12
 LIMITE_TEXTO = 1000
 LIMITE_PASSOS_LOOP = 200
@@ -36,8 +42,107 @@ CATALOGO_ESTRUTURAS = [
     "Núcleo Metropolitano",
 ]
 
+CATALOGO_SETORES_BASE = [
+    {
+        "codigo": "SETOR 01",
+        "nome": "Setor Zero",
+        "resumo": "Variáveis, tipos, entrada/saída, condicionais e laços.",
+        "tema": "neon_classico",
+    },
+    {
+        "codigo": "SETOR 02",
+        "nome": "Porto das Matrizes",
+        "resumo": "Listas, tabelas, consultas e organização de dados.",
+        "tema": "porto_ciano",
+    },
+    {
+        "codigo": "SETOR 03",
+        "nome": "Vale dos Relés",
+        "resumo": "Automação de fluxos, funções e validação de regras.",
+        "tema": "vale_ambar",
+    },
+    {
+        "codigo": "SETOR 04",
+        "nome": "Cúpula dos Sensores",
+        "resumo": "Leitura de sinais, faixas de tolerância e filtros.",
+        "tema": "cupula_verde",
+    },
+    {
+        "codigo": "SETOR 05",
+        "nome": "Ponte dos Canais",
+        "resumo": "Manipulação de strings, formatos e comunicação.",
+        "tema": "ponte_violeta",
+    },
+    {
+        "codigo": "SETOR 06",
+        "nome": "Núcleo de Rotas",
+        "resumo": "Estruturas aninhadas, busca e tomada de decisão.",
+        "tema": "rotas_rubi",
+    },
+    {
+        "codigo": "SETOR 07",
+        "nome": "Usina de Fluxos",
+        "resumo": "Acumuladores, métricas e processamento contínuo.",
+        "tema": "usina_ouro",
+    },
+    {
+        "codigo": "SETOR 08",
+        "nome": "Observatório Lógico",
+        "resumo": "Diagnóstico de falhas, testes e padrões de código.",
+        "tema": "observatorio_azul",
+    },
+    {
+        "codigo": "SETOR 09",
+        "nome": "Cidadela dos Módulos",
+        "resumo": "Reutilização de funções, organização e clareza.",
+        "tema": "cidadela_esmeralda",
+    },
+    {
+        "codigo": "SETOR 10",
+        "nome": "Horizonte Metropolitano",
+        "resumo": "Integração completa de lógica e expansão da rede.",
+        "tema": "horizonte_magenta",
+    },
+]
+
 TRAVA = threading.Lock()
-TENTATIVAS = {"chave": "", "quantidade": 0}  # contador de dicas em memória
+TENTATIVAS = {"chave": "", "quantidade": 0}
+
+
+def construir_catalogo_setores(total_fases_planejadas):
+    """Gera setores de 50 fases (começando em 500 fases / 10 setores e expansível)."""
+    total_fases = max(META_FASES_INICIAL, int(total_fases_planejadas or 0))
+    qtd_setores = max(len(CATALOGO_SETORES_BASE), (total_fases + TAMANHO_BLOCO_SETOR - 1) // TAMANHO_BLOCO_SETOR)
+    setores = []
+    for idx in range(qtd_setores):
+        inicio = idx * TAMANHO_BLOCO_SETOR + 1
+        fim = (idx + 1) * TAMANHO_BLOCO_SETOR
+        if idx < len(CATALOGO_SETORES_BASE):
+            base = CATALOGO_SETORES_BASE[idx]
+            codigo = base["codigo"]
+            nome = base["nome"]
+            resumo = base["resumo"]
+            tema = base["tema"]
+        else:
+            num_setor = idx + 1
+            codigo = f"SETOR {num_setor:02d}"
+            nome = f"Expansão {num_setor}"
+            resumo = "Novos desafios de lógica e automação no Setor Zero."
+            tema = "expansao_neon"
+        setores.append({
+            "indice": idx,
+            "numero": idx + 1,
+            "codigo": codigo,
+            "nome": nome,
+            "resumo": resumo,
+            "tema": tema,
+            "fase_inicio": inicio,
+            "fase_fim": fim,
+            "total_fases_setor": TAMANHO_BLOCO_SETOR,
+            "carta_id": f"carta_setor_{idx + 1:02d}",
+            "imagem_carta": f"/assets/cartas/setor_{idx + 1:02d}.png",
+        })
+    return setores
 
 
 # ---------- Carregamento automático de fases (fases/fase_XX.py) ----------
@@ -76,6 +181,7 @@ def carregar_fases():
 
 
 FASES = carregar_fases()
+SETORES = construir_catalogo_setores(max(META_FASES_INICIAL, len(FASES)))
 
 
 def _total_missoes_geral():
@@ -87,6 +193,13 @@ def _proximo_numero_fase(num_atual):
         if f["numero"] == num_atual and idx + 1 < len(FASES):
             return FASES[idx + 1]["numero"]
     return None
+
+
+def _setor_da_fase(num_fase):
+    for s in SETORES:
+        if s["fase_inicio"] <= num_fase <= s["fase_fim"]:
+            return s
+    return SETORES[0] if SETORES else None
 
 
 # ---------- Estado e gravação em JSON ----------
@@ -102,11 +215,15 @@ def novo_estado():
         "fases_concluidas": [],
         "fase_selecionada": 1,
         "progresso_por_fase": {},
+        "cartas_desbloqueadas": [],
+        "celebracao_pendente": None,
     }
 
 
 def _normalizar_estado(estado):
-    numeros_validos = [f["numero"] for f in FASES] or [1]
+    numeros_fases_reais = [f["numero"] for f in FASES]
+    max_fase_planejada = SETORES[-1]["fase_fim"] if SETORES else META_FASES_INICIAL
+    numeros_validos = sorted(set(numeros_fases_reais + list(range(1, max_fase_planejada + 1)))) or [1]
     primeira_fase = numeros_validos[0]
 
     concluidas = sorted({
@@ -135,6 +252,18 @@ def _normalizar_estado(estado):
             en = 0
         prog_limpo[chave_f] = {"missoes_concluidas": mc, "energia": en}
 
+    # Mantém registros existentes de outras fases caso já existam no JSON
+    if isinstance(prog_raw, dict):
+        for chave_extra, val_extra in prog_raw.items():
+            if chave_extra not in prog_limpo and isinstance(val_extra, dict):
+                mc_ex = val_extra.get("missoes_concluidas", 0)
+                en_ex = val_extra.get("energia", estado.get("energia", 0))
+                if isinstance(mc_ex, int) and not isinstance(mc_ex, bool):
+                    prog_limpo[chave_extra] = {
+                        "missoes_concluidas": max(0, mc_ex),
+                        "energia": en_ex if (isinstance(en_ex, (int, float)) and not isinstance(en_ex, bool)) else 0,
+                    }
+
     desbloq_raw = estado.get("fase_desbloqueada", primeira_fase)
     if isinstance(desbloq_raw, bool) or not isinstance(desbloq_raw, int):
         desbloq = primeira_fase
@@ -145,6 +274,8 @@ def _normalizar_estado(estado):
         prox = _proximo_numero_fase(f_c)
         if prox is not None:
             desbloq = max(desbloq, prox)
+        elif f_c + 1 <= max_fase_planejada:
+            desbloq = max(desbloq, f_c + 1)
 
     if desbloq not in numeros_validos:
         desbloq = primeira_fase
@@ -155,7 +286,20 @@ def _normalizar_estado(estado):
     else:
         sel = sel_raw
 
-    mc_total = min(_total_missoes_geral(), max(0, int(estado.get("missoes_concluidas", 0))))
+    # Cartas colecionáveis desbloqueadas a cada bloco de 50 fases concluídas
+    cartas_raw = estado.get("cartas_desbloqueadas", [])
+    cartas_set = {
+        int(c) for c in cartas_raw
+        if isinstance(c, int) and not isinstance(c, bool) and 1 <= c <= len(SETORES)
+    }
+    concluidas_set = set(concluidas)
+    for setor in SETORES:
+        fases_do_setor = set(range(setor["fase_inicio"], setor["fase_fim"] + 1))
+        if fases_do_setor.issubset(concluidas_set):
+            cartas_set.add(setor["numero"])
+    cartas_ordenadas = sorted(cartas_set)
+
+    mc_total = max(0, int(estado.get("missoes_concluidas", 0)))
     melhorias = estado.get("melhorias_totais", mc_total)
     if isinstance(melhorias, bool) or not isinstance(melhorias, (int, float)):
         melhorias = mc_total
@@ -170,6 +314,9 @@ def _normalizar_estado(estado):
     estado["melhorias_totais"] = melhorias
     estado["nivel"] = melhorias + 1
     estado["estruturas"] = CATALOGO_ESTRUTURAS[:qtd_estr]
+    estado["cartas_desbloqueadas"] = cartas_ordenadas
+    if estado.get("celebracao_pendente") is not None and not isinstance(estado.get("celebracao_pendente"), dict):
+        estado["celebracao_pendente"] = None
     return estado
 
 
@@ -178,7 +325,7 @@ def carregar():
     try:
         dados = json.loads(ARQUIVO_SAVE.read_text(encoding="utf-8"))
         for chave, padrao in estado.items():
-            if chave in dados and isinstance(dados[chave], type(padrao)):
+            if chave in dados and (padrao is None or isinstance(dados[chave], type(padrao))):
                 estado[chave] = dados[chave]
     except (FileNotFoundError, json.JSONDecodeError, OSError):
         pass
@@ -441,7 +588,7 @@ def executar(codigo, env_inicial):
     return "\n".join(saida), env, arvore
 
 
-# ---------- Conteúdo: introdução e navegação nas fases ----------
+# ---------- Conteúdo: introdução, trilha, álbum e fases ----------
 INTRODUCAO = {
     "titulo": "Introdução: o que é programar?",
     "secoes": [
@@ -468,9 +615,10 @@ INTRODUCAO = {
             ],
         },
         {
-            "titulo": "Trilha de fases, cidade e reinício",
+            "titulo": "Trilha de fases, álbum, cidade e reinício",
             "itens": [
                 ["Trilha de fases", "Ao concluir uma fase, a próxima é desbloqueada automaticamente na trilha."],
+                ["Álbum de setores", "A cada 50 fases concluídas, a cidade se torna uma carta colecionável no álbum e abre um novo setor."],
                 ["Evolução da cidade", "As estruturas e a energia construídas ficam na cidade e crescem até formar uma metrópole."],
                 ["Reiniciar fase", "Recomeça apenas a fase atual e zera as dicas dela, mantendo as melhorias já conquistadas."],
                 ["Reiniciar jogo", "Apaga todo o progresso guardado e volta o Setor Zero do início."],
@@ -502,7 +650,7 @@ def _buscar_fase_por_numero(numero_fase):
     for idx, f in enumerate(FASES):
         if f["numero"] == numero_fase:
             return idx, f
-    return (0, FASES[0]) if FASES else (-1, None)
+    return (-1, None)
 
 
 def _estado_para_missao(estado, fase, pf):
@@ -515,11 +663,32 @@ def _estado_para_missao(estado, fase, pf):
 
 
 def dados_missao(estado):
-    if not FASES:
-        return None
-    _, fase = _buscar_fase_por_numero(estado["fase_selecionada"])
+    num_sel = estado.get("fase_selecionada", 1)
+    _, fase = _buscar_fase_por_numero(num_sel)
+    setor = _setor_da_fase(num_sel)
     if not fase:
-        return None
+        return {
+            "fase_numero": num_sel,
+            "fase_titulo": f"Fase {num_sel} (Em construção)",
+            "setor": setor,
+            "disponivel": False,
+            "numero": 1,
+            "total": 1,
+            "objetivo": "Este módulo ainda está em preparação na expansão do Setor Zero.",
+            "briefing": {
+                "titulo": f"Fase {num_sel} — Expansão do Setor Zero",
+                "secoes": [
+                    {
+                        "titulo": "Status da expansão",
+                        "paragrafos": [
+                            f"Esta fase pertence ao {setor['codigo']} ({setor['nome']}) e ainda não possui arquivo fase_{num_sel:02d}.py cadastrado na pasta fases/.",
+                            "Você pode voltar para a trilha ou visitar o álbum de setores.",
+                        ],
+                    }
+                ],
+            },
+        }
+
     f_num = fase["numero"]
     pf = estado["progresso_por_fase"].get(str(f_num), {"missoes_concluidas": 0, "energia": estado["energia"]})
     m_idx = pf["missoes_concluidas"]
@@ -542,6 +711,8 @@ def dados_missao(estado):
         {
             "fase_numero": f_num,
             "fase_titulo": fase["titulo"],
+            "setor": setor,
+            "disponivel": True,
             "numero": m_idx + 1,
             "total": len(missoes),
             "titulo": m["titulo"],
@@ -556,20 +727,56 @@ def dados_missao(estado):
 
 
 def resumo_trilha(estado):
+    fases_por_num = {f["numero"]: f for f in FASES}
+    concluidas_set = set(estado.get("fases_concluidas", []))
+    desbloq_limite = estado.get("fase_desbloqueada", 1)
+    max_fase = SETORES[-1]["fase_fim"] if SETORES else max(len(FASES), META_FASES_INICIAL)
+
     itens = []
-    for f in FASES:
-        f_num = f["numero"]
-        concluida = f_num in estado["fases_concluidas"]
-        desbloqueada = f_num <= estado["fase_desbloqueada"] or concluida
+    for num in range(1, max_fase + 1):
+        modulo = fases_por_num.get(num)
+        setor = _setor_da_fase(num)
+        concluida = num in concluidas_set
+        desbloqueada = num <= desbloq_limite or concluida
+        titulo = modulo["titulo"] if modulo else f"Desafio do {setor['nome']} #{num}"
+        boas_vindas = modulo["boas_vindas_aria"] if modulo else f"Etapa {num} no {setor['codigo']} — {setor['nome']}."
         itens.append({
-            "numero": f_num,
-            "titulo": f["titulo"],
-            "boas_vindas_aria": f["boas_vindas_aria"],
+            "numero": num,
+            "titulo": titulo,
+            "setor_numero": setor["numero"],
+            "setor_codigo": setor["codigo"],
+            "setor_nome": setor["nome"],
+            "tem_modulo": modulo is not None,
+            "boas_vindas_aria": boas_vindas,
             "desbloqueada": desbloqueada,
             "concluida": concluida,
-            "selecionada": f_num == estado["fase_selecionada"],
+            "selecionada": num == estado.get("fase_selecionada", 1),
         })
     return itens
+
+
+def resumo_album(estado):
+    concluidas_set = set(estado.get("fases_concluidas", []))
+    cartas_set = set(estado.get("cartas_desbloqueadas", []))
+    cartas = []
+    for setor in SETORES:
+        fases_setor = list(range(setor["fase_inicio"], setor["fase_fim"] + 1))
+        feitas_no_setor = sum(1 for n in fases_setor if n in concluidas_set)
+        faltam = max(0, len(fases_setor) - feitas_no_setor)
+        desbloqueada = setor["numero"] in cartas_set or feitas_no_setor >= len(fases_setor)
+        cartas.append({
+            **setor,
+            "fases_concluidas_setor": feitas_no_setor,
+            "fases_faltando": faltam,
+            "desbloqueada": desbloqueada,
+            "status": "CONQUISTADA" if desbloqueada else "EM ABERTO",
+        })
+    return {
+        "total_setores": len(cartas),
+        "desbloqueadas_qtd": sum(1 for c in cartas if c["desbloqueada"]),
+        "cartas": cartas,
+        "celebracao_pendente": estado.get("celebracao_pendente"),
+    }
 
 
 def resposta_estado(estado, **extra):
@@ -577,16 +784,19 @@ def resposta_estado(estado, **extra):
         "estado": estado,
         "missao": dados_missao(estado),
         "trilha": resumo_trilha(estado),
-        "total_fases": len(FASES),
+        "album": resumo_album(estado),
+        "total_fases_carregadas": len(FASES),
+        "total_fases_planejadas": SETORES[-1]["fase_fim"] if SETORES else META_FASES_INICIAL,
         **extra,
     }
 
 
 def enviar_codigo(codigo):
     estado = carregar()
-    if not FASES:
-        return resposta_estado(estado, ok=False, mensagem="Nenhuma fase encontrada na pasta fases/.")
     _, fase = _buscar_fase_por_numero(estado["fase_selecionada"])
+    if not fase:
+        return resposta_estado(estado, ok=False, mensagem="Esta fase ainda não está disponível para execução.")
+
     f_num = fase["numero"]
     chave_pf = str(f_num)
     pf = estado["progresso_por_fase"].setdefault(chave_pf, {"missoes_concluidas": 0, "energia": estado["energia"]})
@@ -624,17 +834,41 @@ def enviar_codigo(codigo):
 
         fase_agora_concluida = pf["missoes_concluidas"] >= len(missoes)
         prox_num = None
+        nova_carta = None
+
         if fase_agora_concluida:
             if f_num not in estado["fases_concluidas"]:
                 estado["fases_concluidas"].append(f_num)
                 estado["fases_concluidas"] = sorted(set(estado["fases_concluidas"]))
-            prox_num = _proximo_numero_fase(f_num)
-            if prox_num is not None:
+
+            max_fase_planejada = SETORES[-1]["fase_fim"] if SETORES else META_FASES_INICIAL
+            prox_candidato = _proximo_numero_fase(f_num)
+            if prox_candidato is None and f_num + 1 <= max_fase_planejada:
+                prox_candidato = f_num + 1
+
+            if prox_candidato is not None:
+                prox_num = prox_candidato
                 estado["fase_desbloqueada"] = max(estado["fase_desbloqueada"], prox_num)
                 estado["progresso_por_fase"].setdefault(
                     str(prox_num), {"missoes_concluidas": 0, "energia": energia_nova}
                 )
                 estado["fase_selecionada"] = prox_num
+
+            setor = _setor_da_fase(f_num)
+            if setor and f_num == setor["fase_fim"]:
+                fases_setor = set(range(setor["fase_inicio"], setor["fase_fim"] + 1))
+                if fases_setor.issubset(set(estado["fases_concluidas"])):
+                    if setor["numero"] not in estado.get("cartas_desbloqueadas", []):
+                        cartas = set(estado.get("cartas_desbloqueadas", []))
+                        cartas.add(setor["numero"])
+                        estado["cartas_desbloqueadas"] = sorted(cartas)
+                    nova_carta = setor
+                    estado["celebracao_pendente"] = {
+                        "setor_numero": setor["numero"],
+                        "codigo": setor["codigo"],
+                        "nome": setor["nome"],
+                        "mensagem": f"Parabéns! Você concluiu {setor['fase_fim']} fases e conquistou a carta {setor['codigo']} — {setor['nome']} no Álbum!",
+                    }
 
         total_mc = 0
         for f in FASES:
@@ -656,6 +890,8 @@ def enviar_codigo(codigo):
             fase_concluida=fase_agora_concluida,
             fase_concluida_numero=f_num if fase_agora_concluida else None,
             proxima_fase_numero=prox_num if fase_agora_concluida else None,
+            carta_conquistada=nova_carta,
+            ir_para_album=nova_carta is not None,
             mensagem=preencher(missao["sucesso"], {"energia": energia_nova}),
         )
 
@@ -704,14 +940,25 @@ def reiniciar_jogo_inteiro():
     return resposta_estado(estado, ok=True, mensagem="Todo o progresso do jogo foi reiniciado.")
 
 
-# ---------- Servidor HTTP ----------
-def _ler_html_pagina():
-    if ARQUIVO_HTML.exists():
-        return ARQUIVO_HTML.read_text(encoding="utf-8")
+def limpar_celebracao():
+    estado = carregar()
+    estado["celebracao_pendente"] = None
+    salvar(estado)
+    return resposta_estado(estado, ok=True)
+
+
+# ---------- Servidor HTTP com rotas separadas ----------
+def _ler_arquivo_html(caminho_html, titulo_padrao, mensagem_padrao):
+    if caminho_html.exists():
+        return caminho_html.read_text(encoding="utf-8")
     return (
         "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'>"
-        "<title>Setor Zero</title></head><body style='background:#07060f;color:#f2f0ff;font-family:sans-serif'>"
-        "<h2>Setor Zero</h2><p>Coloque o arquivo index.html na pasta do projeto para carregar a interface.</p>"
+        f"<title>Setor Zero — {titulo_padrao}</title></head>"
+        "<body style='background:#07060f;color:#f2f0ff;font-family:sans-serif;padding:24px'>"
+        f"<h2>Setor Zero — {titulo_padrao}</h2><p>{mensagem_padrao}</p>"
+        "<p><a href='/trilha' style='color:#19f0ff'>Ir para Trilha</a> | "
+        "<a href='/fase' style='color:#5dff9b'>Ir para Fase</a> | "
+        "<a href='/album' style='color:#ff8ae8'>Ir para Álbum</a></p>"
         "</body></html>"
     )
 
@@ -747,8 +994,23 @@ class Manipulador(BaseHTTPRequestHandler):
 
     def do_GET(self):
         caminho = self.path.split("?", 1)[0]
-        if caminho in ("/", "/index.html"):
-            self._enviar_html(_ler_html_pagina())
+        if caminho in ("/", "/trilha", "/trilha.html"):
+            self._enviar_html(
+                _ler_arquivo_html(ARQUIVO_TRILHA, "Trilha", "Crie trilha.html na pasta do projeto.")
+            )
+            return
+        if caminho in ("/fase", "/fase.html"):
+            self._enviar_html(
+                _ler_arquivo_html(ARQUIVO_FASE, "Fase", "Crie fase.html na pasta do projeto.")
+            )
+            return
+        if caminho in ("/album", "/album.html"):
+            self._enviar_html(
+                _ler_arquivo_html(ARQUIVO_ALBUM, "Álbum", "Crie album.html na pasta do projeto.")
+            )
+            return
+        if caminho == "/index.html" and ARQUIVO_INDEX_LEGADO.exists():
+            self._enviar_html(ARQUIVO_INDEX_LEGADO.read_text(encoding="utf-8"))
             return
         if caminho == "/api/estado":
             with TRAVA:
@@ -804,12 +1066,19 @@ class Manipulador(BaseHTTPRequestHandler):
                 self._enviar_json(200, reiniciar_jogo_inteiro())
                 return
 
+            if caminho == "/api/limpar_celebracao":
+                self._enviar_json(200, limpar_celebracao())
+                return
+
         self._enviar_json(404, {"erro": "Rota não encontrada."})
 
 
 def rodar():
     servidor = ThreadingHTTPServer((HOST, PORTA), Manipulador)
-    print(f"Setor Zero rodando em http://localhost:{PORTA} ({len(FASES)} fases carregadas)")
+    print(
+        f"Setor Zero rodando em http://localhost:{PORTA} "
+        f"({len(FASES)} fases carregadas | {len(SETORES)} setores / {SETORES[-1]['fase_fim']} fases planejadas)"
+    )
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:

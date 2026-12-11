@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setor Zero — Trilha de Fases</title>
+<style>
+:root{
+  --fundo:#070a14;
+  --painel:#0e1424;
+  --painel-2:#121b30;
+  --borda:#213252;
+  --ciano:#25e2ff;
+  --ouro:#f4b740;
+  --verde:#4ce89a;
+  --texto:#eef4ff;
+  --suave:#9cb0cf;
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%;
+  margin:0;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(37,226,255,.09),transparent 42%),
+    radial-gradient(circle at 85% 20%,rgba(244,183,64,.08),transparent 38%),
+    linear-gradient(180deg,#070b16 0%,#090f1e 55%,#060912 100%);
+  color:var(--texto);
+  font-family:"Segoe UI",Arial,sans-serif;
+  overflow:hidden;
+}
+.pagina{
+  height:100vh;
+  display:grid;
+  grid-template-rows:auto auto 1fr auto;
+  gap:12px;
+  padding:14px 20px 14px;
+}
+
+/* Cabeçalho */
+.topo{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  padding-bottom:10px;
+  border-bottom:1px solid #1b2944;
+}
+.marca h1{
+  margin:0;
+  font-size:1.35rem;
+  letter-spacing:2px;
+  color:var(--ciano);
+}
+.marca span{
+  display:block;
+  margin-top:2px;
+  font-size:.74rem;
+  letter-spacing:1.4px;
+  color:var(--suave);
+}
+.acoes{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.btn{
+  background:#121b30;
+  color:var(--texto);
+  border:1px solid #2b426b;
+  border-radius:8px;
+  padding:7px 12px;
+  font-size:.78rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:border-color .16s,transform .14s,background .16s;
+}
+.btn:hover{border-color:var(--ciano);transform:translateY(-1px)}
+.btn.primario{background:var(--ciano);color:#04131c;border-color:var(--ciano);font-weight:700}
+.btn.perigo{border-color:#5a2b3c;color:#ffb4c8;background:#1d111b}
+.btn.perigo:hover{border-color:#ff5c8a}
+.vol_box{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:#121b30;
+  border:1px solid #2b426b;
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:.76rem;
+  color:var(--suave);
+}
+.vol_box input[type="range"]{width:84px;accent-color:var(--ciano);cursor:pointer}
+.vol_box b{color:var(--texto);min-width:34px;text-align:right}
+
+/* Barra de status da trilha */
+.faixa_status{
+  background:linear-gradient(180deg,#0f172a 0%,#0b1221 100%);
+  border:1px solid #233759;
+  border-radius:12px;
+  padding:11px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.faixa_linha1{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.faixa_titulo{
+  font-size:.82rem;
+  font-weight:800;
+  letter-spacing:1.4px;
+  color:var(--ciano);
+}
+.faixa_badge{
+  font-size:.78rem;
+  font-weight:600;
+  color:var(--ouro);
+}
+.faixa_linha2{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:.8rem;
+  color:var(--suave);
+}
+.faixa_linha2 b{color:var(--texto)}
+
+/* Palco central: grade de fases + quadrado lateral do Álbum */
+.palco{
+  display:grid;
+  grid-template-columns:1fr 142px;
+  gap:16px;
+  min-height:0;
+  align-items:stretch;
+}
+.grade_wrap{
+  background:#0a101d;
+  border:1px solid #1c2c49;
+  border-radius:14px;
+  padding:14px;
+  overflow-y:auto;
+  min-height:0;
+}
+.grade_fases{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.card_fase{
+  background:linear-gradient(180deg,#111a2e 0%,#0c1324 100%);
+  border:1.5px solid #213250;
+  border-radius:12px;
+  padding:14px 12px;
+  min-height:112px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  text-align:center;
+  color:var(--texto);
+  cursor:pointer;
+  transition:transform .16s,border-color .16s,box-shadow .16s;
+}
+.card_fase:hover:not(:disabled){
+  transform:translateY(-3px);
+  border-color:var(--ciano);
+  box-shadow:0 6px 20px rgba(37,226,255,.15);
+}
+.card_fase.disponivel{
+  border-color:var(--ouro);
+  box-shadow:0 0 18px rgba(244,183,64,.16);
+}
+.card_fase.concluida{
+  border-color:var(--verde);
+  background:linear-gradient(180deg,#102624 0%,#0b191a 100%);
+}
+.card_fase:disabled{
+  opacity:.46;
+  cursor:not-allowed;
+}
+.fase_num{
+  font-size:.76rem;
+  font-weight:800;
+  letter-spacing:1.3px;
+  color:var(--ciano);
+}
+.fase_tit{
+  font-size:.88rem;
+  font-weight:700;
+  line-height:1.3;
+  color:var(--texto);
+}
+.fase_st{
+  font-size:.71rem;
+  font-weight:700;
+  padding:3px 10px;
+  border-radius:999px;
+  border:1px solid #2f4366;
+  color:var(--suave);
+}
+.card_fase.disponivel .fase_st{
+  border-color:var(--ouro);
+  color:var(--ouro);
+  background:rgba(244,183,64,.1);
+}
+.card_fase.concluida .fase_st{
+  border-color:var(--verde);
+  color:var(--verde);
+  background:rgba(76,232,154,.1);
+}
+
+/* Quadrado lateral do Álbum */
+.lateral_album{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.btn_album_quadrado{
+  width:132px;
+  height:132px;
+  border-radius:16px;
+  border:2px solid var(--ouro);
+  background:linear-gradient(180deg,#181f34 0%,#0f1526 100%);
+  box-shadow:0 0 24px rgba(244,183,64,.2);
+  color:var(--texto);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  cursor:pointer;
+  text-decoration:none;
+  transition:transform .16s,box-shadow .16s,border-color .16s;
+}
+.btn_album_quadrado:hover{
+  transform:translateY(-3px) scale(1.02);
+  border-color:#ffd479;
+  box-shadow:0 0 28px rgba(244,183,64,.35);
+}
+.album_icone{
+  width:38px;
+  height:30px;
+  border-radius:6px;
+  background:linear-gradient(135deg,#ffd36b 0%,#e09526 100%);
+  position:relative;
+  box-shadow:0 3px 10px rgba(244,183,64,.35);
+}
+.album_icone::before{
+  content:"";
+  position:absolute;
+  top:-5px;
+  left:3px;
+  width:16px;
+  height:6px;
+  border-radius:4px 4px 0 0;
+  background:#f4b740;
+}
+.album_rotulo{
+  font-size:.82rem;
+  font-weight:800;
+  letter-spacing:1.4px;
+  color:var(--ouro);
+}
+.album_contador{
+  font-size:.76rem;
+  font-weight:800;
+  padding:2px 10px;
+  border-radius:999px;
+  border:1px solid var(--ouro);
+  color:#ffe39e;
+  background:rgba(244,183,64,.14);
+}
+
+/* Barra inferior da ARIA */
+.aria_barra{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:#0c1322;
+  border:1px solid #1f3252;
+  border-radius:12px;
+  padding:10px 14px;
+}
+.aria_selo{
+  flex:none;
+  padding:8px 10px;
+  border-radius:8px;
+  border:1px solid var(--ciano);
+  background:#091c28;
+  color:var(--ciano);
+  font-weight:800;
+  font-size:.78rem;
+  letter-spacing:1.2px;
+}
+.aria_info{min-width:0}
+.aria_sub{
+  font-size:.72rem;
+  font-weight:800;
+  letter-spacing:1.2px;
+  color:var(--ciano);
+  margin-bottom:2px;
+}
+.aria_texto{
+  font-size:.86rem;
+  color:var(--texto);
+  line-height:1.35;
+}
+
+/* Modal de Introdução */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(4,7,15,.82);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  z-index:20;
+}
+.modal.oculto{display:none}
+.modal_card{
+  width:min(680px,100%);
+  max-height:84vh;
+  overflow-y:auto;
+  background:#0f1729;
+  border:1.5px solid var(--ciano);
+  border-radius:14px;
+  padding:20px 22px;
+  box-shadow:0 0 32px rgba(37,226,255,.22);
+}
+.modal_card h2{margin:0 0 10px;color:var(--ciano);font-size:1.15rem}
+.modal_card h3{margin:12px 0 4px;color:var(--ouro);font-size:.82rem;text-transform:uppercase;letter-spacing:1px}
+.modal_card p{margin:4px 0;font-size:.86rem;line-height:1.45;color:var(--texto)}
+.modal_card dt{color:var(--verde);font-weight:700;font-size:.82rem;margin-top:6px}
+.modal_card dd{margin:2px 0 0 10px;font-size:.82rem;color:var(--suave)}
+.modal_rodape{margin-top:16px;display:flex;justify-content:flex-end}
+
+@media (max-width:920px){
+  .grade_fases{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .palco{grid-template-columns:1fr}
+  .lateral_album{flex-direction:row}
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo">
+    <div class="marca">
+      <h1>SETOR ZERO</h1>
+      <span>EXPANSÃO A CADA 50 FASES • PYTHON DO ZERO</span>
+    </div>
+    <div class="acoes">
+      <button id="btn_musica" class="btn" type="button">Música: Ligada</button>
+      <button id="btn_efeitos" class="btn" type="button">Efeitos: Ligados</button>
+      <label class="vol_box" for="ctrl_vol">
+        <span>Vol</span>
+        <input id="ctrl_vol" type="range" min="0" max="100" step="5" value="70">
+        <b id="val_vol">70%</b>
+      </label>
+      <button id="btn_intro" class="btn" type="button">Introdução ao jogo</button>
+      <button id="btn_reiniciar" class="btn perigo" type="button">Reiniciar jogo</button>
+    </div>
+  </header>
+
+  <section class="faixa_status">
+    <div class="faixa_linha1">
+      <span class="faixa_titulo">TRILHA DE FASES • SELECIONE PARA ENTRAR</span>
+      <span class="faixa_badge">Mapa isométrico & progresso persistentes</span>
+    </div>
+    <div class="faixa_linha2">
+      <span>Fases concluídas: <b id="info_concluidas">0 de 50</b></span>
+      <span>Estágio atual: <b id="info_estagio">SETOR 0</b> • Energia: <b id="info_energia">0</b></span>
+      <span>Melhorias da cidade permanecem ao trocar de fase</span>
+    </div>
+  </section>
+
+  <main class="palco">
+    <div class="grade_wrap">
+      <div id="grade_fases" class="grade_fases"></div>
+    </div>
+
+    <aside class="lateral_album" aria-label="Acesso ao Álbum de Setores">
+      <a id="link_album" class="btn_album_quadrado" href="/album" title="Abrir Álbum de Setores e Conquistas">
+        <div class="album_icone" aria-hidden="true"></div>
+        <span class="album_rotulo">ÁLBUM</span>
+        <span id="album_badge" class="album_contador">0/10</span>
+      </a>
+    </aside>
+  </main>
+
+  <footer class="aria_barra">
+    <div class="aria_selo">ARIA</div>
+    <div class="aria_info">
+      <div class="aria_sub">ARIA • GUIA DO SETOR ZERO</div>
+      <div id="aria_msg" class="aria_texto">Escolha uma fase liberada na trilha para começar a reconstruir a cidade com Python.</div>
+    </div>
+  </footer>
+</div>
+
+<div id="modal_intro" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="intro_titulo">
+  <div class="modal_card">
+    <h2 id="intro_titulo">Introdução: o que é programar?</h2>
+    <div id="intro_corpo"></div>
+    <div class="modal_rodape">
+      <button id="btn_fechar_intro" class="btn primario" type="button">Entendi, continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/* ---------- Música exclusiva da Trilha + Efeitos por ação ---------- */
+let musicaAtiva = localStorage.getItem("setor_zero_musica") !== "0";
+let efeitosAtivos = localStorage.getItem("setor_zero_efeitos") !== "0";
+let volumeGeral = (() => {
+  const v = Number(localStorage.getItem("setor_zero_volume"));
+  return (!Number.isNaN(v) && v >= 0 && v <= 100) ? v / 100 : 0.70;
+})();
+
+let audioCtx = null;
+let timerMusica = null;
+let passoCompasso = 0;
+
+/* Tema exclusivo da Trilha: atmosfera de exploração espacial */
+const ACORDES_TRILHA = [
+  [110.00, 220.00, 261.63, 329.63],
+  [87.31, 174.61, 220.00, 261.63],
+  [130.81, 261.63, 329.63, 392.00],
+  [98.00, 196.00, 246.94, 293.66]
+];
+const MELODIA_TRILHA = [
+  [440.00, 0, 523.25, 0, 587.33, 0, 523.25, 0],
+  [349.23, 0, 440.00, 0, 523.25, 0, 440.00, 392.00],
+  [392.00, 0, 493.88, 0, 659.25, 0, 587.33, 0],
+  [392.00, 0, 440.00, 0, 392.00, 0, 329.63, 0]
+];
+
+function obterAudio(){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return null;
+  if(!audioCtx) audioCtx = new Ctx();
+  if(audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function tocarNota(freq, duracao, tipo, ganhoBase, atraso){
+  if(!freq || volumeGeral <= 0) return;
+  const ac = obterAudio();
+  if(!ac) return;
+  const inicio = ac.currentTime + (atraso || 0);
+  const vol = Math.max(0.0001, (ganhoBase || 0.028) * volumeGeral);
+  const osc = ac.createOscillator();
+  const g = ac.createGain();
+  osc.type = tipo || "sine";
+  osc.frequency.setValueAtTime(freq, inicio);
+  g.gain.setValueAtTime(0.0001, inicio);
+  g.gain.linearRampToValueAtTime(vol, inicio + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
+  osc.connect(g);
+  g.connect(ac.destination);
+  osc.start(inicio);
+  osc.stop(inicio + duracao + 0.03);
+}
+
+function tocarCompasso(){
+  if(!musicaAtiva || volumeGeral <= 0) return;
+  const idx = passoCompasso % ACORDES_TRILHA.length;
+  const ac = ACORDES_TRILHA[idx];
+  const mel = MELODIA_TRILHA[idx];
+  tocarNota(ac[0], 1.5, "sine", 0.03, 0);
+  tocarNota(ac[1], 1.45, "triangle", 0.014, 0.02);
+  tocarNota(ac[2], 1.45, "sine", 0.013, 0.04);
+  mel.forEach((n, i) => { if(n > 0) tocarNota(n, 0.32, "sine", 0.018, i * 0.19); });
+  passoCompasso++;
+}
+
+function atualizarMusica(){
+  if(timerMusica){ clearInterval(timerMusica); timerMusica = null; }
+  if(musicaAtiva && volumeGeral > 0){
+    tocarCompasso();
+    timerMusica = setInterval(tocarCompasso, 1520);
+  }
+}
+
+["pointerdown", "keydown"].forEach(ev => {
+  window.addEventListener(ev, () => {
+    const ac = obterAudio();
+    if(ac && ac.state === "suspended") ac.resume().catch(() => {});
+    if(musicaAtiva && !timerMusica) atualizarMusica();
+  }, {once: false, passive: true});
+});
+
+const som = {
+  clique(){
+    if(!efeitosAtivos || volumeGeral <= 0) return;
+    tocarNota(587.33, 0.08, "sine", 0.04, 0);
+  },
+  entrarFase(){
+    if(!efeitosAtivos || volumeGeral <= 0) return;
+    tocarNota(440, 0.10, "triangle", 0.042, 0);
+    tocarNota(659.25, 0.15, "sine", 0.048, 0.08);
+  },
+  abrirAlbum(){
+    if(!efeitosAtivos || volumeGeral <= 0) return;
+    tocarNota(523.25, 0.09, "triangle", 0.042, 0);
+    tocarNota(783.99, 0.14, "sine", 0.045, 0.07);
+  },
+  bloqueado(){
+    if(!efeitosAtivos || volumeGeral <= 0) return;
+    tocarNota(196.00, 0.12, "triangle", 0.04, 0);
+  },
+  reiniciar(){
+    if(!efeitosAtivos || volumeGeral <= 0) return;
+    tocarNota(392.00, 0.11, "triangle", 0.04, 0);
+    tocarNota(293.66, 0.14, "sine", 0.04, 0.08);
+  }
+};
+
+function salvarAudio(){
+  localStorage.setItem("setor_zero_musica", musicaAtiva ? "1" : "0");
+  localStorage.setItem("setor_zero_efeitos", efeitosAtivos ? "1" : "0");
+  localStorage.setItem("setor_zero_volume", String(Math.round(volumeGeral * 100)));
+}
+
+function atualizarControlesAudio(){
+  const pct = Math.round(volumeGeral * 100);
+  $("btn_musica").textContent = musicaAtiva ? "Música: Ligada" : "Música: Desligada";
+  $("btn_efeitos").textContent = efeitosAtivos ? "Efeitos: Ligados" : "Efeitos: Desligados";
+  $("ctrl_vol").value = String(pct);
+  $("val_vol").textContent = pct + "%";
+}
+
+$("btn_musica").onclick = () => {
+  musicaAtiva = !musicaAtiva;
+  salvarAudio();
+  atualizarControlesAudio();
+  atualizarMusica();
+  if(musicaAtiva) som.clique();
+};
+$("btn_efeitos").onclick = () => {
+  efeitosAtivos = !efeitosAtivos;
+  salvarAudio();
+  atualizarControlesAudio();
+  if(efeitosAtivos) som.clique();
+};
+$("ctrl_vol").addEventListener("input", e => {
+  volumeGeral = Math.max(0, Math.min(100, Number(e.target.value) || 0)) / 100;
+  salvarAudio();
+  atualizarControlesAudio();
+  atualizarMusica();
+});
+atualizarControlesAudio();
+
+/* ---------- Comunicação com API ---------- */
+let dadosEstado = null;
+
+async function chamar(rota, corpo){
+  const r = await fetch(rota, {
+    method: corpo ? "POST" : "GET",
+    headers: {"Content-Type": "application/json"},
+    body: corpo ? JSON.stringify(corpo) : undefined
+  });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(j.erro || "Falha na comunicação com o servidor.");
+  return j;
+}
+
+function estagioTexto(estado){
+  const faseSel = estado.fase_selecionada || 1;
+  const idxSetor = Math.floor((faseSel - 1) / 50);
+  const inicio = idxSetor * 50 + 1;
+  const fim = (idxSetor + 1) * 50;
+  const concluidasSet = new Set(estado.fases_concluidas || []);
+  const progPorFase = estado.progresso_por_fase || {};
+
+  let passos = 0;
+  for(let n = inicio; n <= fim; n++){
+    const reg = progPorFase[String(n)];
+    const mc = reg && typeof reg.missoes_concluidas === "number" ? reg.missoes_concluidas : 0;
+    passos += concluidasSet.has(n) ? Math.max(2, mc) : mc;
+  }
+  if(passos >= 65) return "METRÓPOLE ZERO";
+  if(passos >= 25) return "CIDADE ZERO";
+  return "SETOR 0";
+}
+
+function renderizarTrilha(d){
+  const estado = d.estado;
+  const trilha = d.trilha || [];
+  const album = d.album || {desbloqueadas_qtd: 0, total_setores: 10};
+
+  const sel = estado.fase_selecionada || 1;
+  const setorAtualIdx = Math.floor((sel - 1) / 50);
+  const inicioBloco = setorAtualIdx * 50 + 1;
+  const fimBloco = (setorAtualIdx + 1) * 50;
+  const fasesBloco = trilha.filter(f => f.numero >= inicioBloco && f.numero <= fimBloco);
+  const concluidasBloco = fasesBloco.filter(f => f.concluida).length;
+
+  $("info_concluidas").textContent = `${concluidasBloco} de ${fasesBloco.length || 50}`;
+  $("info_estagio").textContent = estagioTexto(estado);
+  $("info_energia").textContent = String(estado.energia || 0);
+  $("album_badge").textContent = `${album.desbloqueadas_qtd}/${album.total_setores}`;
+
+  const grade = $("grade_fases");
+  grade.textContent = "";
+
+  trilha.forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card_fase";
+    if(item.concluida) btn.classList.add("concluida");
+    else if(item.desbloqueada) btn.classList.add("disponivel");
+    btn.disabled = !item.desbloqueada;
+
+    const num = document.createElement("div");
+    num.className = "fase_num";
+    num.textContent = `FASE ${item.numero}`;
+
+    const tit = document.createElement("div");
+    tit.className = "fase_tit";
+    tit.textContent = item.titulo;
+
+    const st = document.createElement("span");
+    st.className = "fase_st";
+    st.textContent = item.concluida ? "Concluída" : (item.desbloqueada ? "Disponível" : "Bloqueada");
+
+    btn.append(num, tit, st);
+    btn.onclick = async () => {
+      som.entrarFase();
+      try{
+        await chamar("/api/selecionar_fase", {fase: item.numero});
+        window.location.href = "/fase";
+      }catch(e){
+        som.bloqueado();
+        $("aria_msg").textContent = e.message;
+      }
+    };
+    grade.appendChild(btn);
+  });
+
+  const faseAtual = trilha.find(f => f.selecionada) || trilha[0];
+  if(faseAtual && faseAtual.boas_vindas_aria){
+    $("aria_msg").textContent = faseAtual.boas_vindas_aria;
+  }
+}
+
+function abrirIntroducao(primeiraVez){
+  if(!dadosEstado || !dadosEstado.introducao) return;
+  const intro = dadosEstado.introducao;
+  $("intro_titulo").textContent = intro.titulo;
+  const corpo = $("intro_corpo");
+  corpo.textContent = "";
+  (intro.secoes || []).forEach(sec => {
+    const h = document.createElement("h3");
+    h.textContent = sec.titulo;
+    corpo.appendChild(h);
+    (sec.paragrafos || []).forEach(txt => {
+      const p = document.createElement("p");
+      p.textContent = txt;
+      corpo.appendChild(p);
+    });
+    if(sec.itens){
+      const dl = document.createElement("dl");
+      sec.itens.forEach(([termo, desc]) => {
+        const dt = document.createElement("dt");
+        const dd = document.createElement("dd");
+        dt.textContent = termo;
+        dd.textContent = desc;
+        dl.append(dt, dd);
+      });
+      corpo.appendChild(dl);
+    }
+  });
+  $("modal_intro").classList.remove("oculto");
+  $("btn_fechar_intro").onclick = async () => {
+    som.clique();
+    $("modal_intro").classList.add("oculto");
+    if(primeiraVez){
+      try{ await chamar("/api/introducao", {}); }catch(e){}
+    }
+  };
+}
+
+$("btn_intro").onclick = () => { som.clique(); abrirIntroducao(false); };
+$("link_album").onclick = () => { som.abrirAlbum(); };
+
+$("btn_reiniciar").onclick = async () => {
+  som.reiniciar();
+  if(!confirm("Deseja apagar TODO o progresso do jogo e recomeçar do zero?")) return;
+  try{
+    const d = await chamar("/api/reiniciar_jogo", {});
+    dadosEstado = {...dadosEstado, ...d};
+    renderizarTrilha(dadosEstado);
+    $("aria_msg").textContent = "Progresso reiniciado. Escolha a Fase 1 para começar novamente.";
+  }catch(e){
+    $("aria_msg").textContent = e.message;
+  }
+};
+
+async function iniciar(){
+  try{
+    const d = await chamar("/api/estado");
+    dadosEstado = d;
+    renderizarTrilha(d);
+    atualizarMusica();
+    if(d.album && d.album.celebracao_pendente){
+      window.location.href = "/album";
+      return;
+    }
+    if(!d.estado.introducao_vista){
+      abrirIntroducao(true);
+    }
+  }catch(e){
+    $("aria_msg").textContent = e.message;
+  }
+}
+
+iniciar();
+</script>
+</body>
+</html>

@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setor Zero — Álbum de Setores & Conquistas</title>
+<style>
+:root{
+  --fundo:#070a14;
+  --painel:#0e1424;
+  --borda:#213252;
+  --ciano:#25e2ff;
+  --ouro:#f4b740;
+  --verde:#4ce89a;
+  --texto:#eef4ff;
+  --suave:#9cb0cf;
+}
+*{box-sizing:border-box}
+html,body{
+  min-height:100%;
+  margin:0;
+  background:
+    radial-gradient(circle at 20% 10%,rgba(37,226,255,.09),transparent 42%),
+    radial-gradient(circle at 80% 15%,rgba(244,183,64,.09),transparent 40%),
+    linear-gradient(180deg,#070b16 0%,#090f1e 55%,#060912 100%);
+  color:var(--texto);
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+.pagina{
+  max-width:1360px;
+  margin:0 auto;
+  padding:14px 20px 26px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+/* Cabeçalho */
+.topo{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  padding-bottom:10px;
+  border-bottom:1px solid #1b2944;
+}
+.marca h1{
+  margin:0;
+  font-size:1.35rem;
+  letter-spacing:2px;
+  color:var(--ciano);
+}
+.marca span{
+  display:block;
+  margin-top:2px;
+  font-size:.74rem;
+  letter-spacing:1.4px;
+  color:var(--suave);
+}
+.acoes{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.btn{
+  background:#121b30;
+  color:var(--texto);
+  border:1px solid #2b426b;
+  border-radius:8px;
+  padding:7px 12px;
+  font-size:.78rem;
+  font-weight:600;
+  cursor:pointer;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:border-color .16s,transform .14s;
+}
+.btn:hover{border-color:var(--ciano);transform:translateY(-1px)}
+.btn.voltar{
+  background:var(--ciano);
+  color:#04131c;
+  border-color:var(--ciano);
+  font-weight:800;
+  padding:8px 14px;
+}
+.btn.perigo{border-color:#5a2b3c;color:#ffb4c8;background:#1d111b}
+.btn.perigo:hover{border-color:#ff5c8a}
+.vol_box{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  background:#121b30;
+  border:1px solid #2b426b;
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:.76rem;
+  color:var(--suave);
+}
+.vol_box input[type="range"]{width:84px;accent-color:var(--ciano);cursor:pointer}
+.vol_box b{color:var(--texto);min-width:34px;text-align:right}
+
+/* Banner do Álbum */
+.banner_album{
+  background:linear-gradient(180deg,#11192e 0%,#0b1222 100%);
+  border:1.5px solid rgba(244,183,64,.45);
+  border-radius:14px;
+  padding:14px 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.banner_esq h2{
+  margin:0;
+  font-size:1.1rem;
+  color:var(--ouro);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.banner_esq p{
+  margin:4px 0 0;
+  font-size:.82rem;
+  color:var(--suave);
+}
+.banner_dir{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.pilula_contador{
+  padding:7px 14px;
+  border-radius:999px;
+  border:1px solid var(--ouro);
+  background:rgba(244,183,64,.12);
+  color:#ffd982;
+  font-size:.8rem;
+  font-weight:800;
+}
+
+/* Faixa de celebração ao conquistar carta */
+.banner_parabens{
+  background:linear-gradient(90deg,rgba(76,232,154,.16),rgba(244,183,64,.18),rgba(37,226,255,.16));
+  border:1.5px solid var(--verde);
+  border-radius:12px;
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  box-shadow:0 0 24px rgba(76,232,154,.2);
+}
+.banner_parabens.oculto{display:none}
+.banner_parabens strong{color:var(--verde);font-size:.95rem;display:block}
+.banner_parabens span{color:var(--texto);font-size:.84rem}
+
+/* Grade de figurinhas / cartas */
+.grade_cartas{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:14px;
+}
+.carta{
+  background:linear-gradient(180deg,#0f172a 0%,#0a101d 100%);
+  border:1.5px solid #20314e;
+  border-radius:14px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  min-height:224px;
+  transition:transform .16s,border-color .16s,box-shadow .16s;
+}
+.carta:hover{transform:translateY(-2px);border-color:#35507d}
+.carta.conquistada{
+  border-color:var(--ouro);
+  box-shadow:0 0 22px rgba(244,183,64,.22);
+  background:linear-gradient(180deg,#162038 0%,#0e1628 100%);
+}
+.carta_topo{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.tag_setor{
+  font-size:.68rem;
+  font-weight:800;
+  letter-spacing:1px;
+  padding:3px 9px;
+  border-radius:999px;
+  border:1px solid rgba(37,226,255,.45);
+  color:var(--ciano);
+  background:rgba(37,226,255,.08);
+}
+.carta.conquistada .tag_setor{
+  border-color:var(--ouro);
+  color:var(--ouro);
+  background:rgba(244,183,64,.12);
+}
+.faixa_fases{
+  font-size:.72rem;
+  color:var(--suave);
+  font-weight:600;
+}
+
+.moldura_figurinha{
+  height:92px;
+  border-radius:10px;
+  border:1.5px dashed #2b3f63;
+  background:#080d18;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  position:relative;
+  overflow:hidden;
+}
+.carta.conquistada .moldura_figurinha{
+  border-style:solid;
+  border-color:var(--ouro);
+}
+.cadeado{
+  width:24px;
+  height:20px;
+  border-radius:5px;
+  background:var(--ouro);
+  position:relative;
+  margin-top:8px;
+}
+.cadeado::before{
+  content:"";
+  position:absolute;
+  top:-11px;
+  left:4px;
+  width:16px;
+  height:12px;
+  border:3px solid var(--ouro);
+  border-bottom:0;
+  border-radius:10px 10px 0 0;
+}
+.selo_aberto{
+  font-size:.66rem;
+  font-weight:800;
+  letter-spacing:1.2px;
+  color:var(--suave);
+  background:#121b30;
+  border:1px solid #283b5c;
+  border-radius:999px;
+  padding:2px 9px;
+}
+.canvas_carta{
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.carta_info h3{
+  margin:0;
+  font-size:.92rem;
+  color:var(--texto);
+}
+.carta_info p{
+  margin:4px 0 0;
+  font-size:.75rem;
+  line-height:1.35;
+  color:var(--suave);
+}
+.carta_rodape{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  padding-top:6px;
+  border-top:1px solid #18253d;
+  font-size:.73rem;
+}
+.prog_txt{color:var(--suave);font-weight:600}
+.selo_faltam{
+  font-size:.69rem;
+  font-weight:800;
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid rgba(244,183,64,.45);
+  color:var(--ouro);
+  background:rgba(244,183,64,.1);
+}
+.carta.conquistada .selo_faltam{
+  border-color:var(--verde);
+  color:var(--verde);
+  background:rgba(76,232,154,.12);
+}
+
+@media (max-width:1100px){
+  .grade_cartas{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:680px){
+  .grade_cartas{grid-template-columns:repeat(1,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo">
+    <div class="marca">
+      <h1>SETOR ZERO</h1>
+      <span>EXPANSÃO A CADA 50 FASES • PYTHON DO ZERO</span>
+    </div>
+    <div class="acoes">
+      <button id="btn_musica" class="btn" type="button">Música: Ligada</button>
+      <button id="btn_efeitos" class="btn" type="button">Efeitos: Ligados</button>
+      <label class="vol_box" for="ctrl_vol">
+        <span>Vol</span>
+        <input id="ctrl_vol" type="range" min="0" max="100" step="5" value="70">
+        <b id="val_vol">70%</b>
+      </label>
+      <button id="btn_tocar_fanfarra" class="btn" type="button">Ouvir comemoração</button>
+      <button id="btn_reiniciar" class="btn perigo" type="button">Reiniciar jogo</button>
+    </div>
+  </header>
+
+  <section class="banner_album">
+    <div class="banner_esq">
+      <h2>Álbum de Setores & Conquistas</h2>
+      <p>Cada 50 fases concluídas libera o registro visual do setor correspondente na rede.</p>
+    </div>
+    <div class="banner_dir">
+      <span id="contador_setores" class="pilula_contador">Setores desbloqueados: 0 de 10</span>
+      <a id="btn_voltar_trilha" class="btn voltar" href="/trilha">← Voltar para a Trilha</a>
+    </div>
+  </section>
+
+  <section id="banner_parabens" class="banner_parabens oculto" role="status">
+    <div>
+      <strong id="parabens_titulo">PARABÉNS! NOVA CARTA DESBLOQUEADA!</strong>
+      <span id="parabens_texto"></span>
+    </div>
+    <button id="btn_fechar_parabens" class="btn" type="button">Continuar explorando</button>
+  </section>
+
+  <main id="grade_cartas" class="grade_cartas"></main>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+let musicaAtiva = localStorage.getItem("setor_zero_musica") !== "0";
+let efeitosAtivos = localStorage.getItem("setor_zero_efeitos") !== "0";
+let volumeGeral = (() => {
+  const v = Number(localStorage.getItem("setor_zero_volume"));
+  return (!Number.isNaN(v) && v >= 0 && v <= 100) ? v / 100 : 0.70;
+})();
+
+let audioCtx = null;
+let timerMusicaAlbum = null;
+let passoAlbum = 0;
+
+/* Música exclusiva do Álbum: tema galáctico de galeria/troféus */
+const ACORDES_ALBUM = [
+  [130.81, 261.63, 329.63, 392.00, 493.88],
+  [146.83, 293.66, 349.23, 440.00, 523.25],
+  [164.81, 329.63, 392.00, 493.88, 587.33],
+  [110.00, 220.00, 261.63, 329.63, 392.00]
+];
+
+function obterAudio(){
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return null;
+  if(!audioCtx) audioCtx = new Ctx();
+  if(audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+function tocarNota(freq, duracao, tipo, ganhoBase, atraso){
+  if(!freq || volumeGeral <= 0) return;
+  const ac = obterAudio();
+  if(!ac) return;
+  const inicio = ac.currentTime + (atraso || 0);
+  const vol = Math.max(0.0001, (ganhoBase || 0.03) * volumeGeral);
+  const osc = ac.createOscillator();
+  const g = ac.createGain();
+  osc.type = tipo || "triangle";
+  osc.frequency.setValueAtTime(freq, inicio);
+  g.gain.setValueAtTime(0.0001, inicio);
+  g.gain.linearRampToValueAtTime(vol, inicio + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, inicio + duracao);
+  osc.connect(g);
+  g.connect(ac.destination);
+  osc.start(inicio);
+  osc.stop(inicio + duracao + 0.03);
+}
+
+function tocarCompassoAlbum(){
+  if(!musicaAtiva || volumeGeral <= 0) return;
+  const ac = ACORDES_ALBUM[passoAlbum % ACORDES_ALBUM.length];
+  tocarNota(ac[0], 1.6, "sine", 0.026, 0.00);
+  tocarNota(ac[2], 0.45, "sine", 0.016, 0.15);
+  tocarNota(ac[3], 0.45, "triangle", 0.015, 0.52);
+  tocarNota(ac[4], 0.55, "sine", 0.018, 0.90);
+  tocarNota(ac[3], 0.40, "sine", 0.014, 1.30);
+  passoAlbum++;
+}
+
+function atualizarMusicaAlbum(){
+  if(timerMusicaAlbum){ clearInterval(timerMusicaAlbum); timerMusicaAlbum = null; }
+  if(musicaAtiva && volumeGeral > 0){
+    tocarCompassoAlbum();
+    timerMusicaAlbum = setInterval(tocarCompassoAlbum, 1680);
+  }
+}
+
+["pointerdown", "keydown"].forEach(ev => {
+  window.addEventListener(ev, () => {
+    const ac = obterAudio();
+    if(ac && ac.state === "suspended") ac.resume().catch(() => {});
+    if(musicaAtiva && !timerMusicaAlbum) atualizarMusicaAlbum();
+  }, {once: false, passive: true});
+});
+
+/* Música animada de comemoração ao conquistar figurinha */
+function tocarMusicaComemoracao(){
+  if(volumeGeral <= 0) return;
+  const notas = [
+    [523.25, 0.14, 0.00],
+    [659.25, 0.14, 0.12],
+    [783.99, 0.14, 0.24],
+    [1046.50, 0.28, 0.36],
+    [880.00, 0.14, 0.66],
+    [1046.50, 0.45, 0.80]
+  ];
+  notas.forEach(([f, d, a]) => {
+    tocarNota(f, d, "triangle", 0.055, a);
+    tocarNota(f * 0.5, d, "sine", 0.035, a);
+  });
+}
+
+function somClique(){
+  if(!efeitosAtivos || volumeGeral <= 0) return;
+  tocarNota(659.25, 0.08, "sine", 0.04, 0);
+}
+
+function somVoltar(){
+  if(!efeitosAtivos || volumeGeral <= 0) return;
+  tocarNota(523.25, 0.09, "triangle", 0.04, 0);
+  tocarNota(392.00, 0.12, "sine", 0.04, 0.07);
+}
+
+function salvarAudio(){
+  localStorage.setItem("setor_zero_musica", musicaAtiva ? "1" : "0");
+  localStorage.setItem("setor_zero_efeitos", efeitosAtivos ? "1" : "0");
+  localStorage.setItem("setor_zero_volume", String(Math.round(volumeGeral * 100)));
+}
+
+function atualizarControlesAudio(){
+  const pct = Math.round(volumeGeral * 100);
+  $("btn_musica").textContent = musicaAtiva ? "Música: Ligada" : "Música: Desligada";
+  $("btn_efeitos").textContent = efeitosAtivos ? "Efeitos: Ligados" : "Efeitos: Desligados";
+  $("ctrl_vol").value = String(pct);
+  $("val_vol").textContent = pct + "%";
+}
+
+$("btn_musica").onclick = () => {
+  musicaAtiva = !musicaAtiva;
+  salvarAudio();
+  atualizarControlesAudio();
+  atualizarMusicaAlbum();
+  if(musicaAtiva) somClique();
+};
+$("btn_efeitos").onclick = () => {
+  efeitosAtivos = !efeitosAtivos;
+  salvarAudio();
+  atualizarControlesAudio();
+  if(efeitosAtivos) somClique();
+};
+$("ctrl_vol").addEventListener("input", e => {
+  volumeGeral = Math.max(0, Math.min(100, Number(e.target.value) || 0)) / 100;
+  salvarAudio();
+  atualizarControlesAudio();
+  atualizarMusicaAlbum();
+});
+$("btn_tocar_fanfarra").onclick = tocarMusicaComemoracao;
+$("btn_voltar_trilha").onclick = somVoltar;
+atualizarControlesAudio();
+
+/* Ilustração miniatura da cidade concluída dentro da figurinha */
+function desenharMiniCidade(canvas, numeroSetor){
+  const c = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  const paletas = [
+    ["#0c1d36", "#25e2ff", "#ff4fd8"],
+    ["#0d2630", "#4ce89a", "#25e2ff"],
+    ["#241630", "#f4b740", "#ff6be0"],
+    ["#0f2924", "#5dff9b", "#ffd36b"]
+  ];
+  const pal = paletas[(numeroSetor - 1) % paletas.length];
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, pal[0]);
+  g.addColorStop(1, "#060913");
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+
+  for(let i = 0; i < 9; i++){
+    const bw = 18 + (i % 3) * 6;
+    const bh = 28 + ((i * 17 + numeroSetor * 11) % 44);
+    const bx = 10 + i * 26;
+    const by = h - bh - 6;
+    c.fillStyle = i % 2 === 0 ? "#162647" : "#1d3159";
+    c.fillRect(bx, by, bw, bh);
+    c.strokeStyle = pal[1];
+    c.lineWidth = 1;
+    c.strokeRect(bx, by, bw, bh);
+
+    c.fillStyle = i % 2 === 0 ? pal[1] : pal[2];
+    for(let wy = by + 5; wy < h - 12; wy += 7){
+      c.fillRect(bx + 4, wy, 3, 3);
+      if(bw > 20) c.fillRect(bx + 11, wy, 3, 3);
+    }
+  }
+}
+
+async function chamar(rota, corpo){
+  const r = await fetch(rota, {
+    method: corpo ? "POST" : "GET",
+    headers: {"Content-Type": "application/json"},
+    body: corpo ? JSON.stringify(corpo) : undefined
+  });
+  const j = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(j.erro || "Falha na comunicação.");
+  return j;
+}
+
+function renderizarAlbum(d){
+  const album = d.album || {total_setores: 10, desbloqueadas_qtd: 0, cartas: []};
+  $("contador_setores").textContent = `Setores desbloqueados: ${album.desbloqueadas_qtd} de ${album.total_setores}`;
+
+  if(album.celebracao_pendente){
+    $("parabens_titulo").textContent = `PARABÉNS! ${album.celebracao_pendente.codigo} CONQUISTADO!`;
+    $("parabens_texto").textContent = album.celebracao_pendente.mensagem;
+    $("banner_parabens").classList.remove("oculto");
+    tocarMusicaComemoracao();
+    $("btn_fechar_parabens").onclick = async () => {
+      somClique();
+      $("banner_parabens").classList.add("oculto");
+      try{ await chamar("/api/limpar_celebracao", {}); }catch(e){}
+    };
+  }
+
+  const grade = $("grade_cartas");
+  grade.textContent = "";
+
+  (album.cartas || []).forEach(carta => {
+    const card = document.createElement("article");
+    card.className = "carta" + (carta.desbloqueada ? " conquistada" : "");
+    card.onclick = () => somClique();
+
+    const topo = document.createElement("div");
+    topo.className = "carta_topo";
+    const tag = document.createElement("span");
+    tag.className = "tag_setor";
+    tag.textContent = carta.codigo;
+    const faixa = document.createElement("span");
+    faixa.className = "faixa_fases";
+    faixa.textContent = `Fases ${carta.fase_inicio}–${carta.fase_fim}`;
+    topo.append(tag, faixa);
+
+    const moldura = document.createElement("div");
+    moldura.className = "moldura_figurinha";
+    if(carta.desbloqueada){
+      const cv = document.createElement("canvas");
+      cv.className = "canvas_carta";
+      cv.width = 240;
+      cv.height = 92;
+      desenharMiniCidade(cv, carta.numero);
+      moldura.appendChild(cv);
+    }else{
+      const cad = document.createElement("div");
+      cad.className = "cadeado";
+      const selo = document.createElement("span");
+      selo.className = "selo_aberto";
+      selo.textContent = "EM ABERTO";
+      moldura.append(cad, selo);
+    }
+
+    const info = document.createElement("div");
+    info.className = "carta_info";
+    const h3 = document.createElement("h3");
+    h3.textContent = carta.nome;
+    const p = document.createElement("p");
+    p.textContent = carta.resumo;
+    info.append(h3, p);
+
+    const rodape = document.createElement("div");
+    rodape.className = "carta_rodape";
+    const prog = document.createElement("span");
+    prog.className = "prog_txt";
+    prog.textContent = `${carta.fases_concluidas_setor} / ${carta.total_fases_setor} fases`;
+    const faltam = document.createElement("span");
+    faltam.className = "selo_faltam";
+    faltam.textContent = carta.desbloqueada ? "Conquistada" : `Faltam ${carta.fases_faltando}`;
+    rodape.append(prog, faltam);
+
+    card.append(topo, moldura, info, rodape);
+    grade.appendChild(card);
+  });
+}
+
+$("btn_reiniciar").onclick = async () => {
+  somClique();
+  if(!confirm("Deseja apagar TODO o progresso do jogo e recomeçar do zero?")) return;
+  try{
+    const d = await chamar("/api/reiniciar_jogo", {});
+    renderizarAlbum(d);
+  }catch(e){}
+};
+
+async function iniciar(){
+  try{
+    const d = await chamar("/api/estado");
+    renderizarAlbum(d);
+    atualizarMusicaAlbum();
+  }catch(e){}
+}
+
+iniciar();
+</script>
+</body>
+</html>
