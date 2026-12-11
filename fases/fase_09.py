@@ -1,80 +1,148 @@
 # -*- coding: utf-8 -*-
-"""Fase 09 - Repetição Condicional (while)."""
+"""Fase 09: O Protocolo da ARIA — funções com def e return."""
 import ast
 
 
-def _tem_while(arvore):
-    return any(isinstance(no, ast.While) for no in ast.walk(arvore))
+def _ini_9_1(ctx):
+    return {"energia_base": ctx["energia"], "bonus_nucleo": 20}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_while(arvore):
-        return "Usa o laço while para repetir enquanto carga < 100."
-    if env.get("carga") != 100:
-        return "A variável carga deve chegar exatamente a 100."
-    if saida.strip() != "100":
-        return "Exibe o valor final de carga fora do while: print(carga)."
+def _ver_9_1(arvore, saida, env, ini):
+    tem_def = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
+    tem_call = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id not in ("print", "range")
+        for no in ast.walk(arvore)
+    )
+    if not tem_def:
+        return "Crie uma função usando def nome_da_funcao():"
+    if not tem_call:
+        return "Chame a função criada (ex.: minha_funcao()) para executá-la."
+    if not saida.strip() and env.get("resultado") is None:
+        return "Use print() ou return dentro da função."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_while(arvore):
-        return "Usa while contagem > 0: para fazer a contagem regressiva."
-    linhas = [x.strip() for x in saida.splitlines() if x.strip()]
-    if linhas != ["3", "2", "1", "DECOLAR"]:
-        return "A saída deve mostrar 3, 2, 1 e por último DECOLAR."
+def _eng_9_1(env, ini, saida):
+    return ini["energia_base"] + ini["bonus_nucleo"]
+
+
+def _ini_9_2(ctx):
+    return {"energia_base": ctx["energia"], "bonus_nucleo": 25}
+
+
+def _ver_9_2(arvore, saida, env, ini):
+    tem_def = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
+    tem_return = any(isinstance(no, ast.Return) for no in ast.walk(arvore))
+    tem_call = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id not in ("print", "range")
+        for no in ast.walk(arvore)
+    )
+    if not tem_def:
+        return "Defina uma função com def ...():"
+    if not tem_return:
+        return "Inclua return com um valor dentro da função."
+    if not tem_call:
+        return "Chame a função no código para que ela seja executada."
     return None
+
+
+def _eng_9_2(env, ini, saida):
+    res = env.get("resultado")
+    if isinstance(res, (int, float)) and not isinstance(res, bool):
+        return ini["energia_base"] + max(15, int(res))
+    return ini["energia_base"] + ini["bonus_nucleo"]
 
 
 FASE = {
     "numero": 9,
-    "titulo": "Fluxo Contínuo",
-    "boas_vindas_aria": "Quando não sabemos quantas voltas faltam, usamos while (enquanto) até atingir a meta.",
+    "titulo": "O Protocolo da ARIA",
+    "boas_vindas_aria": "A cidade já está ganhando forma. Em vez de repetir rotinas, vamos criar blocos reutilizáveis com funções.",
     "missoes": [
         {
-            "titulo": "Recarga até o Topo",
-            "objetivo": "Com carga = 40, usa while carga < 100: somando carga += 20 a cada volta, e exibe carga no final.",
+            "titulo": "Criar e Chamar uma Função",
+            "objetivo": "Defina uma função com def ...():, use print() dentro dela e chame a função.",
             "secoes": [
                 {
-                    "titulo": "O laço while (enquanto)",
+                    "titulo": "História",
                     "paragrafos": [
-                        "while significa 'enquanto'. O bloco repete enquanto a condição for verdadeira.",
-                        "É fundamental alterar a variável dentro do laço para a condição parar em algum momento.",
+                        "A ARIA quer organizar as rotinas de diagnóstico do Setor Zero para reaproveitá-las sempre que precisar.",
                     ],
-                    "exemplo": "x = 0\nwhile x < 30:\n    x += 10\nprint(x)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "def (abreviação de 'define', do inglês 'definir') cria uma função: um bloco com nome próprio que guarda instruções.",
+                        "Definir cria a função; chamar nome() executa o que está dentro dela.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Criando uma função simples de saudação e chamando-a:",
+                    ],
+                    "exemplo": 'def dar_boas_vindas():\n    print("Olá, visitante!")\n\ndar_boas_vindas()',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Crie uma função com def, coloque print() dentro dela e chame a função fora da indentação.",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "carga": 40},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 55,
-            "sucesso": "Capacitor carregado a 100%! Energia atual: {energia}.",
+            "inicial": _ini_9_1,
+            "verificar": _ver_9_1,
+            "energia_final": _eng_9_1,
+            "sucesso": "Função registrada e chamada com sucesso! Energia: {energia}.",
             "dicas": [
-                "Escreve while carga < 100: com dois-pontos.",
-                "Dentro do while (4 espaços), atualiza com carga += 20.",
-                "Fora do while (sem espaços), chama print(carga).",
+                "Escreva def nome_da_funcao(): com dois-pontos.",
+                "Indente o print(...) dentro da função.",
+                "Na linha sem recuo, chame nome_da_funcao().",
             ],
         },
         {
-            "titulo": "Contagem Regressiva",
-            "objetivo": 'Com contagem = 3, usa while contagem > 0: para exibir contagem e diminuir contagem -= 1; no final exibe "DECOLAR".',
+            "titulo": "Devolver Valor com return",
+            "objetivo": "Crie uma função com def que use return com um valor e chame a função.",
             "secoes": [
                 {
-                    "titulo": "Passo a passo da contagem",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Exibe o número antes de diminuir 1 para que o 3 apareça primeiro.",
-                        "Quando contagem chegar a 0, o while termina e a linha seguinte é executada.",
+                        "Agora a rotina precisa devolver um valor de resposta quando for acionada.",
                     ],
-                    "exemplo": 'n = 2\nwhile n > 0:\n    print(n)\n    n -= 1\nprint("FIM")',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "return (do inglês 'retornar') devolve um resultado de dentro da função para quem a chamou.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Uma função que devolve o dobro de um valor fixo:",
+                    ],
+                    "exemplo": "def calcular_pontos():\n    return 30\n\ncalcular_pontos()",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Defina uma função com return <valor> e chame a função no código.",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "contagem": 3},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 55,
-            "sucesso": "Lançamento orbital concluído! Energia atual: {energia}.",
+            "inicial": _ini_9_2,
+            "verificar": _ver_9_2,
+            "energia_final": _eng_9_2,
+            "sucesso": "Retorno da função processado pela ARIA! Energia: {energia}.",
             "dicas": [
-                "Dentro do while: primeiro print(contagem), depois contagem -= 1.",
-                'Fora do while (sem recuo): print("DECOLAR").',
-                "Verifica se contagem -= 1 está dentro do bloco recuado.",
+                "Dentro da sua função def, escreva return seguido de um número.",
+                "Não esqueça de chamar a função no final do código.",
+                "Verifique a indentação de cada linha.",
             ],
         },
     ],

@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setor Zero</title>
+<style>
+:root{--fundo:#07060f;--painel:#14102b;--borda:#332773;--ciano:#19f0ff;--rosa:#ff2bd6;--verde:#5dff9b;--ambar:#ffb23f;--texto:#f2f0ff;--texto-suave:#c9c5eb}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--fundo);color:var(--texto);font-family:Segoe UI,Arial,sans-serif}
+#app{display:grid;grid-template-columns:1fr clamp(350px,35vw,470px);height:100vh}
+#app.modo_trilha{grid-template-columns:1fr}
+#principal{display:grid;grid-template-rows:1fr auto;min-width:0;min-height:0}
+#mapa{position:relative;min-height:0;background:#05030d}
+#cidade{position:absolute;inset:0;width:100%;height:100%;display:block}
+#app.modo_trilha #cidade,#app.modo_trilha .hud,#app.modo_trilha #chip,#app.modo_trilha #lateral{display:none}
+.hud{position:absolute;top:10px;left:10px;width:220px;background:#14102be8;border:1px solid var(--ciano);border-radius:8px;padding:8px 10px;font-size:.82rem;box-shadow:0 0 12px #19f0ff44;z-index:2}
+.hud .titulo{color:var(--ciano);font-weight:700;letter-spacing:2px;margin-bottom:4px}
+.linha{display:flex;justify-content:space-between;margin:2px 0}.linha b{color:var(--ciano)}
+.barra{height:6px;background:#05030d;border:1px solid var(--borda);margin:3px 0 5px}.barra div{height:100%;width:0;background:linear-gradient(90deg,var(--ciano),var(--verde));transition:width 1s}
+#lista{display:flex;flex-wrap:wrap;gap:4px;max-height:60px;overflow-y:auto}#lista span{background:#0b3a2a;color:var(--verde);border:1px solid var(--verde);border-radius:4px;padding:1px 6px;font-size:.7rem}
+#lista span.nova{box-shadow:0 0 10px #5dff9b99;border-color:#a8ffca}
+#chip{position:absolute;top:10px;right:10px;background:#14102be8;border:1px solid var(--rosa);color:#ff8ae8;border-radius:8px;padding:6px 11px;font-size:.82rem;font-weight:600;cursor:pointer;z-index:2}
+
+/* Ambiente inicial cyberpunk com trilha */
+#trilha_tela{position:absolute;inset:0;z-index:4;display:none;flex-direction:column;justify-content:space-between;padding:20px 26px;overflow:hidden;
+ background:
+  linear-gradient(90deg,#19f0ff14 1px,transparent 1px) 0 0/36px 36px,
+  linear-gradient(#ff2bd612 1px,transparent 1px) 0 0/36px 36px,
+  radial-gradient(circle at 75% 18%,#ff2bd626,transparent 42%),
+  radial-gradient(circle at 22% 24%,#19f0ff24,transparent 46%),
+  linear-gradient(180deg,#080516 0%,#120a2c 55%,#06040f 100%)}
+#app.modo_trilha #trilha_tela{display:flex}
+.cyber_topo{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #2e2368;padding-bottom:12px;flex-wrap:wrap}
+.cyber_marca h1{margin:0;font-size:1.45rem;letter-spacing:3px;color:var(--ciano);text-shadow:0 0 14px #19f0ff55}
+.cyber_marca span{display:block;font-size:.78rem;color:#ff80e5;letter-spacing:1.5px;margin-top:2px}
+.cyber_acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.controle_volume{display:inline-flex;align-items:center;gap:6px;background:#14102be6;border:1px solid #3c2f87;border-radius:6px;padding:5px 9px;font-size:.75rem;color:var(--texto)}
+.controle_volume input[type="range"]{width:76px;accent-color:var(--ciano);cursor:pointer}
+.trilha_palco{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:0;padding:10px 0}
+.trilha_rotulo{font-size:.82rem;letter-spacing:2px;text-transform:uppercase;color:#dcd8ff;background:#14102be6;border:1px solid #3c2f87;padding:5px 14px;border-radius:999px}
+.trilha_caminho{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;max-width:920px;max-height:46vh;overflow-y:auto;padding:10px}
+.no_trilha{position:relative;width:170px;min-height:112px;background:#14102be6;border:2px solid #3c2e87;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s;text-align:center}
+.no_trilha:hover:not(:disabled){transform:translateY(-4px);border-color:var(--ciano);box-shadow:0 0 18px #19f0ff3b}
+.no_trilha.concluida{border-color:var(--verde);background:#0c2b26e8}
+.no_trilha.atual{border-color:var(--rosa);box-shadow:0 0 16px #ff2bd647}
+.no_trilha:disabled{opacity:.48;cursor:not-allowed}
+.no_num{font-size:1.02rem;font-weight:800;color:var(--ciano);letter-spacing:1px}
+.no_titulo{font-size:.86rem;font-weight:700;color:var(--texto);line-height:1.25}
+.no_status{align-self:center;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.no_trilha.concluida .no_status{color:var(--verde)}
+.no_trilha.atual .no_status{color:#ff8ae8}
+.no_trilha:not(.concluida):not(.atual) .no_status{color:var(--ciano)}
+.cyber_rodape_info{display:flex;align-items:center;justify-content:space-between;font-size:.78rem;color:var(--texto-suave);border-top:1px solid #241b54;padding-top:10px}
+
+#aria{height:152px;display:flex;align-items:flex-end;gap:16px;padding:8px 16px;background:#0e0b22;border-top:2px solid var(--borda);position:relative;z-index:15}
+#app.modo_trilha #aria{height:172px;background:#0c081f;border-top-color:var(--ciano)}
+#avatar{width:92px;height:112px;flex:none;border-radius:10px;border:1px solid #3f318c;background:#090617;box-shadow:0 0 14px #19f0ff22;animation:flutua 3s ease-in-out infinite}
+#app.modo_trilha #avatar{width:106px;height:128px}
+#avatar.fala{animation:fala .35s ease-in-out 4}
+@keyframes flutua{50%{transform:translateY(-3px)}}@keyframes fala{50%{transform:translateY(-7px)}}
+#caixa_balao{position:relative;flex:1;margin-bottom:10px;min-width:0}
+#caixa_balao::before{content:"";position:absolute;left:-10px;bottom:18px;border-style:solid;border-width:8px 10px 8px 0;border-color:transparent var(--ciano) transparent transparent}
+#balao{max-height:128px;overflow:auto;background:#1d1640;border:2px solid var(--ciano);border-radius:10px;padding:10px 14px;font-size:.96rem;line-height:1.4;color:var(--texto)}
+#balao b{color:#ff8ae8;display:block;font-size:.75rem;letter-spacing:1px;margin-bottom:2px}
+
+/* Lateral direita: painel superior de informações + conversa + terminal de código */
+#lateral{display:flex;flex-direction:column;min-height:0;background:var(--painel);border-left:2px solid var(--borda)}
+.lateral_topo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--borda);flex:none}
+.lateral_topo h2{margin:0;font-size:.82rem;color:#ff8ae8;text-transform:uppercase;letter-spacing:1px}
+#painel_info{flex:0 0 auto;max-height:48vh;overflow-y:auto;padding:10px 12px;background:#191338;border-bottom:2px solid var(--ciano)}
+#painel_info.oculto{display:none}
+#painel_info h3{margin:0 0 6px;color:var(--ciano);font-size:.95rem}
+#painel_info h4{margin:10px 0 3px;color:#ff8ae8;font-size:.77rem;text-transform:uppercase;letter-spacing:1px}
+#painel_info p{margin:3px 0;font-size:.83rem;line-height:1.42;color:var(--texto)}
+#painel_info p.destaque_missao{background:#0e0b22;border-left:3px solid var(--verde);padding:6px 8px;border-radius:4px;color:#e7fff3;margin-top:4px}
+#painel_info dl{margin:4px 0}
+#painel_info dt{color:var(--verde);font-weight:700;font-size:.8rem;margin-top:4px}
+#painel_info dd{margin:0 0 0 10px;font-size:.8rem;line-height:1.36;color:var(--texto-suave)}
+#painel_info pre{margin:5px 0;background:#05040d;border:1px solid #3c2f87;border-radius:6px;padding:7px 9px;color:#9df7ff;font:12.5px Consolas,monospace;white-space:pre-wrap}
+#painel_info_acoes{margin-top:10px;display:flex;justify-content:flex-end}
+
+#historico{flex:1;min-height:66px;overflow-y:auto;padding:8px 10px}
+.msg{margin:6px 0;padding:7px 10px;border-radius:6px;font-size:.84rem;line-height:1.38;white-space:pre-wrap;border-left:4px solid var(--ciano);background:#1d1640;color:var(--texto)}
+.msg b{display:block;font-size:.72rem;letter-spacing:1px;margin-bottom:3px;color:var(--ciano)}
+.msg.voce{border-color:#8a87d6;font-family:Consolas,monospace;background:#0e0b22;color:#e4e2ff}
+.msg.voce b{color:#b6b3ff}
+.msg.saida{border-color:var(--verde);font-family:Consolas,monospace;background:#0d3023;color:#e7fff3}
+.msg.saida b{color:var(--verde)}
+.msg.dica{border-color:var(--ambar);background:#291f0d;color:#fff0d1}
+.msg.dica b{color:var(--ambar)}
+.msg.acerto{border-color:var(--verde);background:#0d3023;color:#e7fff3}
+.msg.acerto b{color:var(--verde)}
+.msg.erro{border:2px solid #ff4d6d;background:#421224;color:#ffe6eb}
+.msg.erro b{color:#ff9eb0}
+
+/* Terminal estilizado para escrever código */
+#editor{flex:none;padding:8px 10px 10px;border-top:2px solid var(--borda);background:#090716}
+.terminal_barra{display:flex;align-items:center;justify-content:space-between;background:#14102b;border:1px solid #2e2368;border-bottom:0;border-radius:8px 8px 0 0;padding:5px 10px}
+.terminal_pontos{display:inline-flex;gap:5px}
+.terminal_pontos i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.terminal_pontos i:nth-child(1){background:#ff5f56}
+.terminal_pontos i:nth-child(2){background:#ffbd2e}
+.terminal_pontos i:nth-child(3){background:#27c93f}
+.terminal_titulo{font:700 11px Consolas,monospace;color:var(--ciano);letter-spacing:1px}
+.terminal_atalho{font:11px Consolas,monospace;color:#9a96c9}
+.terminal_corpo{display:flex;background:#04030b;border:1px solid var(--ciano);border-radius:0 0 8px 8px;box-shadow:inset 0 0 14px #19f0ff14}
+.terminal_prompt{padding:7px 0 7px 9px;font:700 13.5px/1.4 Consolas,monospace;color:#ff8ae8;user-select:none;white-space:pre}
+#codigo{flex:1;display:block;width:100%;height:76px;margin:0;resize:none;background:transparent;color:var(--verde);border:0;outline:none;padding:7px 9px 7px 6px;font:13.5px/1.4 Consolas,monospace}
+#codigo::placeholder{color:#536669}
+.terminal_corpo.erro{border-color:#ff4d6d;box-shadow:0 0 10px #ff4d6d88;animation:tremer .25s 2}
+@keyframes tremer{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.botoes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.btn{background:var(--ciano);color:#001018;border:0;border-radius:6px;padding:7px 8px;font-weight:700;font-size:.76rem;cursor:pointer}
+.btn.sec{background:#191338;color:var(--ciano);border:1px solid var(--ciano)}
+.btn.aviso{background:#2b1022;color:#ff8ae8;border:1px solid #ff5cd6}
+.btn.verde_btn{background:var(--verde);color:#04180d}
+.btn:disabled{opacity:.42;cursor:default}
+
+/* Card central da ARIA ao concluir fase */
+#conclusao_fase{position:fixed;inset:0 0 152px 0;background:#04030cd0;display:flex;align-items:center;justify-content:center;z-index:12;padding:16px}
+#conclusao_fase.oculto{display:none}
+.cartao_conclusao{background:linear-gradient(180deg,#19133b 0%,#110d2b 100%);border:2px solid var(--verde);border-radius:16px;max-width:480px;width:100%;padding:22px 24px;box-shadow:0 0 32px #5dff9b3d,0 0 24px #19f0ff26;text-align:center}
+.aria_conclusao_palco{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px}
+#avatar_conclusao{width:112px;height:136px;border-radius:12px;border:2px solid var(--ciano);background:#090617;box-shadow:0 0 18px #19f0ff44}
+.aria_conclusao_nome{font-size:.75rem;font-weight:800;letter-spacing:2px;color:#ff8ae8;text-transform:uppercase}
+.cartao_conclusao h3{margin:0 0 8px;color:var(--verde);font-size:1.15rem;letter-spacing:1px}
+.cartao_conclusao p{margin:0 0 16px;font-size:.92rem;line-height:1.45;color:var(--texto)}
+.conclusao_botoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+</style></head><body>
+<div id="app" class="modo_trilha">
+ <div id="principal">
+  <div id="mapa">
+   <canvas id="cidade" aria-label="Mapa do Setor 0"></canvas>
+   <div class="hud">
+    <div id="hud_titulo" class="titulo">SETOR 0</div>
+    <div class="linha"><span>Nível</span><b id="nivel">1</b></div>
+    <div class="linha"><span>Energia</span><b id="energia">0</b></div><div class="barra"><div id="barra"></div></div>
+    <div class="linha"><span>Estruturas Ativas</span><b id="qtd">0</b></div><div id="lista"></div>
+   </div>
+   <button id="chip" type="button" title="Voltar para a trilha de fases"></button>
+   <section id="trilha_tela" aria-label="Trilha inicial do Setor Zero">
+    <div class="cyber_topo">
+     <div class="cyber_marca">
+      <h1>SETOR ZERO</h1>
+      <span>REDE DE RECONSTRUÇÃO • PYTHON</span>
+     </div>
+     <div class="cyber_acoes">
+      <button id="trilha_musica" class="btn sec" type="button">Música: Ligada</button>
+      <button id="trilha_efeitos" class="btn sec" type="button">Efeitos: Ligados</button>
+      <label class="controle_volume" for="trilha_volume">
+       <span>Vol</span>
+       <input id="trilha_volume" type="range" min="0" max="100" step="5" value="65" aria-label="Volume geral do áudio">
+       <b id="trilha_volume_val">65%</b>
+      </label>
+      <button id="trilha_intro" class="btn sec" type="button">Introdução ao jogo</button>
+      <button id="trilha_reiniciar_jogo" class="btn aviso" type="button">Reiniciar jogo</button>
+     </div>
+    </div>
+    <div class="trilha_palco">
+     <div class="trilha_rotulo">Selecione uma fase para entrar</div>
+     <div id="trilha_lista" class="trilha_caminho"></div>
+    </div>
+    <div class="cyber_rodape_info">
+     <span id="trilha_progresso_info"></span>
+     <span>Melhorias da cidade permanecem ao trocar de fase</span>
+    </div>
+   </section>
+  </div>
+  <div id="aria">
+   <canvas id="avatar" width="128" height="156" aria-label="ARIA, guia do Setor 0"></canvas>
+   <div id="caixa_balao"><div id="balao"><b>ARIA</b><span id="balao_texto"></span></div></div>
+  </div>
+ </div>
+ <aside id="lateral">
+  <div class="lateral_topo">
+   <h2>Conversa e erros</h2>
+   <button id="som_btn" class="btn sec" type="button">Áudio: Ligado</button>
+  </div>
+  <section id="painel_info" class="oculto" aria-label="Informações da missão ou introdução">
+   <div id="painel_info_conteudo"></div>
+   <div id="painel_info_acoes">
+    <button id="painel_info_ok" class="btn" type="button">Começar a missão</button>
+   </div>
+  </section>
+  <div id="historico"></div>
+  <div id="editor">
+   <div class="terminal_barra">
+    <div class="terminal_pontos"><i></i><i></i><i></i></div>
+    <span class="terminal_titulo">python3 @ setor-zero</span>
+    <span class="terminal_atalho">Ctrl+Enter</span>
+   </div>
+   <div id="terminal_caixa" class="terminal_corpo">
+    <span class="terminal_prompt">>>></span>
+    <textarea id="codigo" spellcheck="false" autocomplete="off" placeholder="Escreva sua lógica em Python aqui..."></textarea>
+   </div>
+   <div class="botoes">
+    <button id="enviar" class="btn" type="button">Enviar código</button>
+    <button id="trilha_btn" class="btn sec" type="button">Trilha de fases</button>
+    <button id="historia" class="btn sec" type="button">Rever história</button>
+    <button id="intro" class="btn sec" type="button">Introdução</button>
+    <button id="reiniciar_fase" class="btn aviso" type="button">Reiniciar fase</button>
+    <button id="reiniciar_jogo" class="btn aviso" type="button">Reiniciar jogo</button>
+   </div>
+  </div>
+ </aside>
+</div>
+<div id="conclusao_fase" class="oculto" role="dialog" aria-modal="true" aria-labelledby="conclusao_titulo">
+ <div class="cartao_conclusao">
+  <div class="aria_conclusao_palco">
+   <canvas id="avatar_conclusao" width="128" height="156" aria-label="ARIA celebrando a conclusão da fase"></canvas>
+   <span class="aria_conclusao_nome">ARIA • SETOR ZERO</span>
+  </div>
+  <h3 id="conclusao_titulo">PARABÉNS!</h3>
+  <p id="conclusao_texto"></p>
+  <div class="conclusao_botoes">
+   <button id="btn_proxima_fase" class="btn verde_btn" type="button">Ir para a próxima fase</button>
+   <button id="btn_ir_trilha" class="btn sec" type="button">Ir para a trilha</button>
+  </div>
+ </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const W=320,H=200,OX=160,OY=54,HW=15.5,HH=7.75,N=8,GT=5;
+const cv=$("cidade"),ctx=cv.getContext("2d");
+
+function ajustarCanvasCidade(){
+ const caixa=$("mapa");
+ const rect=caixa.getBoundingClientRect();
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ const cw=Math.max(320,Math.round(rect.width*dpr));
+ const ch=Math.max(200,Math.round(rect.height*dpr));
+ if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
+ const escala=Math.min(cw/W,ch/H);
+ const offX=(cw-W*escala)*0.5;
+ const offY=(ch-H*escala)*0.5;
+ ctx.setTransform(escala,0,0,escala,offX,offY)}
+
+window.addEventListener("resize",ajustarCanvasCidade);
+
+/* ---------- Trilha musical agradável, efeitos sonoros e controle de volume ---------- */
+let musicaAtiva=true;
+let efeitosAtivos=true;
+let volumeGeral=0.65;
+try{
+ const mSalvo=localStorage.getItem("setor_zero_musica");
+ const eSalvo=localStorage.getItem("setor_zero_efeitos");
+ const vSalvo=localStorage.getItem("setor_zero_volume");
+ if(mSalvo==="0")musicaAtiva=false;
+ if(eSalvo==="0")efeitosAtivos=false;
+ if(vSalvo!==null){
+  const nVol=Number(vSalvo);
+  if(!Number.isNaN(nVol)&&nVol>=0&&nVol<=100)volumeGeral=nVol/100;
+ }
+}catch(e){}
+
+let audioCtx=null;
+let trilhaMusicaTimer=null,trilhaCompassos=0;
+
+const ACORDES_TRILHA=[
+ [110.00, 220.00, 261.63, 329.63, 392.00],
+ [87.31,  174.61, 220.00, 261.63, 329.63],
+ [130.81, 261.63, 329.63, 392.00, 493.88],
+ [98.00,  196.00, 246.94, 293.66, 329.63]
+];
+const MELODIA_SUAVE=[
+ [440.00, 0, 523.25, 0, 587.33, 0, 523.25, 0],
+ [349.23, 0, 440.00, 0, 523.25, 0, 440.00, 392.00],
+ [392.00, 0, 493.88, 0, 659.25, 0, 587.33, 0],
+ [392.00, 0, 440.00, 0, 392.00, 0, 329.63, 0]
+];
+
+function obterAudio(){
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)return null;
+ if(!audioCtx)audioCtx=new Ctx();
+ if(audioCtx.state==="suspended"){audioCtx.resume().catch(()=>{})}
+ return audioCtx}
+
+function tocarTom(freq,fimFreq,duracao,tipo,ganhoBase,atraso,ataque){
+ if(!freq||volumeGeral<=0)return;
+ const ac=obterAudio();if(!ac)return;
+ const vol=Math.max(0.0001,(ganhoBase||0.03)*volumeGeral);
+ const inicio=ac.currentTime+(atraso||0);
+ const a=Math.max(0.015,ataque||0.04);
+ const osc=ac.createOscillator();
+ const g=ac.createGain();
+ osc.type=tipo||"sine";
+ osc.frequency.setValueAtTime(freq,inicio);
+ if(fimFreq)osc.frequency.exponentialRampToValueAtTime(Math.max(30,fimFreq),inicio+duracao);
+ g.gain.setValueAtTime(0.0001,inicio);
+ g.gain.linearRampToValueAtTime(vol,inicio+a);
+ g.gain.exponentialRampToValueAtTime(0.0001,inicio+duracao);
+ osc.connect(g);g.connect(ac.destination);
+ osc.start(inicio);osc.stop(inicio+duracao+0.03)}
+
+function tocarCompassoTrilha(){
+ if(!musicaAtiva||!naTrilha||volumeGeral<=0)return;
+ const ac=obterAudio();if(!ac)return;
+ const idxAcorde=trilhaCompassos%ACORDES_TRILHA.length;
+ const acorde=ACORDES_TRILHA[idxAcorde];
+ const melodia=MELODIA_SUAVE[idxAcorde];
+
+ tocarTom(acorde[0],acorde[0],1.55,"sine",0.032,0,0.08);
+ tocarTom(acorde[1],acorde[1],1.50,"triangle",0.013,0.02,0.12);
+ tocarTom(acorde[2],acorde[2],1.50,"sine",0.012,0.04,0.12);
+ tocarTom(acorde[3],acorde[3],1.50,"sine",0.011,0.06,0.14);
+ tocarTom(acorde[1]*0.5,acorde[1]*0.5,0.25,"sine",0.022,0.78,0.02);
+ melodia.forEach((nota,passo)=>{
+  if(nota>0){
+   tocarTom(nota,nota,0.34,"sine",0.016,passo*0.19,0.03)
+  }
+ });
+ trilhaCompassos++}
+
+function atualizarMusicaTrilha(){
+ if(trilhaMusicaTimer){clearInterval(trilhaMusicaTimer);trilhaMusicaTimer=null}
+ if(musicaAtiva&&naTrilha&&volumeGeral>0){
+  tocarCompassoTrilha();
+  trilhaMusicaTimer=setInterval(tocarCompassoTrilha,1520)}}
+
+function dispararEfeito(fn){
+ if(!efeitosAtivos||volumeGeral<=0)return;
+ fn()}
+
+const som={
+ clique(){dispararEfeito(()=>{
+  tocarTom(587.33,783.99,0.07,"sine",0.035,0,0.012)
+ })},
+ entrarFase(){dispararEfeito(()=>{
+  tocarTom(440,554.37,0.11,"triangle",0.035,0,0.015);
+  tocarTom(554.37,659.25,0.14,"sine",0.04,0.09,0.015)
+ })},
+ enviar(){dispararEfeito(()=>{
+  tocarTom(392,523.25,0.08,"triangle",0.03,0,0.012);
+  tocarTom(523.25,659.25,0.09,"sine",0.035,0.06,0.012)
+ })},
+ erro(){dispararEfeito(()=>{
+  tocarTom(220,174.61,0.14,"triangle",0.04,0,0.012);
+  tocarTom(174.61,146.83,0.18,"triangle",0.04,0.11,0.012)
+ })},
+ acerto(){dispararEfeito(()=>{
+  tocarTom(523.25,523.25,0.10,"sine",0.045,0,0.015);
+  tocarTom(659.25,659.25,0.10,"sine",0.045,0.08,0.015);
+  tocarTom(783.99,1046.5,0.22,"triangle",0.05,0.16,0.015)
+ })},
+ faseConcluida(){dispararEfeito(()=>{
+  tocarTom(523.25,523.25,0.11,"triangle",0.04,0,0.015);
+  tocarTom(659.25,659.25,0.11,"triangle",0.04,0.09,0.015);
+  tocarTom(783.99,783.99,0.11,"triangle",0.042,0.18,0.015);
+  tocarTom(1046.5,1046.5,0.32,"sine",0.05,0.27,0.02)
+ })}
+};
+
+function salvarPreferenciasAudio(){
+ try{
+  localStorage.setItem("setor_zero_musica",musicaAtiva?"1":"0");
+  localStorage.setItem("setor_zero_efeitos",efeitosAtivos?"1":"0");
+  localStorage.setItem("setor_zero_volume",String(Math.round(volumeGeral*100)))
+ }catch(e){}
+}
+
+function atualizarControlesAudio(){
+ const pct=Math.round(volumeGeral*100);
+ $("trilha_musica").textContent=musicaAtiva?"Música: Ligada":"Música: Desligada";
+ $("trilha_efeitos").textContent=efeitosAtivos?"Efeitos: Ligados":"Efeitos: Desligados";
+ $("trilha_volume").value=String(pct);
+ $("trilha_volume_val").textContent=pct+"%";
+ const algumAtivo=(musicaAtiva||efeitosAtivos)&&pct>0;
+ $("som_btn").textContent=algumAtivo?"Áudio: Ligado":"Áudio: Desligado"
+}
+
+function alternarMusica(){
+ musicaAtiva=!musicaAtiva;
+ salvarPreferenciasAudio();
+ atualizarControlesAudio();
+ atualizarMusicaTrilha();
+ if(musicaAtiva)som.clique()}
+
+function alternarEfeitos(){
+ efeitosAtivos=!efeitosAtivos;
+ salvarPreferenciasAudio();
+ atualizarControlesAudio();
+ if(efeitosAtivos)som.clique()}
+
+function alterarVolume(novoPct){
+ const lim=Math.max(0,Math.min(100,Number(novoPct)||0));
+ volumeGeral=lim/100;
+ salvarPreferenciasAudio();
+ atualizarControlesAudio();
+ atualizarMusicaTrilha()}
+
+function alternarResumoLateral(){
+ const ligado=(musicaAtiva||efeitosAtivos)&&volumeGeral>0;
+ if(ligado){
+  musicaAtiva=false;
+  efeitosAtivos=false;
+ }else{
+  if(volumeGeral===0)volumeGeral=0.65;
+  musicaAtiva=true;
+  efeitosAtivos=true;
+ }
+ salvarPreferenciasAudio();
+ atualizarControlesAudio();
+ atualizarMusicaTrilha();
+ if(efeitosAtivos)som.clique()}
+
+$("trilha_musica").onclick=alternarMusica;
+$("trilha_efeitos").onclick=alternarEfeitos;
+$("trilha_volume").addEventListener("input",e=>alterarVolume(e.target.value));
+$("trilha_volume").addEventListener("change",()=>som.clique());
+$("som_btn").onclick=alternarResumoLateral;
+atualizarControlesAudio();
+
+/* ---------- Cidade isométrica em camadas ---------- */
+const MAPA=[
+ "gggrrggg",
+ "gggrrggg",
+ "gggrrggg",
+ "rrrrrrrr",
+ "gggrrggg",
+ "ppgrrggg",
+ "ppgrrggg",
+ "gggrrggg"
+];
+const TOPOS={g:["#283052","#2d365c"],p:["#1c474a","#205254"],r:["#39365e","#413d6b"]};
+const LADOS={g:["#1b213d","#13182e"],p:["#123136","#0c2329"],r:["#252142","#191630"]};
+const CONTORNO="#070512";
+
+const ESTRUTURAS_MAPA=[
+ {gx:2,gy:2,tipo:"poste",req:1},
+ {gx:5,gy:2,tipo:"poste",req:1},
+ {gx:2,gy:5,tipo:"poste",req:2},
+ {gx:5,gy:5,tipo:"poste",req:2},
+ {gx:1,gy:5,tipo:"painel",req:2},
+ {gx:1,gy:6,tipo:"painel",req:3},
+ {gx:6,gy:1,tipo:"predio",h:28,estilo:0,req:3},
+ {gx:1,gy:1,tipo:"predio",h:34,estilo:1,req:4},
+ {gx:6,gy:6,tipo:"predio",h:24,estilo:2,req:4},
+ {gx:1,gy:2,tipo:"predio",h:22,estilo:0,req:5},
+ {gx:6,gy:2,tipo:"predio",h:30,estilo:1,req:5},
+ {gx:2,gy:6,tipo:"predio",h:26,estilo:2,req:6},
+ {gx:5,gy:6,tipo:"predio",h:22,estilo:0,req:6},
+ {gx:2,gy:1,tipo:"predio",h:38,estilo:1,req:7},
+ {gx:5,gy:1,tipo:"predio",h:32,estilo:2,req:7},
+ {gx:3,gy:3,tipo:"torre_central",req:8},
+ {gx:0,gy:0,tipo:"arvore",req:1},
+ {gx:7,gy:0,tipo:"arvore",req:2},
+ {gx:0,gy:7,tipo:"arvore",req:3},
+ {gx:7,gy:7,tipo:"arvore",req:4}
+];
+
+const ESTILOS_PRED=[
+ {top:"#493b8a",esq:"#2c235c",dir:"#1c1640",luz:"#ff70e0"},
+ {top:"#384e8c",esq:"#22315e",dir:"#151f40",luz:"#38e8ff"},
+ {top:"#55387d",esq:"#352154",dir:"#221438",luz:"#ff88e6"}
+];
+
+const FAIXAS=["#06040f","#080514","#0b071c","#0e0924","#110c2d","#150f36","#191240","#1d154a"];
+const ESTRELAS=[];
+let sem=13;
+for(let i=0;i<44;i++){
+ sem=(sem*73+19)%997;
+ ESTRELAS.push([sem%W,(sem*7)%86,0.7+(sem%5)*0.3])
+}
+
+let estagio=0,estagioAnterior=0,destaqueAte=0,luz=0,SA=0.5;
+const cache={};
+function S(h){
+ const k=h+SA.toFixed(2);
+ if(cache[k])return cache[k];
+ const n=parseInt(h.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;
+ const m=(c,d)=>Math.round(c*(1-SA)+d*SA);
+ return cache[k]="rgb("+m(r,5)+","+m(g,3)+","+m(b,18)+")"
+}
+function R(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+
+function tracoLosango(cx,cy,hw,hh){
+ ctx.beginPath();
+ ctx.moveTo(cx,cy-hh);
+ ctx.lineTo(cx+hw,cy);
+ ctx.lineTo(cx,cy+hh);
+ ctx.lineTo(cx-hw,cy);
+ ctx.closePath()
+}
+
+function diamante(cx,cy,hw,hh,c){
+ tracoLosango(cx,cy,hw,hh);
+ ctx.fillStyle=c;
+ ctx.fill()
+}
+
+function bloco(cx,cy,hw,hh,h,top,esq,dir){
+ const ty=cy-h;
+ ctx.beginPath();
+ ctx.moveTo(cx-hw,ty);
+ ctx.lineTo(cx,ty+hh);
+ ctx.lineTo(cx,cy+hh);
+ ctx.lineTo(cx-hw,cy);
+ ctx.closePath();
+ ctx.fillStyle=esq;
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(cx,ty+hh);
+ ctx.lineTo(cx+hw,ty);
+ ctx.lineTo(cx+hw,cy);
+ ctx.lineTo(cx,cy+hh);
+ ctx.closePath();
+ ctx.fillStyle=dir;
+ ctx.fill();
+
+ diamante(cx,ty,hw,hh,top);
+
+ ctx.strokeStyle=CONTORNO;
+ ctx.lineWidth=0.95;
+ tracoLosango(cx,ty,hw,hh);
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(cx-hw,ty);
+ ctx.lineTo(cx-hw,cy);
+ ctx.lineTo(cx,cy+hh);
+ ctx.lineTo(cx+hw,cy);
+ ctx.lineTo(cx+hw,ty);
+ ctx.moveTo(cx,ty+hh);
+ ctx.lineTo(cx,cy+hh);
+ ctx.stroke()
+}
+
+function desenharBaseSubterranea(t){
+ const prof=15;
+ const cxEsq=OX-N*HW,cyEsq=OY+N*HH-GT;
+ const cxDir=OX+N*HW,cyDir=OY+N*HH-GT;
+ const cxFrente=OX,cyFrente=OY+2*N*HH-GT;
+
+ ctx.beginPath();
+ ctx.moveTo(cxEsq,cyEsq);
+ ctx.lineTo(cxFrente,cyFrente);
+ ctx.lineTo(cxFrente,cyFrente+prof);
+ ctx.lineTo(cxEsq,cyEsq+prof);
+ ctx.closePath();
+ ctx.fillStyle="#151936";
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(cxFrente,cyFrente);
+ ctx.lineTo(cxDir,cyDir);
+ ctx.lineTo(cxDir,cyDir+prof);
+ ctx.lineTo(cxFrente,cyFrente+prof);
+ ctx.closePath();
+ ctx.fillStyle="#0d1026";
+ ctx.fill();
+
+ ctx.strokeStyle=CONTORNO;
+ ctx.lineWidth=1;
+ ctx.beginPath();
+ ctx.moveTo(cxEsq,cyEsq);
+ ctx.lineTo(cxEsq,cyEsq+prof);
+ ctx.lineTo(cxFrente,cyFrente+prof);
+ ctx.lineTo(cxDir,cyDir+prof);
+ ctx.lineTo(cxDir,cyDir);
+ ctx.moveTo(cxFrente,cyFrente);
+ ctx.lineTo(cxFrente,cyFrente+prof);
+ ctx.stroke();
+
+ const pulso=0.45+0.35*Math.sin(t*2.4);
+ ctx.save();
+ ctx.strokeStyle="rgba(43,232,255,"+(0.35+pulso*0.4)+")";
+ ctx.lineWidth=0.85;
+ ctx.beginPath();
+ ctx.moveTo(cxEsq+14,cyEsq+8);
+ ctx.lineTo(cxEsq+32,cyEsq+16);
+ ctx.lineTo(cxEsq+32,cyEsq+21);
+ ctx.moveTo(cxEsq+62,cyEsq+28);
+ ctx.lineTo(cxEsq+84,cyEsq+38);
+ ctx.moveTo(cxFrente+26,cyFrente+11);
+ ctx.lineTo(cxFrente+54,cyFrente-2);
+ ctx.lineTo(cxFrente+54,cyFrente+4);
+ ctx.stroke();
+
+ ctx.strokeStyle="rgba(93,255,155,"+(0.3+pulso*0.35)+")";
+ ctx.beginPath();
+ ctx.moveTo(cxFrente-28,cyFrente+10);
+ ctx.lineTo(cxFrente-52,cyFrente-1);
+ ctx.lineTo(cxFrente-68,cyFrente+6);
+ ctx.stroke();
+ ctx.restore()
+}
+
+function fundo(t){
+ FAIXAS.forEach((c,i)=>R(0,i*H/8,W,H/8+0.5,c));
+ const grad=ctx.createRadialGradient(160,112,10,160,112,135);
+ grad.addColorStop(0,"rgba(72,46,165,0.22)");
+ grad.addColorStop(0.55,"rgba(28,88,145,0.10)");
+ grad.addColorStop(1,"rgba(6,4,15,0)");
+ ctx.fillStyle=grad;
+ ctx.fillRect(0,0,W,H);
+
+ ESTRELAS.forEach(([x,y,f])=>{
+  ctx.globalAlpha=0.22+0.48*Math.abs(Math.sin(t*f+x));
+  R(x,y,1.1,1.1,"#e6f5ff")
+ });
+ ctx.globalAlpha=1
+}
+
+function tile(gx,gy,cx,cy){
+ const tp=MAPA[gy][gx],par=(gx+gy)%2;
+ bloco(cx,cy,HW,HH,GT,S(TOPOS[tp][par]),S(LADOS[tp][0]),S(LADOS[tp][1]));
+ if(tp==="r"){
+  ctx.strokeStyle=luz>0.15?"rgba(235,242,255,0.55)":"rgba(150,155,195,0.25)";
+  ctx.lineWidth=0.65;
+  if(gx===3||gx===4){
+   ctx.beginPath();
+   ctx.moveTo(cx,cy-GT-2);
+   ctx.lineTo(cx,cy-GT+2);
+   ctx.stroke()
+  }
+  if(gy===3){
+   ctx.beginPath();
+   ctx.moveTo(cx-4,cy-GT);
+   ctx.lineTo(cx+4,cy-GT);
+   ctx.stroke()
+  }
+ }
+}
+
+function desenharCarro(cx,cy,cor,direcao){
+ R(cx-3.2,cy-2.2,6.4,2.8,"rgba(0,0,0,0.35)");
+ R(cx-3,cy-3.5,6,2.4,cor);
+ R(cx-1.8,cy-4.7,3.6,1.5,"#9beeff");
+ ctx.strokeStyle=CONTORNO;
+ ctx.lineWidth=0.6;
+ ctx.strokeRect(cx-3,cy-3.5,6,2.4);
+ if(direcao){R(cx+2.4,cy-2.8,1,1,"#fff3a1")}
+ else{R(cx-3.4,cy-2.8,1,1,"#ff4d88")}
+}
+
+function desenharPredio(cx,cy,h,estilo){
+ const pal=ESTILOS_PRED[estilo%ESTILOS_PRED.length];
+ const hw=10.5,hh=5.25;
+ bloco(cx,cy,hw,hh,h,S(pal.top),S(pal.esq),S(pal.dir));
+
+ const ty=cy-h;
+ for(let y=ty+4;y<cy-2;y+=5.2){
+  for(let k=0;k<2;k++){
+   const dx=3.2+k*4.2;
+   const o=dx*hh/hw;
+   const xEsq=cx-hw+dx;
+   const yEsq=ty+o+y-ty;
+   if(((Math.round(y)+k+estilo)%3)!==0){
+    R(xEsq,yEsq,2.1,2.3,luz>0.12?pal.luz:"#5b4b99")
+   }
+   const xDir=cx+dx;
+   const yDir=ty+hh-o+y-ty;
+   if(((Math.round(y)+k*2+estilo)%4)!==0){
+    R(xDir,yDir,2.1,2.3,luz>0.12?"#4be8ff":"#425285")
+   }
+  }
+ }
+
+ R(cx-0.4,ty-6,0.8,6,"#8fd8ff");
+ R(cx-1,ty-7,2,1.5,"#ff4fd8")
+}
+
+function desenharTorreCentral(cx,cy,t){
+ const b=cy-GT;
+ bloco(cx,b,13,6.5,24,S("#463996"),S("#271e5c"),S("#191240"));
+ bloco(cx,b-24,9.5,4.75,26,S("#5646b8"),S("#312575"),S("#201752"));
+ ctx.beginPath();
+ ctx.moveTo(cx-6.5,b-50);
+ ctx.lineTo(cx,b-68);
+ ctx.lineTo(cx+6.5,b-50);
+ ctx.closePath();
+ ctx.fillStyle="#2be8ff";
+ ctx.fill();
+ ctx.strokeStyle=CONTORNO;
+ ctx.lineWidth=0.9;
+ ctx.stroke();
+
+ R(cx-0.5,b-77,1,9,"#9cf6ff");
+ R(cx-0.6,b-50,1.2,50,"#38e8ff");
+ for(let y=b-44;y<b-4;y+=6){
+  R(cx-7,y,2,2,"#ff6be0");
+  R(cx+5,y,2,2,"#38e8ff")
+ }
+
+ const pulso=0.14+0.08*Math.sin(t*3);
+ ctx.save();
+ ctx.globalAlpha=pulso;
+ ctx.fillStyle="#2be8ff";
+ ctx.beginPath();
+ ctx.arc(cx,b-56,18,0,Math.PI*2);
+ ctx.fill();
+ ctx.restore()
+}
+
+function desenharEntidade(item,cx,cy,t){
+ const b=cy-GT;
+ const recemConstruida=item.req===estagio && t<destaqueAte;
+ if(recemConstruida){
+  const halo=0.35+0.25*Math.sin(t*10);
+  ctx.save();
+  ctx.strokeStyle="rgba(93,255,155,"+(halo+0.35)+")";
+  ctx.lineWidth=1.1;
+  tracoLosango(cx,b,HW*0.85,HH*0.85);
+  ctx.stroke();
+  ctx.restore()
+ }
+ if(item.tipo==="poste"){
+  R(cx-0.4,b-13,0.8,13,"#9da6d6");
+  R(cx-1.5,b-14.5,3,1.8,"#ff6be0");
+  ctx.save();
+  ctx.globalAlpha=recemConstruida?0.42:0.18;
+  ctx.fillStyle="#ff6be0";
+  ctx.beginPath();
+  ctx.arc(cx,b-13.5,recemConstruida?9.5:6.5,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore()
+ }else if(item.tipo==="painel"){
+  bloco(cx,b,10.5,5.25,3.5,S("#1a75b8"),S("#0e4169"),S("#092b47"));
+  R(cx-6.5,b-3.5,13,1,"#4ceeff")
+ }else if(item.tipo==="predio"){
+  desenharPredio(cx,b,item.h,item.estilo)
+ }else if(item.tipo==="torre_central"){
+  desenharTorreCentral(cx,b,t)
+ }else if(item.tipo==="arvore"){
+  R(cx-0.5,b-4,1,4,"#594330");
+  ctx.fillStyle="#28b87a";
+  ctx.beginPath();
+  ctx.arc(cx,b-6.5,3.8,0,Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle=CONTORNO;
+  ctx.lineWidth=0.7;
+  ctx.stroke()
+ }
+}
+
+function cena(t){
+ ajustarCanvasCidade();
+ fundo(t);
+ desenharBaseSubterranea(t);
+
+ const entidadesPorCelula={};
+ ESTRUTURAS_MAPA.forEach(item=>{
+  if(estagio>=item.req){
+   entidadesPorCelula[item.gx*10+item.gy]=item
+  }
+ });
+
+ for(let d=0;d<=2*N-2;d++){
+  for(let gx=0;gx<N;gx++){
+   const gy=d-gx;
+   if(gy<0||gy>=N)continue;
+   const cx=OX+(gx-gy)*HW;
+   const cy=OY+(gx+gy)*HH;
+   tile(gx,gy,cx,cy);
+
+   if(estagio>=2&&gy===3&&(gx===1||gx===4||gx===6)){
+    const desloc=((t*16+gx*18)%24)-12;
+    desenharCarro(cx+desloc,cy-GT+1,gx===4?"#ffb838":"#ff5ec4",true)
+   }
+   if(estagio>=3&&gx===3&&(gy===2||gy===5)){
+    const desloc=((t*14+gy*19)%20)-10;
+    desenharCarro(cx+desloc*0.7,cy-GT+desloc*0.35,"#42e8ff",false)
+   }
+
+   const ent=entidadesPorCelula[gx*10+gy];
+   if(ent)desenharEntidade(ent,cx,cy,t)
+  }
+ }
+ ctx.setTransform(1,0,0,1,0,0)
+}
+
+let ultimo=0;
+function quadro(ms){
+ const t=ms/1000,dt=Math.min(0.05,(ms-ultimo)/1000);
+ ultimo=ms;
+ const alvoLuz=Math.min(1,0.2+estagio*0.1);
+ luz+=(alvoLuz-luz)*Math.min(1,dt*1.6);
+ SA=0.5*(1-luz);
+ cena(t);
+ requestAnimationFrame(quadro)
+}
+requestAnimationFrame(quadro);
+
+/* ---------- Retrato da personagem ARIA ---------- */
+function desenharRetratoAria(canvasEl){
+ const c=canvasEl.getContext("2d");
+ const w=canvasEl.width,h=canvasEl.height;
+ c.clearRect(0,0,w,h);
+
+ const bg=c.createLinearGradient(0,0,0,h);
+ bg.addColorStop(0,"#09061a");
+ bg.addColorStop(0.55,"#170f38");
+ bg.addColorStop(1,"#0a071c");
+ c.fillStyle=bg;
+ c.fillRect(0,0,w,h);
+
+ const aura=c.createRadialGradient(w*0.5,h*0.42,8,w*0.5,h*0.45,62);
+ aura.addColorStop(0,"rgba(43,232,255,0.22)");
+ aura.addColorStop(0.55,"rgba(255,56,214,0.14)");
+ aura.addColorStop(1,"rgba(10,7,28,0)");
+ c.fillStyle=aura;
+ c.fillRect(0,0,w,h);
+
+ c.fillStyle="#b5165a";
+ c.beginPath();
+ c.roundRect(30,18,68,58,24);
+ c.fill();
+
+ c.fillStyle="#18123d";
+ c.strokeStyle="#2be8ff";
+ c.lineWidth=1.8;
+ c.beginPath();
+ c.moveTo(22,156);
+ c.lineTo(28,104);
+ c.lineTo(48,92);
+ c.lineTo(80,92);
+ c.lineTo(100,104);
+ c.lineTo(106,156);
+ c.closePath();
+ c.fill();
+ c.stroke();
+
+ c.fillStyle="#221954";
+ c.strokeStyle="#ff4fd8";
+ c.lineWidth=1.6;
+ c.beginPath();
+ c.moveTo(42,96);
+ c.lineTo(38,76);
+ c.lineTo(52,82);
+ c.lineTo(76,82);
+ c.lineTo(90,76);
+ c.lineTo(86,96);
+ c.closePath();
+ c.fill();
+ c.stroke();
+
+ c.strokeStyle="#2be8ff";
+ c.lineWidth=1.6;
+ c.beginPath();
+ c.moveTo(34,114);
+ c.lineTo(52,102);
+ c.moveTo(94,114);
+ c.lineTo(76,102);
+ c.stroke();
+
+ c.strokeStyle="#ff4fd8";
+ c.lineWidth=1.4;
+ c.beginPath();
+ c.moveTo(31,128);
+ c.lineTo(46,118);
+ c.moveTo(97,128);
+ c.lineTo(82,118);
+ c.stroke();
+
+ c.fillStyle="#eab88e";
+ c.fillRect(54,76,20,16);
+ c.fillStyle="#140f30";
+ c.strokeStyle="#2be8ff";
+ c.lineWidth=1.4;
+ c.fillRect(52,84,24,8);
+ c.strokeRect(52,84,24,8);
+
+ c.fillStyle="#f3c59c";
+ c.strokeStyle="#120d26";
+ c.lineWidth=1.5;
+ c.beginPath();
+ c.roundRect(41,34,46,50,20);
+ c.fill();
+ c.stroke();
+
+ c.strokeStyle="#2a1638";
+ c.lineWidth=2.2;
+ c.beginPath();
+ c.moveTo(47,50);
+ c.lineTo(58,48);
+ c.moveTo(70,48);
+ c.lineTo(81,50);
+ c.stroke();
+
+ c.strokeStyle="#a8385a";
+ c.lineWidth=2;
+ c.beginPath();
+ c.arc(64,71,7,0.18*Math.PI,0.82*Math.PI);
+ c.stroke();
+
+ c.fillStyle="rgba(43,232,255,0.24)";
+ c.strokeStyle="#2be8ff";
+ c.lineWidth=2;
+ c.beginPath();
+ c.roundRect(44,51,40,16,6);
+ c.fill();
+ c.stroke();
+
+ c.fillStyle="#0d1b36";
+ c.fillRect(50,56,7,5);
+ c.fillRect(71,56,7,5);
+ c.fillStyle="#ffffff";
+ c.fillRect(51,57,2.5,2.5);
+ c.fillRect(72,57,2.5,2.5);
+
+ c.fillStyle="#ff38d6";
+ c.beginPath();
+ c.moveTo(38,44);
+ c.quadraticCurveTo(56,14,88,42);
+ c.quadraticCurveTo(74,34,58,36);
+ c.quadraticCurveTo(46,38,38,44);
+ c.closePath();
+ c.fill();
+
+ c.fillStyle="#ff8ce8";
+ c.beginPath();
+ c.moveTo(45,35);
+ c.quadraticCurveTo(64,20,82,36);
+ c.quadraticCurveTo(66,30,45,35);
+ c.closePath();
+ c.fill();
+
+ c.fillStyle="#2be8ff";
+ c.fillRect(83,38,9,3);
+ c.fillRect(85,43,7,2.5)
+}
+
+(function(){
+ desenharRetratoAria($("avatar"));
+ desenharRetratoAria($("avatar_conclusao"));
+})();
+
+/* ---------- Interface, painel lateral superior, card de fase e trilha ---------- */
+let dados=null,trava=false,naTrilha=true,aoFecharPainel=null,proximaFasePendente=null;
+
+function limparHistorico(){$("historico").textContent=""}
+
+function msg(tipo,texto,titulo){const d=document.createElement("div");d.className="msg "+tipo;
+ if(titulo){const b=document.createElement("b");b.textContent=titulo;d.appendChild(b)}
+ d.appendChild(document.createTextNode(texto));const h=$("historico");h.appendChild(d);h.scrollTop=h.scrollHeight}
+
+function aria(texto,registrar){$("balao_texto").textContent=texto;const a=$("avatar");a.classList.remove("fala");void a.offsetWidth;a.classList.add("fala");
+ if(registrar!==false)msg("aria",texto,"ARIA")}
+
+function fecharPainelInfo(){
+ $("painel_info").classList.add("oculto");
+ const cb=aoFecharPainel;
+ aoFecharPainel=null;
+ if(cb)cb()}
+
+function abrirPainelInfo(conf,rotulo,aoFechar){
+ const box=$("painel_info_conteudo");box.textContent="";
+ const h=document.createElement("h3");h.textContent=conf.titulo;box.appendChild(h);
+ conf.secoes.forEach(s=>{
+  const sec=document.createElement("section");
+  const t=document.createElement("h4");t.textContent=s.titulo;sec.appendChild(t);
+  (s.paragrafos||[]).forEach((x,idx)=>{
+   const p=document.createElement("p");
+   if(s.destaque&&idx===s.paragrafos.length-1)p.className="destaque_missao";
+   p.textContent=x;
+   sec.appendChild(p)
+  });
+  if(s.itens){const dl=document.createElement("dl");s.itens.forEach(([a,b])=>{const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=a;dd.textContent=b;dl.append(dt,dd)});sec.appendChild(dl)}
+  if(s.exemplo){const pre=document.createElement("pre");pre.textContent=s.exemplo;sec.appendChild(pre)}
+  box.appendChild(sec)});
+ aoFecharPainel=aoFechar||null;
+ const ok=$("painel_info_ok");ok.textContent=rotulo||"Começar a missão";
+ $("painel_info").classList.remove("oculto");
+ $("painel_info").scrollTop=0}
+
+$("painel_info_ok").onclick=()=>{som.clique();fecharPainelInfo()};
+
+function abrirCardConclusaoFase(numFase,proxNum){
+ proximaFasePendente=proxNum||null;
+ desenharRetratoAria($("avatar_conclusao"));
+ $("conclusao_titulo").textContent="PARABÉNS! FASE "+numFase+" CONCLUÍDA";
+ $("conclusao_texto").textContent=proxNum
+  ?"Você concluiu todas as missões da Fase "+numFase+" e as melhorias continuam na cidade! Quer ir para a Fase "+proxNum+" ou para a trilha?"
+  :"Você concluiu todas as missões da Fase "+numFase+" e as melhorias continuam na cidade! Quer ir para a trilha de fases?";
+ $("btn_proxima_fase").style.display=proxNum?"inline-block":"none";
+ $("conclusao_fase").classList.remove("oculto");
+ som.faseConcluida()}
+
+function fecharCardConclusaoFase(){
+ $("conclusao_fase").classList.add("oculto")}
+
+$("btn_ir_trilha").onclick=()=>{
+ som.clique();fecharCardConclusaoFase();mostrarTrilha()};
+
+$("btn_proxima_fase").onclick=async()=>{
+ som.clique();
+ const destino=proximaFasePendente;
+ fecharCardConclusaoFase();
+ if(destino){await entrarFase(destino)}
+ else{mostrarTrilha()}};
+
+function desenhar(e){
+ const melhorias=e.melhorias_totais||e.estruturas.length||0;
+ if(melhorias>estagioAnterior){
+  destaqueAte=(performance.now()/1000)+4.0
+ }
+ estagioAnterior=melhorias;
+ $("nivel").textContent=e.nivel;
+ $("energia").textContent=e.energia;
+ $("barra").style.width=Math.min(100,Math.max(0,(e.energia/15)))+"%";
+ $("qtd").textContent=String(e.estruturas.length);
+ const l=$("lista");l.textContent="";
+ const agoraSeg=performance.now()/1000;
+ e.estruturas.forEach((n,idx)=>{
+  const s=document.createElement("span");
+  s.textContent=n;
+  if(idx===e.estruturas.length-1 && agoraSeg<destaqueAte){s.classList.add("nova")}
+  l.appendChild(s)
+ });
+ estagio=melhorias;
+ if(melhorias>=7){$("hud_titulo").textContent="METRÓPOLE ZERO"}
+ else if(melhorias>=4){$("hud_titulo").textContent="CIDADE ZERO"}
+ else{$("hud_titulo").textContent="SETOR 0"}}
+
+function renderTrilha(){const box=$("trilha_lista");box.textContent="";
+ const lista=dados.trilha||[];
+ const concluidasQtd=lista.filter(x=>x.concluida).length;
+ $("trilha_progresso_info").textContent="Fases concluídas: "+concluidasQtd+" de "+lista.length;
+ lista.forEach(item=>{
+  const btn=document.createElement("button");btn.type="button";btn.className="no_trilha";
+  if(item.concluida)btn.classList.add("concluida");
+  if(item.selecionada&&!item.concluida)btn.classList.add("atual");
+  btn.disabled=!item.desbloqueada;
+  const num=document.createElement("div");num.className="no_num";num.textContent="FASE "+item.numero;
+  const tit=document.createElement("div");tit.className="no_titulo";tit.textContent=item.titulo;
+  const st=document.createElement("span");st.className="no_status";
+  st.textContent=item.concluida?"Concluída":(item.desbloqueada?"Jogar":"Bloqueada");
+  btn.append(num,tit,st);
+  btn.onclick=()=>{som.entrarFase();entrarFase(item.numero)};
+  box.appendChild(btn)})}
+
+function aplicarModoTela(){
+ $("app").classList.toggle("modo_trilha",naTrilha);
+ atualizarMusicaTrilha()}
+
+function controles(){const m=dados.missao;
+ aplicarModoTela();
+ $("enviar").disabled=naTrilha||!m||trava;
+ $("codigo").disabled=naTrilha||!m;
+ $("historia").disabled=naTrilha||!m;
+ $("chip").textContent="Trilha de Fases • Fase "+(dados.estado.fase_selecionada||1)}
+
+async function chamar(rota,corpo){const r=await fetch(rota,{method:corpo?"POST":"GET",headers:{"Content-Type":"application/json"},body:corpo?JSON.stringify(corpo):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||"Falha na comunicação com o servidor.");return j}
+
+function briefing(automatico){const m=dados.missao;if(!m){aria("Todas as missões desta fase foram concluídas! Você pode voltar à trilha ou reiniciar a fase.");return}
+ abrirPainelInfo(m.briefing,automatico?"Começar a missão":"Fechar",()=>{if(automatico)aria("Missão "+m.numero+": "+m.objetivo)})}
+
+function introducao(primeira){
+ if(naTrilha){naTrilha=false;aplicarModoTela()}
+ abrirPainelInfo(dados.introducao,primeira?"Entendi, continuar":"Fechar",async()=>{
+  if(primeira){try{await chamar("/api/introducao",{});dados.estado.introducao_vista=true}catch(e){}}
+  if(!dados.missao){mostrarTrilha();return}
+  controles();
+  aria("Missão "+dados.missao.numero+": "+dados.missao.objetivo)})}
+
+function mostrarTrilha(msgAria){
+ fecharPainelInfo();fecharCardConclusaoFase();
+ naTrilha=true;renderTrilha();controles();
+ const atual=(dados.trilha||[]).find(f=>f.selecionada)||(dados.trilha||[])[0];
+ aria(msgAria||(atual?atual.boas_vindas_aria:"Bem-vindo ao Setor Zero! Escolha uma fase na trilha."),false)}
+
+async function entrarFase(numFase){if(trava)return;trava=true;controles();
+ fecharCardConclusaoFase();limparHistorico();
+ try{const d=await chamar("/api/selecionar_fase",{fase:numFase});dados.estado=d.estado;dados.missao=d.missao;dados.trilha=d.trilha;
+  naTrilha=false;desenhar(d.estado);controles();
+  if(d.missao)briefing(true);
+  else aria("Esta fase já foi concluída! Você pode refazê-la clicando em Reiniciar fase ou voltar à trilha.")}
+ catch(e){msg("erro",e.message,"Erro de comunicação");som.erro()}
+ trava=false;controles()}
+
+async function iniciar(){try{const d=await chamar("/api/estado");dados=d;limparHistorico();
+ desenhar(d.estado);renderTrilha();naTrilha=true;controles();
+ const atual=(d.trilha||[]).find(f=>f.selecionada)||(d.trilha||[])[0];
+ aria(atual?atual.boas_vindas_aria:"Bem-vindo ao Setor Zero! Escolha uma fase na trilha para começar.",false);
+ if(!d.estado.introducao_vista)introducao(true)}
+ catch(e){msg("erro",e.message,"Erro de comunicação");som.erro()}}
+
+async function enviar(){if(trava||naTrilha||!dados||!dados.missao)return;const c=$("codigo").value;
+ if(!c.trim()){aria("Escreva o código na caixa antes de enviar.");som.erro();return}
+ trava=true;controles();$("terminal_caixa").classList.remove("erro");msg("voce",c);som.enviar();
+ try{const d=await chamar("/api/enviar",{codigo:c});dados.estado=d.estado;dados.missao=d.missao;dados.trilha=d.trilha;
+  renderTrilha();
+  if(d.saida)msg("saida",d.saida,"Saída do programa");
+  if(d.ok){
+   desenhar(d.estado);$("codigo").value="";
+   limparHistorico();
+   msg("acerto",d.mensagem,"Nova etapa • Missão concluída");
+   aria(d.mensagem,false);
+   if(d.fase_concluida){
+    abrirCardConclusaoFase(d.fase_concluida_numero||d.estado.fase_selecionada,d.proxima_fase_numero)}
+   else{
+    som.acerto();
+    if(d.missao)briefing(true)}}
+  else{
+   som.erro();
+   msg("erro",d.mensagem+(d.linha?" (linha "+d.linha+")":""),"Erro no código");
+   msg("dica",d.dica,"Dica da ARIA");
+   aria(d.dica,false);$("terminal_caixa").classList.add("erro")}}
+ catch(e){som.erro();msg("erro",e.message,"Erro de comunicação")}
+ trava=false;controles()}
+
+$("enviar").onclick=enviar;
+$("trilha_btn").onclick=()=>{som.clique();mostrarTrilha()};
+$("chip").onclick=()=>{som.clique();mostrarTrilha()};
+$("codigo").addEventListener("input",()=>$("terminal_caixa").classList.remove("erro"));
+$("codigo").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();enviar()}});
+$("historia").onclick=()=>{som.clique();briefing(false)};
+$("intro").onclick=()=>{som.clique();introducao(false)};
+$("trilha_intro").onclick=()=>{som.clique();introducao(false)};
+
+$("reiniciar_fase").onclick=async()=>{
+ som.clique();
+ if(!confirm("Reiniciar apenas a fase atual? As melhorias e outras fases serão mantidas."))return;
+ try{const d=await chamar("/api/reiniciar_fase",{});dados.estado=d.estado;dados.missao=d.missao;dados.trilha=d.trilha;
+  $("codigo").value="";limparHistorico();naTrilha=false;desenhar(d.estado);renderTrilha();controles();msg("aria",d.mensagem,"ARIA");briefing(true)}
+ catch(e){som.erro();msg("erro",e.message,"Erro de comunicação")}};
+
+async function acaoReiniciarJogo(){
+ som.clique();
+ if(!confirm("Deseja apagar TODO o progresso do jogo e recomeçar do zero?"))return;
+ try{await chamar("/api/reiniciar_jogo",{});$("codigo").value="";limparHistorico();fecharCardConclusaoFase();iniciar()}
+ catch(e){som.erro();msg("erro",e.message,"Erro de comunicação")}}
+
+$("reiniciar_jogo").onclick=acaoReiniciarJogo;
+$("trilha_reiniciar_jogo").onclick=acaoReiniciarJogo;
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&!$("conclusao_fase").classList.contains("oculto")){fecharCardConclusaoFase()}
+ else if(e.key==="Escape"&&!$("painel_info").classList.contains("oculto")){fecharPainelInfo()}});
+iniciar();
+</script></body></html>

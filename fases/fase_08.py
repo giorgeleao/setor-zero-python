@@ -1,80 +1,130 @@
 # -*- coding: utf-8 -*-
-"""Fase 08 - Repetições Contadas (for e range)."""
+"""Fase 08: Portão de Pressão e Válvula — operadores lógicos and e or."""
 import ast
 
 
-def _tem_for(arvore):
-    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
+def _ini_8_1(ctx):
+    return {"energia_base": ctx["energia"], "pressao": 5, "valvula_aberta": 1}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for(arvore):
-        return "Usa um laço for com range(1, 5) para repetir o comando."
-    linhas = [x.strip() for x in saida.splitlines() if x.strip()]
-    if linhas != ["TORRE 1", "TORRE 2", "TORRE 3", "TORRE 4"]:
-        return "A saída deve mostrar TORRE 1, TORRE 2, TORRE 3 e TORRE 4, uma por linha."
+def _ver_8_1(arvore, saida, env, ini):
+    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
+    tem_boolop = any(isinstance(no, ast.BoolOp) for no in ast.walk(arvore))
+    if not tem_if or not tem_boolop:
+        return "Use um if combinando duas condições com 'and' ou 'or'."
+    if not saida.strip():
+        return "Exiba uma mensagem com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for(arvore):
-        return "Usa um laço for com range(5) para acumular a energia."
-    if env.get("acumulado") != 50:
-        return "Soma 10 cinco vezes na variável acumulado até chegar a 50."
-    if saida.strip() != "50":
-        return "Exibe o valor final de acumulado após o laço: print(acumulado)."
+def _eng_8_1(env, ini, saida):
+    return ini["energia_base"] + 30
+
+
+def _ini_8_2(ctx):
+    return {"energia_base": ctx["energia"], "pressao": 0, "valvula_aberta": 1}
+
+
+def _ver_8_2(arvore, saida, env, ini):
+    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
+    tem_boolop = any(isinstance(no, ast.BoolOp) for no in ast.walk(arvore))
+    if not tem_if or not tem_boolop:
+        return "Use um if com 'and' ou 'or' para avaliar pressao e valvula_aberta."
+    if not saida.strip():
+        return "Exiba uma mensagem com print()."
     return None
+
+
+def _eng_8_2(env, ini, saida):
+    return ini["energia_base"] + 35
 
 
 FASE = {
     "numero": 8,
-    "titulo": "Ciclos de Automação",
-    "boas_vindas_aria": "Em vez de repetir linhas iguais, vamos usar o laço for para automatizar tarefas.",
+    "titulo": "Portão de Pressão e Válvula",
+    "boas_vindas_aria": "O duto principal exige checagem dupla antes de abrir. Vamos combinar condições com lógica booleana.",
     "missoes": [
         {
-            "titulo": "Ativação em Série",
-            "objetivo": 'Usa for n in range(1, 5): para exibir "TORRE" seguido do número n (de 1 até 4).',
+            "titulo": "Condição Dupla com and",
+            "objetivo": "Use if com 'and' verificando pressao e valvula_aberta e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Laço for e range()",
+                    "titulo": "História",
                     "paragrafos": [
-                        "for (para cada) repete um bloco de código várias vezes.",
-                        "range(1, 5) gera os números 1, 2, 3 e 4 (o último número não entra).",
+                        "Para o fluxo seguir seguro, a pressão precisa estar positiva e a válvula precisa estar aberta.",
                     ],
-                    "exemplo": 'for i in range(1, 4):\n    print("SETOR", i)',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "and (do inglês 'e') exige que as duas condições sejam verdadeiras ao mesmo tempo.",
+                        "Para testar igualdade em Python, usamos dois sinais de igual: ==.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Decidindo se dá para sair para caminhar no parque:",
+                    ],
+                    "exemplo": 'sol = 1\ntempo_livre = 1\nif sol == 1 and tempo_livre == 1:\n    print("Hora de caminhar")',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use if com and avaliando pressao e valvula_aberta e exiba uma mensagem com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"]},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Quatro torres sincronizadas em série! Energia atual: {energia}.",
+            "inicial": _ini_8_1,
+            "verificar": _ver_8_1,
+            "energia_final": _eng_8_1,
+            "sucesso": "Checagem com 'and' concluída no duto! Energia: {energia}.",
             "dicas": [
-                "Escreve for n in range(1, 5): na primeira linha.",
-                'Na segunda linha (com 4 espaços), escreve print("TORRE", n).',
-                "Lembra que range(1, 5) para no 4.",
+                "Escreva duas comparações separadas pela palavra and na linha do if.",
+                "Use == para checar se valvula_aberta é igual a 1.",
+                "Coloque print(...) indentado dentro do bloco.",
             ],
         },
         {
-            "titulo": "Coleta Contínua",
-            "objetivo": "Com acumulado = 0, usa for _ in range(5): para somar 10 em acumulado a cada volta e exibe acumulado no final.",
+            "titulo": "Alerta Alternativo com or",
+            "objetivo": "Use if com 'or' avaliando pressao e valvula_aberta (agora com pressao = 0) e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Acumulador dentro do laço",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Tudo que está recuado dentro do for repete a cada volta.",
-                        "O que fica sem recuo depois do for roda apenas uma vez no final.",
+                        "A leitura mudou: pressao está em 0 e valvula_aberta está em 1. Em alertas, às vezes basta uma condição ocorrer para avisar.",
                     ],
-                    "exemplo": "total = 0\nfor passo in range(3):\n    total += 5\nprint(total)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "or (do inglês 'ou') é verdadeiro quando pelo menos uma das condições é verdadeira.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Avisando se faltou pão ou leite na dispensa:",
+                    ],
+                    "exemplo": 'falta_pao = 1\nfalta_leite = 0\nif falta_pao == 1 or falta_leite == 1:\n    print("Passar na padaria")',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use if com or (ou and) verificando pressao e valvula_aberta e exiba com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "acumulado": 0},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Coleta automatizada concluída! Energia atual: {energia}.",
+            "inicial": _ini_8_2,
+            "verificar": _ver_8_2,
+            "energia_final": _eng_8_2,
+            "sucesso": "Alerta do duto configurado! Energia: {energia}.",
             "dicas": [
-                "Usa for i in range(5): (podes chamar a variável de i ou passo).",
-                "Dentro do laço (4 espaços), escreve acumulado += 10.",
-                "Fora do laço (sem espaços à esquerda), escreve print(acumulado).",
+                "Use or para testar se ao menos uma condição é verdadeira.",
+                "Termine a linha do if com : e indente o print().",
+                "Confira os nomes pressao e valvula_aberta.",
             ],
         },
     ],

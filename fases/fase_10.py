@@ -1,83 +1,135 @@
 # -*- coding: utf-8 -*-
-"""Fase 10 - Blocos Reutilizáveis (def e return)."""
+"""Fase 10: Horizonte da Metrópole — combinar repetição, condição e estado."""
 import ast
 
 
-def _tem_def(arvore, nome):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.FunctionDef) and no.name == nome:
-            return True
-    return False
+def _ini_10_1(ctx):
+    return {"energia_base": ctx["energia"], "setores_ativos": 0, "meta_setores": 3}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_def(arvore, "ativar_escudo"):
-        return "Cria a função usando def ativar_escudo():"
-    if saida.strip() != "ESCUDO ATIVO":
-        return "Chama ativar_escudo() depois de defini-la para exibir ESCUDO ATIVO."
+def _ver_10_1(arvore, saida, env, ini):
+    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
+    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
+    if not tem_loop:
+        return "Use um laço (for ou while) para ativar os setores."
+    if not tem_if:
+        return "Inclua um if na lógica para verificar o estado dos setores."
+    if env.get("setores_ativos", 0) < ini["meta_setores"]:
+        return f"Leve setores_ativos até pelo menos {ini['meta_setores']}."
+    if not saida.strip():
+        return "Exiba o progresso com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_def(arvore, "calcular_bonus"):
-        return "Cria a função def calcular_bonus():"
-    tem_return = any(isinstance(no, ast.Return) for no in ast.walk(arvore))
-    if not tem_return:
-        return "Usa return dentro da função para devolver o cálculo."
-    if env.get("resultado") != 250 or saida.strip() != "250":
-        return "Devolve energia + 50 na função, chama calcular_bonus() e exibe resultado."
+def _eng_10_1(env, ini, saida):
+    return ini["energia_base"] + int(env.get("setores_ativos", 3)) * 12
+
+
+def _ini_10_2(ctx):
+    return {"energia_base": ctx["energia"], "setores_ativos": 3, "meta_setores": 5}
+
+
+def _ver_10_2(arvore, saida, env, ini):
+    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
+    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
+    if not tem_loop or not tem_if:
+        return "Combine um laço (for ou while) e uma condição if."
+    if env.get("setores_ativos", 0) < ini["meta_setores"]:
+        return f"Eleve setores_ativos até pelo menos {ini['meta_setores']} para concluir o horizonte."
+    if not saida.strip():
+        return "Exiba uma mensagem final com print()."
     return None
+
+
+def _eng_10_2(env, ini, saida):
+    return ini["energia_base"] + int(env.get("setores_ativos", 5)) * 15
 
 
 FASE = {
     "numero": 10,
-    "titulo": "Módulos de Comando",
-    "boas_vindas_aria": "Para fechar este primeiro ciclo da metrópole, vamos empacotar comandos em funções com def.",
+    "titulo": "Horizonte da Metrópole",
+    "boas_vindas_aria": "Os primeiros bairros já respondem. Vamos juntar repetição e decisão para abrir o horizonte da metrópole!",
     "missoes": [
         {
-            "titulo": "Primeiro Comando Próprio",
-            "objetivo": 'Define a função def ativar_escudo(): que exibe "ESCUDO ATIVO", e depois chama ativar_escudo().',
+            "titulo": "Ativar os Primeiros Setores",
+            "objetivo": "Use um laço (for/while) e um if para levar setores_ativos até >= 3 e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Criando funções com def",
+                    "titulo": "História",
                     "paragrafos": [
-                        "def (definir) cria um comando próprio com um nome escolhido por ti.",
-                        "Definir a função apenas ensina o comando ao Python; para executar, é preciso chamá-la pelo nome com parênteses.",
+                        "O horizonte da cidade começa a ganhar forma, mas os novos blocos precisam ser ativados com critério.",
                     ],
-                    "exemplo": 'def saudar():\n    print("OLA SETOR")\n\nsaudar()',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Resolver problemas maiores envolve juntar peças simples: repetir uma ação e testar condições ao longo do caminho.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Organizando caixas em prateleiras e avisando quando passar de 1:",
+                    ],
+                    "exemplo": 'caixas = 0\nfor i in range(3):\n    caixas += 1\n    if caixas >= 2:\n        print("Prateleira avançando:", caixas)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Combine um laço e um if para deixar setores_ativos >= 3 e mostre com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"]},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 60,
-            "sucesso": "Escudo magnético ativado! Energia atual: {energia}.",
+            "inicial": _ini_10_1,
+            "verificar": _ver_10_1,
+            "energia_final": _eng_10_1,
+            "sucesso": "Primeiros setores do horizonte ativados! Energia: {energia}.",
             "dicas": [
-                'Escreve def ativar_escudo(): e, com 4 espaços, print("ESCUDO ATIVO").',
-                "Depois, fora da função (sem espaços à esquerda), escreve ativar_escudo().",
-                "Não esqueças os parênteses tanto no def quanto na chamada.",
+                "Use for ou while para somar em setores_ativos.",
+                "Inclua um if dentro do código.",
+                "Exiba uma mensagem com print().",
             ],
         },
         {
-            "titulo": "Retorno de Energia",
-            "objetivo": "Com energia = 200, cria def calcular_bonus(): que faz return energia + 50, chama calcular_bonus() e exibe resultado.",
+            "titulo": "Expandir Até a Meta Final",
+            "objetivo": "Partindo de setores_ativos = 3, use laço e if para chegar a >= 5 e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Devolvendo valores com return",
+                    "titulo": "História",
                     "paragrafos": [
-                        "return (retornar/devolver) envia um resultado de volta para quem chamou a função.",
-                        "Neste simulador, ao chamar uma função com return, o valor devolvido fica guardado na variável resultado.",
+                        "Com 3 setores ativos, o horizonte já brilha, mas a meta desta etapa é chegar a 5 setores conectados.",
                     ],
-                    "exemplo": "base = 100\ndef dobrar():\n    return base * 2\n\ndobrar()\nprint(resultado)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Cada nova missão parte do estado atual e exige ajustar a lógica sem perder a clareza.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Completando pontos até atingir um alvo:",
+                    ],
+                    "exemplo": "alvo = 5\nwhile alvo < 6:\n    alvo += 1\nprint(alvo)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use laço e if para elevar setores_ativos até >= 5 e exiba com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": 200},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: 250,
-            "sucesso": "Primeiro ciclo de 10 fases concluído! A Metrópole Zero brilha no horizonte. Energia atual: {energia}.",
+            "inicial": _ini_10_2,
+            "verificar": _ver_10_2,
+            "energia_final": _eng_10_2,
+            "sucesso": "Horizonte da metrópole conectado com 5+ setores! Energia: {energia}.",
             "dicas": [
-                "Dentro de def calcular_bonus(): escreve return energia + 50.",
-                "Fora da função, chama calcular_bonus().",
-                "Na linha seguinte, exibe o valor guardado com print(resultado).",
+                "setores_ativos já começa em 3; some mais pelo menos 2.",
+                "Mantenha um laço (for ou while) e um if no código.",
+                "Finalize exibindo com print().",
             ],
         },
     ],

@@ -1,82 +1,137 @@
 # -*- coding: utf-8 -*-
-"""Fase 03 - Cálculos de Rede (+, -, *, /)."""
+"""Fase 03: Ponte Entre Dois Painéis — cálculos e operadores aritméticos."""
 import ast
 
 
-def _tem_operador(arvore, tipo_op):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.BinOp) and isinstance(no.op, tipo_op):
-            return True
-    return False
+def _ini_3_1(ctx):
+    return {"energia_base": ctx["energia"], "painel_a": 20, "painel_b": 30}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_operador(arvore, ast.Add):
-        return "Usa o operador + para somar gerador_a e gerador_b."
-    if env.get("total") != 120:
-        return "Guarda a soma de gerador_a + gerador_b na variável total."
-    if saida.strip() != "120":
-        return "Exibe o valor de total com print(total)."
+def _ver_3_1(arvore, saida, env, ini):
+    tem_binop = any(isinstance(no, ast.BinOp) for no in ast.walk(arvore))
+    if not tem_binop:
+        return "Use um operador como + para somar painel_a e painel_b."
+    if "total" not in env or not isinstance(env["total"], (int, float)) or isinstance(env["total"], bool):
+        return "Guarde o resultado em uma variável chamada total."
+    esperado = ini["painel_a"] + ini["painel_b"]
+    if env["total"] != esperado:
+        return f"A soma de painel_a ({ini['painel_a']}) e painel_b ({ini['painel_b']}) deve ser {esperado}."
+    if str(esperado) not in saida:
+        return "Exiba o resultado usando print(total)."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not (_tem_operador(arvore, ast.Mult) and _tem_operador(arvore, ast.Sub)):
-        return "Calcula usando multiplicação (*) e subtração (-)."
-    if env.get("saldo") != 110:
-        return "O saldo final deve ser 110 (4 painéis de 35 menos consumo de 30)."
-    if saida.strip() != "110":
-        return "Exibe o valor de saldo usando print(saldo)."
+def _eng_3_1(env, ini, saida):
+    return ini["energia_base"] + int(env["total"])
+
+
+def _ini_3_2(ctx):
+    return {"energia_base": ctx["energia"], "painel_a": 20, "painel_b": 30, "perda": 10}
+
+
+def _ver_3_2(arvore, saida, env, ini):
+    binops = [no for no in ast.walk(arvore) if isinstance(no, ast.BinOp)]
+    if not binops:
+        return "Faça uma conta combinando as variáveis disponíveis."
+    if "liquido" not in env or not isinstance(env["liquido"], (int, float)) or isinstance(env["liquido"], bool):
+        return "Guarde o valor final em uma variável chamada liquido."
+    esperado = ini["painel_a"] + ini["painel_b"] - ini["perda"]
+    if env["liquido"] != esperado:
+        return f"Considere painel_a ({ini['painel_a']}), painel_b ({ini['painel_b']}) e perda ({ini['perda']}): esperado {esperado}."
+    if str(esperado) not in saida:
+        return "Mostre o resultado com print(liquido)."
     return None
+
+
+def _eng_3_2(env, ini, saida):
+    return ini["energia_base"] + int(env["liquido"])
 
 
 FASE = {
     "numero": 3,
-    "titulo": "Cálculos de Rede",
-    "boas_vindas_aria": "Com variáveis prontas, vamos fazer o sistema calcular produção e consumo da rede.",
+    "titulo": "Ponte Entre Dois Painéis",
+    "boas_vindas_aria": "Dois geradores vizinhos voltaram a girar, mas cada um sozinho tem pouca força. Precisamos calcular a energia combinada.",
     "missoes": [
         {
-            "titulo": "Soma de Geradores",
-            "objetivo": "As variáveis gerador_a (75) e gerador_b (45) já existem. Calcula total = gerador_a + gerador_b e exibe total.",
+            "titulo": "Somar os Dois Geradores",
+            "objetivo": "Calcule total = painel_a + painel_b e exiba com print(total).",
             "secoes": [
                 {
-                    "titulo": "Operadores aritméticos",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Python calcula expressões matemáticas usando + (soma), - (subtração), * (multiplicação) e / (divisão).",
+                        "O painel_a (20) e o painel_b (30) estão ativos em lados opostos da via. Juntos, eles podem alimentar os primeiros postes da avenida.",
                     ],
-                    "exemplo": "a = 10\nb = 15\nsoma = a + b\nprint(soma)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "O Python pode fazer contas diretamente com números e variáveis usando operadores como + (soma), - (subtração), * (multiplicação) e / (divisão).",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Veja como calcular o total de páginas lidas em dois dias:",
+                    ],
+                    "exemplo": "ontem = 12\nhoje = 18\ntotal_lido = ontem + hoje\nprint(total_lido)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Some painel_a e painel_b em total e mostre o valor com print(total).",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "gerador_a": 75, "gerador_b": 45},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 35,
-            "sucesso": "Cálculo exato! A Estação Térmica foi conectada. Energia atual: {energia}.",
+            "inicial": _ini_3_1,
+            "verificar": _ver_3_1,
+            "energia_final": _eng_3_1,
+            "sucesso": "Os dois painéis agora somam forças na rede! Energia: {energia}.",
             "dicas": [
-                "Não precisas recriar gerador_a nem gerador_b; elas já estão carregadas.",
-                "Escreve total = gerador_a + gerador_b.",
-                "Depois usa print(total) para mostrar o resultado.",
+                "Use os nomes exatos painel_a e painel_b.",
+                "Guarde a soma em total: total = painel_a + painel_b.",
+                "Finalize com print(total).",
             ],
         },
         {
-            "titulo": "Balanço de Consumo",
-            "objetivo": "Com paineis = 4, potencia = 35 e consumo = 30 já definidos, calcula saldo = paineis * potencia - consumo e exibe saldo.",
+            "titulo": "Descontar a Perda do Cabo",
+            "objetivo": "Calcule liquido = painel_a + painel_b - perda e exiba com print(liquido).",
             "secoes": [
                 {
-                    "titulo": "Prioridade nas contas",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Assim como na matemática, * e / são calculados antes de + e -.",
+                        "A soma dos geradores é boa, mas um cabo antigo apresenta perda de 10 unidades no trajeto. Precisamos saber o que chega de fato.",
                     ],
-                    "exemplo": "resultado = 3 * 10 - 5\nprint(resultado)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Podemos encadear mais de uma operação na mesma expressão, como somar e depois subtrair.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Exemplo com orçamento e gasto de um lanche:",
+                    ],
+                    "exemplo": "carteira = 50\nlanche = 15\nsobra = carteira - lanche\nprint(sobra)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Calcule liquido usando painel_a, painel_b e perda, e exiba com print(liquido).",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "paineis": 4, "potencia": 35, "consumo": 30},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 35,
-            "sucesso": "Balanço estabilizado! O Setor Residencial Norte recebeu energia. Energia atual: {energia}.",
+            "inicial": _ini_3_2,
+            "verificar": _ver_3_2,
+            "energia_final": _eng_3_2,
+            "sucesso": "Energia líquida calculada com precisão! Energia: {energia}.",
             "dicas": [
-                "Usa * para multiplicar paineis por potencia.",
-                "Subtrai consumo na mesma expressão: saldo = paineis * potencia - consumo.",
-                "Finaliza com print(saldo).",
+                "As variáveis disponíveis são painel_a, painel_b e perda.",
+                "Subtraia perda após somar os dois painéis.",
+                "Mostre o resultado com print(liquido).",
             ],
         },
     ],

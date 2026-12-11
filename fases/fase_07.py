@@ -1,75 +1,134 @@
 # -*- coding: utf-8 -*-
-"""Fase 07 - Múltiplas Condições (elif, and, or, not)."""
+"""Fase 07: Carga Até o Limite — repetição condicional com while."""
 import ast
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    tem_elif = any(isinstance(no, ast.If) and any(isinstance(x, ast.If) for x in no.orelse) for no in ast.walk(arvore))
-    if not tem_elif:
-        return "Usa if, elif e else para classificar os três níveis de tensão."
-    if saida.strip() != "ESTAVEL":
-        return "Para tensao = 220, a saída deve ser ESTAVEL."
+def _ini_7_1(ctx):
+    return {"energia_base": ctx["energia"], "bateria": 0}
+
+
+def _ver_7_1(arvore, saida, env, ini):
+    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
+    if not tem_while:
+        return "Use um laço while para carregar bateria."
+    if "bateria" not in env or not isinstance(env["bateria"], (int, float)) or isinstance(env["bateria"], bool):
+        return "Atualize bateria dentro do bloco while."
+    if env["bateria"] <= ini["bateria"]:
+        return "Faça bateria aumentar dentro do while para o laço avançar e encerrar."
+    if not saida.strip():
+        return "Exiba o valor final com print(bateria)."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    tem_bool = any(isinstance(no, ast.BoolOp) for no in ast.walk(arvore))
-    if not tem_bool:
-        return "Combina as condições usando and (e) ou or (ou)."
-    if saida.strip() != "PORTAL ABERTO":
-        return "Como chave == 1 and energia >= 100 são verdadeiros, exibe PORTAL ABERTO."
+def _eng_7_1(env, ini, saida):
+    return ini["energia_base"] + int(env["bateria"])
+
+
+def _ini_7_2(ctx):
+    return {"energia_base": ctx["energia"], "bateria": 10, "meta": 40}
+
+
+def _ver_7_2(arvore, saida, env, ini):
+    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
+    if not tem_while:
+        return "Use while bateria < meta: para carregar até a meta."
+    if env.get("bateria", 0) < ini["meta"]:
+        return f"Leve bateria até pelo menos {ini['meta']} usando o laço while."
+    if not saida.strip():
+        return "Exiba o resultado com print(bateria)."
     return None
+
+
+def _eng_7_2(env, ini, saida):
+    return ini["energia_base"] + int(env["bateria"])
 
 
 FASE = {
     "numero": 7,
-    "titulo": "Malha Lógica",
-    "boas_vindas_aria": "Com elif, and e or, o núcleo da metrópole consegue avaliar regras combinadas.",
+    "titulo": "Carga Até o Limite",
+    "boas_vindas_aria": "O núcleo auxiliar deve carregar enquanto não atingir o nível necessário. Aqui a condição manda no ritmo!",
     "missoes": [
         {
-            "titulo": "Regulador de Tensão",
-            "objetivo": 'Com tensao = 220: se tensao < 180 exibe "BAIXA", elif tensao <= 240 exibe "ESTAVEL", else exibe "ALTA".',
+            "titulo": "Carregar com while",
+            "objetivo": "Use while bateria < 30: aumentando bateria dentro do laço e exiba com print(bateria).",
             "secoes": [
                 {
-                    "titulo": "elif (senão se)",
+                    "titulo": "História",
                     "paragrafos": [
-                        "elif é a junção de else + if ('senão se'). Serve para testar várias faixas em sequência.",
+                        "O carregador começa em 0 e precisa subir até alcançar um patamar seguro sem ultrapassar o limite.",
                     ],
-                    "exemplo": 'nota = 7\nif nota < 5:\n    print("BAIXA")\nelif nota <= 8:\n    print("MEDIA")\nelse:\n    print("ALTA")',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "while (do inglês 'enquanto') repete um bloco enquanto uma condição for verdadeira.",
+                        "É fundamental alterar a variável da condição dentro do while para que o laço pare ao atingir o alvo.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Enchendo um copo de água até chegar a 3 partes:",
+                    ],
+                    "exemplo": "agua = 0\nwhile agua < 3:\n    agua += 1\nprint(agua)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva um laço while com bateria, aumente bateria dentro dele e exiba com print(bateria).",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "tensao": 220},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Tensão regulada com precisão! Energia atual: {energia}.",
+            "inicial": _ini_7_1,
+            "verificar": _ver_7_1,
+            "energia_final": _eng_7_1,
+            "sucesso": "Bateria carregada com controle while! Energia: {energia}.",
             "dicas": [
-                "Primeira condição: if tensao < 180:",
-                "Segunda condição: elif tensao <= 240:",
-                "Último caso: else: (sem condição, apenas dois-pontos).",
+                "Escreva while bateria < 30: com dois-pontos no fim.",
+                "Dentro do while, some em bateria (ex.: bateria += 10).",
+                "Fora do laço, use print(bateria).",
             ],
         },
         {
-            "titulo": "Protocolo de Segurança",
-            "objetivo": 'Com chave = 1 e energia = 150, usa if chave == 1 and energia >= 100: para exibir "PORTAL ABERTO".',
+            "titulo": "Atingir a Meta Definida",
+            "objetivo": "Use while bateria < meta: até bateria chegar a pelo menos 40 e exiba com print(bateria).",
             "secoes": [
                 {
-                    "titulo": "Conectivos and, or e not",
+                    "titulo": "História",
                     "paragrafos": [
-                        "and (e): exige que as duas condições sejam verdadeiras.",
-                        "or (ou): basta uma das condições ser verdadeira.",
-                        "not (não): inverte verdadeiro para falso e vice-versa.",
+                        "Agora a ARIA informou meta = 40 e bateria começa em 10. O núcleo só estará pronto quando alcançar a meta.",
                     ],
-                    "exemplo": 'ativo = 1\ncarga = 90\nif ativo == 1 and carga >= 80:\n    print("LIBERADO")',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Comparar uma variável com outra variável (como bateria < meta) torna a regra flexível.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Caminhando até alcançar a meta de passos:",
+                    ],
+                    "exemplo": "passos = 5\nmeta_passos = 15\nwhile passos < meta_passos:\n    passos += 5\nprint(passos)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use while bateria < meta: aumentando bateria até atingir >= 40 e mostre com print(bateria).",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": 150, "chave": 1},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Portal de acesso destravado! Energia atual: {energia}.",
+            "inicial": _ini_7_2,
+            "verificar": _ver_7_2,
+            "energia_final": _eng_7_2,
+            "sucesso": "Meta energética alcançada! Energia: {energia}.",
             "dicas": [
-                "Escreve as duas comparações ligadas por and: if chave == 1 and energia >= 100:",
-                'Dentro do bloco recuado, coloca print("PORTAL ABERTO").',
-                "Confere se usaste == na comparação da chave.",
+                "Use while bateria < meta: no cabeçalho do laço.",
+                "Aumente bateria dentro do bloco até alcançar pelo menos 40.",
+                "Exiba o valor final com print(bateria).",
             ],
         },
     ],

@@ -1,81 +1,132 @@
 # -*- coding: utf-8 -*-
-"""Fase 05 - Sensores e Comparações (==, !=, >, <, >=, <=)."""
+"""Fase 05: Eco nos Postes de Luz — repetições com for e range."""
 import ast
 
 
-def _tem_compare(arvore):
-    return any(isinstance(no, ast.Compare) for no in ast.walk(arvore))
+def _ini_5_1(ctx):
+    return {"energia_base": ctx["energia"]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_compare(arvore):
-        return "Usa um operador de comparação (como > ou >=) para testar a temperatura."
-    if env.get("alerta") is not True:
-        return "Guarda em alerta a comparação temperatura > limite."
-    if saida.strip() != "True":
-        return "Exibe o valor de alerta com print(alerta)."
+def _ver_5_1(arvore, saida, env, ini):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if not tem_for:
+        return "Use um laço for com range(...) para repetir o envio."
+    if len(linhas) < 3:
+        return "Faça o laço exibir pelo menos 3 linhas com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_compare(arvore):
-        return "Usa comparações (== e >=) para verificar os sensores."
-    if env.get("codigo_ok") is not True or env.get("carga_ok") is not False:
-        return "Define codigo_ok = (codigo == 404) e carga_ok = (carga >= 80)."
-    if saida.strip() != "True False":
-        return "Exibe codigo_ok e carga_ok com print(codigo_ok, carga_ok)."
+def _eng_5_1(env, ini, saida):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    return ini["energia_base"] + len(linhas) * 8
+
+
+def _ini_5_2(ctx):
+    return {"energia_base": ctx["energia"], "pulsos": 4}
+
+
+def _ver_5_2(arvore, saida, env, ini):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if not tem_for:
+        return "Use um laço for usando a variável pulsos dentro de range(pulsos)."
+    if len(linhas) < ini["pulsos"]:
+        return f"Exiba {ini['pulsos']} linhas dentro do laço usando range(pulsos)."
     return None
+
+
+def _eng_5_2(env, ini, saida):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    return ini["energia_base"] + len(linhas) * 10
 
 
 FASE = {
     "numero": 5,
-    "titulo": "Sensores Lógicos",
-    "boas_vindas_aria": "Agora a cidade precisa avaliar sensores e responder Verdadeiro (True) ou Falso (False).",
+    "titulo": "Eco nos Postes de Luz",
+    "boas_vindas_aria": "Os postes da quadra precisam acender em sequência. Em vez de copiar e colar comandos, vamos usar repetições.",
     "missoes": [
         {
-            "titulo": "Monitor Térmico",
-            "objetivo": "Com temperatura = 82 e limite = 75, cria alerta = temperatura > limite e exibe alerta.",
+            "titulo": "Sequência Fixa com for e range",
+            "objetivo": "Use for com range(3) (ou maior) e print() indentado para gerar ao menos 3 linhas.",
             "secoes": [
                 {
-                    "titulo": "Comparações em Python",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Comparações devolvem True (verdadeiro) ou False (falso).",
-                        "Principais sinais: > (maior), < (menor), >= (maior ou igual), <= (menor ou igual), == (igual) e != (diferente).",
+                        "O primeiro trecho da rua tem postes alinhados que precisam receber o sinal um após o outro.",
                     ],
-                    "exemplo": "nivel = 90\ncheio = nivel >= 80\nprint(cheio)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "for (do inglês 'para') repete um bloco de código várias vezes.",
+                        "range (do inglês 'alcance' ou 'intervalo') gera uma sequência de números para o laço percorrer.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Veja como contar 3 flexões simples sem repetir print três vezes:",
+                    ],
+                    "exemplo": 'for volta in range(3):\n    print("Volta:", volta)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva um for com range(...) e um print() indentado dentro dele.",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "temperatura": 82, "limite": 75},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Sensor calibrado! A Via Expressa Neon ganhou sinalização. Energia atual: {energia}.",
+            "inicial": _ini_5_1,
+            "verificar": _ver_5_1,
+            "energia_final": _eng_5_1,
+            "sucesso": "Postes respondendo em sequência! Energia: {energia}.",
             "dicas": [
-                "Escreve alerta = temperatura > limite.",
-                "Como 82 é maior que 75, alerta vai guardar True.",
-                "Usa print(alerta) para exibir o resultado.",
+                "Escreva for i in range(3): com dois-pontos no final.",
+                "Deixe o print(...) recuado dentro do bloco do for.",
+                "Verifique se há pelo menos 3 linhas exibidas na saída.",
             ],
         },
         {
-            "titulo": "Verificação Dupla",
-            "objetivo": "Com codigo = 404 e carga = 65, define codigo_ok = codigo == 404 e carga_ok = carga >= 80, e exibe ambos.",
+            "titulo": "Repetição Guiada por Variável",
+            "objetivo": "Use for com range(pulsos) e print() para gerar 4 linhas de sinal.",
             "secoes": [
                 {
-                    "titulo": "Diferença entre = e ==",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Um sinal (=) guarda um valor na variável.",
-                        "Dois sinais (==) perguntam se dois valores são iguais.",
+                        "A central definiu pulsos = 4 para alcançar o fim da quadra.",
                     ],
-                    "exemplo": "senha = 123\nvalida = senha == 123\nprint(valida)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Dentro de range(...), você pode passar uma variável numérica em vez de um número fixo.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Se uma receita pede 2 colheres de açúcar em uma variável:",
+                    ],
+                    "exemplo": 'colheres = 2\nfor n in range(colheres):\n    print("Adicionando açúcar", n)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use for com range(pulsos) e exiba uma mensagem com print() dentro do laço.",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "codigo": 404, "carga": 65},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Sensores sincronizados! O Núcleo Metropolitano está ativo. Energia atual: {energia}.",
+            "inicial": _ini_5_2,
+            "verificar": _ver_5_2,
+            "energia_final": _eng_5_2,
+            "sucesso": "Todos os pulsos chegaram ao fim da quadra! Energia: {energia}.",
             "dicas": [
-                "Para igualdade usa dois sinais: codigo_ok = codigo == 404.",
-                "Para carga mínima usa >=: carga_ok = carga >= 80.",
-                "Mostra ambos na tela: print(codigo_ok, carga_ok).",
+                "Use range(pulsos) dentro do seu laço for.",
+                "Mantenha o print(...) indentado dentro do for.",
+                "A variável pulsos já está disponível com valor 4.",
             ],
         },
     ],

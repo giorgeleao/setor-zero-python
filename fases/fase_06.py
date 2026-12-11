@@ -1,78 +1,134 @@
 # -*- coding: utf-8 -*-
-"""Fase 06 - Decisões na Rede (if e else)."""
+"""Fase 06: Coleta nos Coletores Solares — acumuladores e contadores."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_6_1(ctx):
+    return {"energia_base": ctx["energia"], "soma_setor": 0}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa a estrutura if para verificar se energia >= 100."
-    if saida.strip() != "TURBINA LIGADA":
-        return "Quando energia >= 100, exibe TURBINA LIGADA."
+def _ver_6_1(arvore, saida, env, ini):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    if not tem_for:
+        return "Use um laço for para somar valores em soma_setor."
+    if "soma_setor" not in env or not isinstance(env["soma_setor"], (int, float)) or isinstance(env["soma_setor"], bool):
+        return "Atualize soma_setor dentro do laço."
+    if env["soma_setor"] <= ini["soma_setor"]:
+        return "A variável soma_setor precisa aumentar durante o laço."
+    if not saida.strip():
+        return "Exiba o total acumulado com print(soma_setor)."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.If) and no.orelse:
-            if saida.strip() != "MODO ECONOMIA":
-                return "Como carga é 35 (menor que 50), o bloco else deve exibir MODO ECONOMIA."
-            return None
-    return "Usa if e else para tratar os dois caminhos possíveis."
+def _eng_6_1(env, ini, saida):
+    return ini["energia_base"] + int(env["soma_setor"])
+
+
+def _ini_6_2(ctx):
+    return {"energia_base": ctx["energia"], "soma_setor": 0, "leituras": 0}
+
+
+def _ver_6_2(arvore, saida, env, ini):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    if not tem_for:
+        return "Use um laço for para atualizar soma_setor e leituras."
+    if env.get("soma_setor", 0) <= 0 or env.get("leituras", 0) <= 0:
+        return "Aumente tanto soma_setor quanto leituras dentro do laço."
+    if not saida.strip():
+        return "Exiba os resultados com print()."
+    return None
+
+
+def _eng_6_2(env, ini, saida):
+    return ini["energia_base"] + int(env["soma_setor"]) + int(env["leituras"]) * 5
 
 
 FASE = {
     "numero": 6,
-    "titulo": "Caminhos de Decisão",
-    "boas_vindas_aria": "Chegou a hora de ensinar a cidade a tomar decisões sozinha usando if (se) e else (senão).",
+    "titulo": "Coleta nos Coletores Solares",
+    "boas_vindas_aria": "Os coletores solares recebem pequenos reforços a cada ciclo. Precisamos somar esses valores em um acumulador.",
     "missoes": [
         {
-            "titulo": "Condição de Partida",
-            "objetivo": 'Com energia = 120, usa if energia >= 100: para exibir "TURBINA LIGADA".',
+            "titulo": "Somar em um Acumulador",
+            "objetivo": "Use um laço for para aumentar soma_setor e exiba com print(soma_setor).",
             "secoes": [
                 {
-                    "titulo": "A estrutura if (se)",
+                    "titulo": "História",
                     "paragrafos": [
-                        "if significa 'se'. O bloco recuado (indentado com 4 espaços) só roda quando a condição for verdadeira.",
-                        "Não esqueças os dois-pontos (:) no final da linha do if.",
+                        "Cada painel solar envia um pouco de energia por ciclo. Se não somarmos tudo em soma_setor, o total se perde.",
                     ],
-                    "exemplo": 'nivel = 50\nif nivel >= 40:\n    print("AUTORIZADO")',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Um acumulador é uma variável que guarda um total que vai crescendo passo a passo.",
+                        "soma_setor += 10 é um atalho para somar 10 ao valor que já está dentro de soma_setor.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Veja como somar pontos de 3 partidas em um placar:",
+                    ],
+                    "exemplo": "placar = 0\nfor jogo in range(3):\n    placar += 5\nprint(placar)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use um laço for para somar valores em soma_setor e mostre o resultado com print(soma_setor).",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": 120},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: max(ctx_e := ini["energia"], 120) + 30,
-            "sucesso": "Turbina acionada automaticamente! Energia atual: {energia}.",
+            "inicial": _ini_6_1,
+            "verificar": _ver_6_1,
+            "energia_final": _eng_6_1,
+            "sucesso": "Energia acumulada com sucesso! Energia: {energia}.",
             "dicas": [
-                "Escreve if energia >= 100: com dois-pontos no final.",
-                'Na linha seguinte, dá 4 espaços e escreve print("TURBINA LIGADA").',
-                "Confere se o texto está todo em maiúsculas.",
+                "Escreva um laço for e dentro dele aumente soma_setor (ex.: soma_setor += 10).",
+                "Chame print(soma_setor) para ver o total.",
+                "Confira se o nome da variável é soma_setor.",
             ],
         },
         {
-            "titulo": "Plano Alternativo",
-            "objetivo": 'Com carga = 35, se carga >= 50 exibe "MODO NORMAL", senão (else) exibe "MODO ECONOMIA".',
+            "titulo": "Acumulador e Contador Juntos",
+            "objetivo": "No mesmo laço for, aumente soma_setor e leituras, e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "A estrutura else (senão)",
+                    "titulo": "História",
                     "paragrafos": [
-                        "else significa 'senão'. Ele roda quando a condição do if for falsa.",
-                        "O else fica alinhado com o if e também termina com dois-pontos (:).",
+                        "Além de somar a energia em soma_setor, a ARIA quer saber quantas leituras (leituras) foram registradas.",
                     ],
-                    "exemplo": 'agua = 20\nif agua >= 50:\n    print("CHEIO")\nelse:\n    print("REPOR")',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Contador conta quantas vezes algo ocorreu (geralmente somando 1); acumulador soma quantidades.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Contando caixas e somando itens em cada caixa:",
+                    ],
+                    "exemplo": "caixas = 0\nitens = 0\nfor i in range(2):\n    caixas += 1\n    itens += 4\nprint(caixas, itens)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use um laço for para aumentar soma_setor e leituras e exiba com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "carga": 35},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Gestão inteligente ativada! Energia atual: {energia}.",
+            "inicial": _ini_6_2,
+            "verificar": _ver_6_2,
+            "energia_final": _eng_6_2,
+            "sucesso": "Coleta e contagem registradas no setor! Energia: {energia}.",
             "dicas": [
-                'Começa com if carga >= 50: e dentro exibe "MODO NORMAL".',
-                'Alinhado à esquerda, escreve else: e dentro exibe "MODO ECONOMIA".',
-                "Verifica a indentação de 4 espaços dentro do if e do else.",
+                "Dentro do for, aumente soma_setor e também leituras (ex.: leituras += 1).",
+                "Use print() para exibir os valores.",
+                "Ambos começam em 0 antes do seu código.",
             ],
         },
     ],
