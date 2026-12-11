@@ -1,142 +1,100 @@
 # -*- coding: utf-8 -*-
-"""Fase 12: Expansão da Rede — adicionar e remover itens em listas."""
+"""Fase 12: Acesso por Índice e Atualização de Listas — Capítulo 12 da reconstrução."""
 import ast
 
 
-def _ini_12_1(ctx):
-    return {"energia_base": ctx["energia"], "setores": ["Norte", "Sul"]}
+def _tem_subscricao(arvore):
+    return any(isinstance(no, ast.Subscript) for no in ast.walk(arvore))
 
 
-def _ver_12_1(arvore, saida, env, ini):
-    tem_append = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Attribute)
-        and no.func.attr == "append"
-        for no in ast.walk(arvore)
-    )
-    if not tem_append:
-        return "Use .append(...) na lista setores para adicionar um novo setor."
-    if len(env.get("setores", [])) <= len(ini["setores"]):
-        return "Adicione pelo menos um item novo à lista setores."
+def _verificar_m1(arvore, saida, env, ini):
+    if "setores" not in env or not isinstance(env["setores"], list) or len(env["setores"]) < 1:
+        return "Crie a lista 'setores' com pelo menos um item antes de acessar por índice."
+    if not _tem_subscricao(arvore):
+        return "Acesse um item da lista usando colchetes e índice, como setores[0]."
     if not saida.strip():
-        return "Mostre a lista atualizada com print(setores)."
+        return "Exiba o item acessado usando print(...)."
     return None
 
 
-def _eng_12_1(env, ini, saida):
-    return ini["energia_base"] + 30
-
-
-def _ini_12_2(ctx):
-    return {"energia_base": ctx["energia"], "setores": ["Norte", "Sul", "Leste"]}
-
-
-def _ver_12_2(arvore, saida, env, ini):
-    tem_remocao = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Attribute)
-        and no.func.attr in ("pop", "remove")
-        for no in ast.walk(arvore)
-    )
-    if not tem_remocao:
-        return "Use .pop() ou .remove(...) na lista setores para retirar um item."
-    if len(env.get("setores", [])) >= len(ini["setores"]):
-        return "A lista setores precisa ter menos itens após a remoção."
+def _verificar_m2(arvore, saida, env, ini):
+    if "alertas" not in env or not isinstance(env["alertas"], list) or len(env["alertas"]) < 1:
+        return "Crie a lista 'alertas' com pelo menos um item."
+    if not _tem_subscricao(arvore):
+        return "Use índice com colchetes (ex.: alertas[0] = ...) para atualizar um item da lista."
     if not saida.strip():
-        return "Exiba setores com print(setores)."
+        return "Exiba a lista atualizada ou o item alterado usando print(...)."
     return None
-
-
-def _eng_12_2(env, ini, saida):
-    return ini["energia_base"] + 35
 
 
 FASE = {
     "numero": 12,
-    "titulo": "Expansão da Rede",
-    "boas_vindas_aria": "A malha da cidade está crescendo e mudando. Vamos incluir e retirar bairros na lista de setores.",
+    "titulo": "Acesso por Índice e Atualização de Listas",
+    "boas_vindas_aria": (
+        "Capítulo 12 — Endereços na Lista: Em Python, cada posição de uma lista "
+        "tem um índice começando no 0. Vamos ler posições específicas e atualizar "
+        "registros sem recriar a lista inteira!"
+    ),
+    "regras_ast": [
+        ["Índice [0], [1]...", "A primeira posição de uma lista em Python é o índice 0."],
+        ["Leitura e alteração", "Você pode ler lista[0] ou alterar lista[0] = novo_valor."],
+        ["Saída com print(...)", "Mostre o resultado no terminal para confirmar a operação."],
+    ],
     "missoes": [
         {
-            "titulo": "Adicionar Novo Setor com append()",
-            "objetivo": "Use setores.append(...) para incluir um novo nome e exiba com print(setores).",
+            "titulo": "Primeiro Item da Fila",
+            "objetivo": "Crie a lista 'setores', acesse um elemento por índice (ex.: setores[0]) e exiba com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 65,
+            "sucesso": (
+                "Posição consultada com precisão! A central leu o primeiro registro "
+                "da lista sem erros. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie setores = ["Zero", "Norte", "Sul"].',
+                "Use print(setores[0]) para exibir o primeiro elemento (índice 0).",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: O Primeiro Endereço",
                     "paragrafos": [
-                        "A lista setores começou com ['Norte', 'Sul'], mas uma nova região foi alcançada pelo sinal.",
+                        "O painel de despacho precisa consultar o primeiro setor da fila prioritária para enviar uma equipe de inspeção.",
+                        "ARIA lembra: 'Lembre-se de que a contagem de índices em Python começa sempre em 0!'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "append (do inglês 'anexar') adiciona um novo item no final da lista.",
-                        "Escrevemos lista.append(valor) para alterar a própria lista.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'linhas = ["L1", "L2"]\nprint(linhas[0])',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Adicionando uma nova tarefa ao fim de uma lista:",
-                    ],
-                    "exemplo": 'tarefas = ["lavar louça", "varrer sala"]\ntaref_nova = "regar plantas"\ntarefas.append(aref_nova)\nprint(tarefas)',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use setores.append(...) com um texto e mostre a lista com print(setores).",
-                    ],
-                },
-            ],
-            "inicial": _ini_12_1,
-            "verificar": _ver_12_1,
-            "energia_final": _eng_12_1,
-            "sucesso": "Novo setor anexado à rede! Energia: {energia}.",
-            "dicas": [
-                'Escreva algo como setores.append("Oeste").',
-                "Lembre-se de colocar aspas se o nome for um texto.",
-                "Exiba o resultado com print(setores).",
             ],
         },
         {
-            "titulo": "Remover Item com pop() ou remove()",
-            "objetivo": "Remova um item da lista setores com .pop() ou .remove(...) e exiba com print(setores).",
+            "titulo": "Atualizando Status na Lista",
+            "objetivo": "Crie a lista 'alertas', altere um item usando índice (ex.: alertas[0] = ...) e exiba com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 70,
+            "sucesso": (
+                "Registro atualizado na lista! O status do setor mudou direto na "
+                "estrutura de dados. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie alertas = ["Pendente", "Ativo"].',
+                'Altere uma posição com alertas[0] = "Resolvido" e exiba com print(alertas).',
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Corrigindo o Painel de Ocorrências",
                     "paragrafos": [
-                        "Um trecho da lista setores precisa sair de operação temporária para manutenção.",
+                        "Um alerta antigo na lista já foi resolvido e precisa ter seu status atualizado no lugar certo.",
+                        "ARIA explica: 'Atribuir a lista[indice] troca apenas aquela posição sem perder o resto da lista.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "pop() remove o último item da lista (ou o índice informado), enquanto remove(valor) retira o item que corresponde àquele valor.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'fila = ["Aguardando", "Pronto"]\nfila[0] = "Em curso"\nprint(fila)',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Retirando o último item de uma pilha de livros:",
-                    ],
-                    "exemplo": 'livros = ["Livro A", "Livro B", "Livro C"]\nlivros.pop()\nprint(livros)',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use setores.pop() ou setores.remove(...) e mostre com print(setores).",
-                    ],
-                },
-            ],
-            "inicial": _ini_12_2,
-            "verificar": _ver_12_2,
-            "energia_final": _eng_12_2,
-            "sucesso": "Lista de setores ajustada! Energia: {energia}.",
-            "dicas": [
-                "Use setores.pop() sem argumentos para tirar o último elemento.",
-                'Ou use setores.remove("Leste") para remover pelo nome.',
-                "Exiba a lista final com print(setores).",
             ],
         },
     ],

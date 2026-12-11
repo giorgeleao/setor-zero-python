@@ -1,132 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 16: Ficha dos Módulos — dicionários (chave e valor)."""
+"""Fase 16: Médias e Balanços da Rede — Capítulo 16 da reconstrução."""
 import ast
 
 
-def _ini_16_1(ctx):
-    return {"energia_base": ctx["energia"], "modulo": {"nome": "Farol", "potencia": 50}}
+def _tem_for(arvore):
+    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
 
 
-def _ver_16_1(arvore, saida, env, ini):
-    tem_sub = any(isinstance(no, ast.Subscript) for no in ast.walk(arvore))
-    if not tem_sub:
-        return 'Acesse uma chave do dicionário modulo, como modulo["potencia"].'
-    if not saida.strip():
-        return "Exiba o valor consultado com print()."
-    return None
-
-
-def _eng_16_1(env, ini, saida):
-    return ini["energia_base"] + 35
-
-
-def _ini_16_2(ctx):
-    return {"energia_base": ctx["energia"], "modulo": {"nome": "Farol", "potencia": 50}}
-
-
-def _ver_16_2(arvore, saida, env, ini):
-    tem_assign_sub = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Subscript) for t in no.targets)
+def _tem_divisao(arvore):
+    return any(
+        isinstance(no, ast.BinOp) and isinstance(no.op, (ast.Div, ast.FloorDiv))
         for no in ast.walk(arvore)
     )
-    if not tem_assign_sub:
-        return 'Atualize ou adicione uma chave em modulo, como modulo["potencia"] = 80.'
+
+
+def _eh_numero(val):
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def _verificar_m1(arvore, saida, env, ini):
+    if not _tem_for(arvore):
+        return "Use um laço 'for' para somar os valores da lista antes de calcular a média."
+    if not _tem_divisao(arvore):
+        return "Use divisão (/ ou //) para calcular a média a partir da soma e da quantidade de itens."
+    if "media" not in env or not _eh_numero(env["media"]):
+        return "Guarde o resultado do cálculo na variável 'media'."
     if not saida.strip():
-        return "Mostre o dicionário ou valor atualizado com print()."
+        return "Exiba o valor de 'media' usando print(media)."
     return None
 
 
-def _eng_16_2(env, ini, saida):
-    return ini["energia_base"] + 40
+def _verificar_m2(arvore, saida, env, ini):
+    if not _tem_for(arvore):
+        return "Use um laço 'for' para percorrer a lista e calcular a média do lote."
+    if not _tem_divisao(arvore):
+        return "Calcule a média usando divisão (/ ou //)."
+    if not saida.strip():
+        return "Exiba uma mensagem ou o resultado da média no terminal usando print(...)."
+    return None
 
 
 FASE = {
     "numero": 16,
-    "titulo": "Ficha dos Módulos",
-    "boas_vindas_aria": "Cada equipamento tem nome, status e potência. Vamos guardar dados com rótulos usando dicionários.",
+    "titulo": "Médias e Balanços da Rede",
+    "boas_vindas_aria": (
+        "Capítulo 16 — Medindo o Ritmo da Cidade: Somar cargas mostra o total, "
+        "mas calcular a média ajuda a enxergar como cada bloco está operando no "
+        "dia a dia."
+    ),
+    "regras_ast": [
+        ["Laço for + divisão", "Some os valores com for e divida pelo total de elementos (/ ou //)."],
+        ["Variável media", "Na primeira missão, armazene o resultado em media."],
+        ["Dados livres", "Escolha os números da sua lista e exiba o resultado com print(...)."],
+    ],
     "missoes": [
         {
-            "titulo": "Consultar Chave de um Dicionário",
-            "objetivo": 'Acesse um valor de modulo usando colchetes (ex.: modulo["potencia"]) e mostre com print().',
+            "titulo": "Média de Tensão dos Nós",
+            "objetivo": "Calcule a média de uma lista de números usando 'for' e divisão, guarde em 'media' e exiba.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 85,
+            "sucesso": (
+                "Média de tensão registrada! O centro de controle agora acompanha o "
+                "equilíbrio médio da rede. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Crie tensoes = [110, 120, 130], soma = 0 e use for t in tensoes: para somar.",
+                "Depois do laço, calcule media = soma / len(tensoes) e exiba com print(media).",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: Equilibrando a Tensão",
                     "paragrafos": [
-                        'O sistema guardou os dados do equipamento em modulo = {"nome": "Farol", "potencia": 50}.',
+                        "Vários nós enviaram leituras de tensão. Uma média equilibrada evita sobrecarga em pontos isolados.",
+                        "ARIA explica: 'A média junta dois passos clássicos: acumular com for e dividir pela quantidade de itens.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Um dicionário guarda pares de chave: valor entre chaves {...}.",
-                        "Em vez de depender só da posição numérica, você busca pelo nome da chave entre colchetes.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": "amostras = [20, 40]\ntotal = 0\nfor x in amostras:\n    total += x\nmedia_amostras = total / len(amostras)\nprint(media_amostras)",
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Consultando o preço de um item em um cardápio:",
-                    ],
-                    "exemplo": 'item = {"prato": "Sopa", "preco": 18}\nprint(item["preco"])',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        'Leia uma chave de modulo (como "nome" ou "potencia") e exiba com print().',
-                    ],
-                },
-            ],
-            "inicial": _ini_16_1,
-            "verificar": _ver_16_1,
-            "energia_final": _eng_16_1,
-            "sucesso": "Ficha do módulo consultada! Energia: {energia}.",
-            "dicas": [
-                'Use modulo["potencia"] ou modulo["nome"].',
-                "Coloque o nome da chave entre aspas dentro dos colchetes.",
-                "Exiba com print(...).",
             ],
         },
         {
-            "titulo": "Atualizar Valor no Dicionário",
-            "objetivo": 'Altere ou adicione uma chave em modulo (ex.: modulo["potencia"] = 80) e exiba com print().',
+            "titulo": "Boletim Médio de Consumo",
+            "objetivo": "Calcule a média de uma lista de consumos e exiba o resultado no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 90,
+            "sucesso": (
+                "Boletim médio publicado! A equipe de planejamento já pode prever "
+                "o gasto diário do setor. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Use uma lista como gastos = [30, 50, 70] e some com um laço for.",
+                "Divida pela quantidade de itens e exiba com print(...) (você pode usar f-string!).",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Previsão de Consumo",
                     "paragrafos": [
-                        "A potência do módulo foi calibrada e precisa ser atualizada na ficha.",
+                        "Os engenheiros querem um resumo médio do consumo antes de liberar novas ligações residenciais.",
+                        "ARIA sugere: 'Mostre a média de forma clara para o painel de planejamento.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        'Atribuir um novo valor a dicionario["chave"] atualiza a chave se ela já existir ou cria uma nova se ainda não existir.',
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'valores = [10, 20, 30]\nacum = 0\nfor v in valores:\n    acum += v\nres = acum / len(valores)\nprint(f"Média calculada: {res}")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Atualizando a quantidade de páginas lidas em um livro:",
-                    ],
-                    "exemplo": 'leitura = {"titulo": "Contos", "pagina": 10}\nleitura["pagina"] = 24\nprint(leitura["pagina"])',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        'Atualize uma chave de modulo com = e mostre o resultado com print().',
-                    ],
-                },
-            ],
-            "inicial": _ini_16_2,
-            "verificar": _ver_16_2,
-            "energia_final": _eng_16_2,
-            "sucesso": "Ficha do módulo atualizada! Energia: {energia}.",
-            "dicas": [
-                'Escreva algo como modulo["potencia"] = 75.',
-                "Depois exiba com print(modulo) ou print(modulo[\"potencia\"]).",
-                "Confira as aspas e colchetes.",
             ],
         },
     ],

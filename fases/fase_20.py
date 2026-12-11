@@ -1,141 +1,98 @@
 # -*- coding: utf-8 -*-
-"""Fase 20: Núcleo do Bloco 2 — função que processa uma lista e retorna resultado."""
+"""Fase 20: Integração do Setor Zero — Capítulo 20 da reconstrução."""
 import ast
 
 
-def _ini_20_1(ctx):
-    return {"energia_base": ctx["energia"], "blocos_carga": [10, 20, 30]}
+def _conta_estruturas_logicas(arvore):
+    tipos = (ast.For, ast.While, ast.If, ast.FunctionDef, ast.List, ast.Dict)
+    return sum(1 for no in ast.walk(arvore) if isinstance(no, tipos))
 
 
-def _ver_20_1(arvore, saida, env, ini):
-    tem_def = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_call = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id not in ("print", "range", "len", "sum", "int", "max", "min", "sorted")
-        for no in ast.walk(arvore)
-    )
-    if not tem_def or not tem_loop or not tem_call:
-        return "Crie uma função (def) com um laço (for/while) que processe blocos_carga e chame a função."
+def _verificar_m1(arvore, saida, env, ini):
+    if _conta_estruturas_logicas(arvore) < 2:
+        return "Combine pelo menos duas estruturas da linguagem (ex.: lista, for, if ou def) para montar a rotina."
     if not saida.strip():
-        return "Exiba o resultado com print()."
+        return "Exiba o relatório da sua rotina no terminal usando print(...)."
     return None
 
 
-def _eng_20_1(env, ini, saida):
-    return ini["energia_base"] + 50
-
-
-def _ini_20_2(ctx):
-    return {"energia_base": ctx["energia"], "blocos_carga": [10, 20, 30], "bonus": 15}
-
-
-def _ver_20_2(arvore, saida, env, ini):
-    tem_def = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
-    tem_return = any(isinstance(no, ast.Return) for no in ast.walk(arvore))
-    tem_call = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id not in ("print", "range", "len", "sum", "int", "max", "min", "sorted")
-        for no in ast.walk(arvore)
-    )
-    if not tem_def or not tem_return or not tem_call:
-        return "Defina uma função com return que combine blocos_carga e bonus, e chame a função."
-    if not saida.strip():
-        return "Exiba o resultado final com print()."
+def _verificar_m2(arvore, saida, env, ini):
+    if _conta_estruturas_logicas(arvore) < 2:
+        return "Use estruturas combinadas (ex.: lista com for/if ou função) para fechar o painel do setor."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if len(linhas) < 2:
+        return "Exiba um resumo com pelo menos 2 linhas no terminal para encerrar o capítulo."
     return None
-
-
-def _eng_20_2(env, ini, saida):
-    return ini["energia_base"] + 60
 
 
 FASE = {
     "numero": 20,
-    "titulo": "Núcleo do Bloco 2",
-    "boas_vindas_aria": "Chegamos ao fechamento do Bloco 2! Vamos unir funções, listas e lógica para consolidar sua base em Python.",
+    "titulo": "Integração do Setor Zero",
+    "boas_vindas_aria": (
+        "Capítulo 20 — A Cidade Ganha Ritmo: Chegamos ao fim do Bloco 4! Agora "
+        "é hora de juntar o que você aprendeu para gerar relatórios e rotinas "
+        "do Setor Zero com a sua própria assinatura."
+    ),
+    "regras_ast": [
+        ["Combinação livre", "Junte estruturas como listas, dicionários, for, if ou def."],
+        ["Saída clara", "Mostre o resultado da sua lógica no terminal com print(...)."],
+        ["Autoria total", "Resolva do seu jeito, com lógica funcional e limpa."],
+    ],
     "missoes": [
         {
-            "titulo": "Função que Percorre a Lista",
-            "objetivo": "Crie uma função (def) com um laço que leia blocos_carga ([10, 20, 30]), chame a função e exiba com print().",
+            "titulo": "Rotina Integrada de Monitoramento",
+            "objetivo": "Combine estruturas Python (como lista, for, if ou def) para monitorar dados e exibir no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 105,
+            "sucesso": (
+                "Rotina de monitoramento integrada! O Setor Zero opera com mais "
+                "autonomia e clareza. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Por exemplo: crie uma lista de valores, percorra com for e use if para destacar algo.",
+                "Exiba a saída com print(...) dentro ou fora do laço.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: Juntando as Peças da Central",
                     "paragrafos": [
-                        "O núcleo do Bloco 2 reúne os lotes de blocos_carga = [10, 20, 30]. Uma função organizada facilita repetir a leitura sempre que precisar.",
+                        "Os sistemas isolados já funcionam, mas a central quer ver tudo operando em conjunto em uma rotina só.",
+                        "ARIA diz: 'É aqui que você mostra o seu estilo de resolver problemas em Python.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Unir o que aprendemos no Bloco 1 (variáveis, condições, laços, funções) com o Bloco 2 (listas, textos, dicionários, tratamento de erros) é o coração da lógica de programação.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'setores_ok = [1, 2, 3]\nfor s in setores_ok:\n    if s >= 2:\n        print(f"Setor {s} em operação plena")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Uma função que percorre uma lista de preços e mostra cada valor:",
-                    ],
-                    "exemplo": 'def mostrar_precos(lista_precos):\n    for p in lista_precos:\n        print("Item:", p)\n\nmostrar_precos([5, 8, 12])',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Defina uma função com laço, chame-a passando blocos_carga e exiba o resultado com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_20_1,
-            "verificar": _ver_20_1,
-            "energia_final": _eng_20_1,
-            "sucesso": "Núcleo do Bloco 2 energizado! Energia: {energia}.",
-            "dicas": [
-                "Crie def calcular_nucleo(lista): com um laço for dentro.",
-                "Chame a função passando blocos_carga.",
-                "Use print(...) para mostrar a saída.",
             ],
         },
         {
-            "titulo": "Função com return e Bônus",
-            "objetivo": "Defina uma função com return usando blocos_carga e bonus (15), chame-a e exiba com print().",
+            "titulo": "Resumo Operacional do Bloco 4",
+            "objetivo": "Crie uma solução integrada que exiba pelo menos 2 linhas de resumo no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 120,
+            "sucesso": (
+                "Bloco 4 concluído com louvor! Você consolidou médias, extremos, "
+                "faixas, funções condicionais e integração de código. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Combine duas ou mais estruturas (ex.: lista, for, if, def) e gere pelo menos 2 linhas com print(...).",
+                "Use sua própria história ou dados do Setor Zero para fechar o capítulo.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Balanço da Reconstrução",
                     "paragrafos": [
-                        "Para selar o Bloco 2, a função deve somar blocos_carga, incluir bonus = 15 e devolver o resultado com return.",
+                        "Com o Bloco 4 concluído, os registros mostram o avanço real da cidade e preparam o terreno para o próximo salto.",
+                        "ARIA celebra: 'Cada linha que você escreve com lógica própria te aproxima de criar projetos completos.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Funções que calculam e retornam um valor (return) podem ter seu resultado exibido ou reaproveitado em outras partes do código.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'def resumo_rede():\n    print("Sensores ativos: ok")\n    print("Médias e alertas: sincronizados")\n\nresumo_rede()',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Função que soma uma lista e adiciona um extra:",
-                    ],
-                    "exemplo": "def somar_com_extra(valores, extra):\n    total = 0\n    for v in valores:\n        total += v\n    return total + extra\n\nprint(somar_com_extra([3, 7], 5))",
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Crie uma função com return somando blocos_carga e bonus, chame-a e exiba com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_20_2,
-            "verificar": _ver_20_2,
-            "energia_final": _eng_20_2,
-            "sucesso": "Bloco 2 concluído com excelência no Setor Zero! Energia: {energia}.",
-            "dicas": [
-                "Use return dentro da função para devolver o valor calculado.",
-                "Chame a função e exiba o resultado com print(...).",
-                "Verifique a indentação de todas as linhas.",
             ],
         },
     ],

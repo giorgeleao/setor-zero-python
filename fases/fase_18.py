@@ -1,135 +1,108 @@
 # -*- coding: utf-8 -*-
-"""Fase 18: Organização dos Canais — ordenação e verificação de pertinência (in)."""
+"""Fase 18: Faixas Seguras e Validação de Intervalos — Capítulo 18 da reconstrução."""
 import ast
 
 
-def _ini_18_1(ctx):
-    return {"energia_base": ctx["energia"], "canais": [30, 10, 50, 20]}
+def _tem_if(arvore):
+    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
 
 
-def _ver_18_1(arvore, saida, env, ini):
-    tem_sort_ou_sorted = any(
-        (isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id == "sorted")
-        or (isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute) and no.func.attr == "sort")
-        for no in ast.walk(arvore)
-    )
-    if not tem_sort_ou_sorted:
-        return "Ordene a lista canais usando sorted(canais) ou canais.sort()."
+def _tem_comparacao(arvore):
+    return any(isinstance(no, ast.Compare) for no in ast.walk(arvore))
+
+
+def _eh_numero(val):
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def _verificar_m1(arvore, saida, env, ini):
+    if "valor" not in env or not _eh_numero(env["valor"]):
+        return "Defina a variável numérica 'valor' antes de testar a faixa segura."
+    if not _tem_if(arvore) or not _tem_comparacao(arvore):
+        return "Use 'if' com comparações para verificar se 'valor' está dentro da faixa."
     if not saida.strip():
-        return "Exiba a lista ordenada com print()."
+        return "Exiba uma mensagem no terminal informando se o valor está na faixa ou fora dela."
     return None
 
 
-def _eng_18_1(env, ini, saida):
-    return ini["energia_base"] + 40
-
-
-def _ini_18_2(ctx):
-    return {"energia_base": ctx["energia"], "canais": [30, 10, 50, 20], "alvo": 20}
-
-
-def _ver_18_2(arvore, saida, env, ini):
-    tem_in = any(
-        isinstance(no, ast.Compare)
-        and any(isinstance(op, ast.In) for op in no.ops)
-        for no in ast.walk(arvore)
-    )
-    if not tem_in:
-        return "Verifique se alvo está em canais usando a palavra 'in' dentro de um if ou print()."
+def _verificar_m2(arvore, saida, env, ini):
+    if "codigo_ok" not in env and "nivel" not in env:
+        return "Crie uma variável como 'nivel' ou 'codigo_ok' para validar a regra da comporta."
+    if not _tem_if(arvore):
+        return "Use uma estrutura condicional 'if' para validar a condição da comporta."
     if not saida.strip():
-        return "Exiba uma resposta com print()."
+        return "Exiba o resultado da validação com print(...)."
     return None
-
-
-def _eng_18_2(env, ini, saida):
-    return ini["energia_base"] + 45
 
 
 FASE = {
     "numero": 18,
-    "titulo": "Organização dos Canais",
-    "boas_vindas_aria": "Os canais de transmissão estão fora de ordem. Vamos ordenar e verificar se um canal específico está ativo.",
+    "titulo": "Faixas Seguras e Validação de Intervalos",
+    "boas_vindas_aria": (
+        "Capítulo 18 — Limites de Segurança: Muitos problemas em sistemas nascem "
+        "quando um valor foge da faixa permitida. Vamos validar intervalos e "
+        "regras antes de liberar operações na cidade!"
+    ),
+    "regras_ast": [
+        ["if + comparações", "Use operadores como >=, <=, > ou < (ou encadeamento) dentro do if."],
+        ["Mensagens livres", "Escreva os diagnósticos da faixa do seu jeito."],
+        ["Prevenção de falhas", "Valide antes de executar o próximo passo."],
+    ],
     "missoes": [
         {
-            "titulo": "Ordenar Valores com sorted() ou .sort()",
-            "objetivo": "Ordene canais ([30, 10, 50, 20]) e exiba o resultado com print().",
+            "titulo": "Checando Faixa Operacional",
+            "objetivo": "Crie 'valor' e use 'if' com comparações para exibir se está dentro ou fora da faixa segura.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 95,
+            "sucesso": (
+                "Validação de intervalo concluída! A central verificou a faixa "
+                "operacional sem falhas. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Defina valor = 75 e teste se está entre limites (ex.: if valor >= 50 and valor <= 100:).",
+                "Exiba suas mensagens com print(...) dentro do bloco.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: A Janela de Pressão Segura",
                     "paragrafos": [
-                        "A frequência dos canais chegou embaralhada em canais = [30, 10, 50, 20]. Ordenar ajuda na leitura do painel.",
+                        "Um regulador só opera bem quando o valor fica dentro de uma faixa definida por você.",
+                        "ARIA explica: 'Checar limites inferior e superior evita que o sistema aceite valores extremos por engano.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "sorted(lista) devolve uma nova lista em ordem crescente, enquanto lista.sort() ordena a própria lista.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'taxa = 60\nif taxa >= 20 and taxa <= 80:\n    print("Taxa dentro da janela segura")\nelse:\n    print("Taxa fora da janela")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Colocando números de camisetas em ordem crescente:",
-                    ],
-                    "exemplo": "camisas = [19, 7, 10, 4]\nprint(sorted(camisas))",
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Ordene canais usando sorted(canais) ou canais.sort() e exiba com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_18_1,
-            "verificar": _ver_18_1,
-            "energia_final": _eng_18_1,
-            "sucesso": "Canais colocados em ordem! Energia: {energia}.",
-            "dicas": [
-                "Use print(sorted(canais)) ou chame canais.sort() e depois print(canais).",
-                "Confira a grafia do nome canais.",
-                "Não esqueça os parênteses.",
             ],
         },
         {
-            "titulo": "Verificar Presença com in",
-            "objetivo": "Use 'in' para verificar se alvo (20) está em canais e exiba com print().",
+            "titulo": "Trava de Segurança da Comporta",
+            "objetivo": "Crie uma variável de controle (ex.: 'nivel') e use 'if' para validar e exibir o estado.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 100,
+            "sucesso": (
+                "Trava da comporta calibrada! O sistema só avança quando a "
+                "condição de segurança é respeitada. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Defina nivel = 85 (ou outro número) e use if nivel >= 50: para liberar.",
+                "Use else: para exibir o aviso quando não estiver liberado.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Protegendo o Canal Principal",
                     "paragrafos": [
-                        "A ARIA quer confirmar rapidamente se o canal alvo (20) consta na lista canais.",
+                        "Antes de abrir o canal principal de distribuição, o controlador exige uma verificação clara de segurança.",
+                        "ARIA reforça: 'Pequenas validações evitam grandes prejuízos em sistemas reais.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Em Python, 'in' (do inglês 'em' ou 'dentro de') verifica se um item pertence a uma lista ou se um trecho está dentro de um texto.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'carga_min = 70\nif carga_min >= 50:\n    print("Comporta liberada")\nelse:\n    print("Aguardando carga mínima")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Checando se um ingrediente está na lista de compras:",
-                    ],
-                    "exemplo": 'compras = ["arroz", "feijão", "azeite"]\nif "feijão" in compras:\n    print("Tem feijão na lista")',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use 'in' com alvo e canais e exiba uma mensagem com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_18_2,
-            "verificar": _ver_18_2,
-            "energia_final": _eng_18_2,
-            "sucesso": "Verificação de canal concluída! Energia: {energia}.",
-            "dicas": [
-                "Escreva algo como if alvo in canais:.",
-                "Indente o print(...) dentro do if.",
-                "A variável alvo já contém 20.",
             ],
         },
     ],

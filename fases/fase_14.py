@@ -1,136 +1,105 @@
 # -*- coding: utf-8 -*-
-"""Fase 14: Mensagens da Central — manipulação de textos (strings)."""
+"""Fase 14: Dicionários e Chaves Nomeadas — Capítulo 14 da reconstrução."""
 import ast
 
 
-def _ini_14_1(ctx):
-    return {"energia_base": ctx["energia"], "prefixo": "SETOR-ZERO", "codigo_canal": "alfa-07"}
+def _tem_dicionario(arvore):
+    return any(isinstance(no, ast.Dict) for no in ast.walk(arvore))
 
 
-def _ver_14_1(arvore, saida, env, ini):
-    tem_binop_add = any(
-        isinstance(no, ast.BinOp) and isinstance(no.op, ast.Add)
-        for no in ast.walk(arvore)
-    )
-    if not tem_binop_add:
-        return "Junte textos usando o sinal + para montar a mensagem."
+def _tem_subscricao(arvore):
+    return any(isinstance(no, ast.Subscript) for no in ast.walk(arvore))
+
+
+def _verificar_m1(arvore, saida, env, ini):
+    if not _tem_dicionario(arvore):
+        return "Crie um dicionário usando chaves {...} com pares chave: valor."
+    if not any(isinstance(v, dict) for v in env.values()):
+        return "Guarde o dicionário em uma variável (ex.: estacao = {...})."
     if not saida.strip():
-        return "Exiba o texto montado com print()."
+        return "Exiba o dicionário ou um valor dele usando print(...)."
     return None
 
 
-def _eng_14_1(env, ini, saida):
-    return ini["energia_base"] + 30
-
-
-def _ini_14_2(ctx):
-    return {"energia_base": ctx["energia"], "alerta": "sinal instavel na torre"}
-
-
-def _ver_14_2(arvore, saida, env, ini):
-    tem_metodo_texto = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Attribute)
-        and no.func.attr in ("upper", "lower", "strip", "replace")
-        for no in ast.walk(arvore)
-    )
-    if not tem_metodo_texto:
-        return "Use um método de texto como .upper() ou .replace(...) em alerta."
+def _verificar_m2(arvore, saida, env, ini):
+    dicionarios = [v for v in env.values() if isinstance(v, dict)]
+    if not _tem_dicionario(arvore) or not dicionarios:
+        return "Crie um dicionário com {...} e acesse uma chave usando colchetes (ex.: dados['nome'])."
+    if not _tem_subscricao(arvore):
+        return "Acesse um valor pela chave usando ['nome_da_chave'] e exiba com print(...)."
     if not saida.strip():
-        return "Exiba o texto transformado com print()."
+        return "Exiba o valor acessado pela chave usando print(...)."
     return None
-
-
-def _eng_14_2(env, ini, saida):
-    return ini["energia_base"] + 35
 
 
 FASE = {
     "numero": 14,
-    "titulo": "Mensagens da Central",
-    "boas_vindas_aria": "Os comunicados do Setor Zero precisam de formatação clara. Vamos trabalhar com textos em Python.",
+    "titulo": "Dicionários e Chaves Nomeadas",
+    "boas_vindas_aria": (
+        "Capítulo 14 — Fichas de Identificação: Nem sempre queremos lembrar a "
+        "posição numérica de um dado. Com dicionários ({'chave': valor}), cada "
+        "informação tem um nome claro!"
+    ),
+    "regras_ast": [
+        ["Dicionário {...}", "Organiza dados em pares de chave e valor (ex.: {'setor': 'Zero'})."],
+        ["Acesso por chave", "Use dict['chave'] para ler um campo específico."],
+        ["Campos livres", "Crie as chaves e valores que fizerem sentido para o seu registro."],
+    ],
     "missoes": [
         {
-            "titulo": "Juntar Textos com +",
-            "objetivo": "Junte prefixo e codigo_canal usando + e exiba o resultado com print().",
+            "titulo": "Ficha Técnica da Estação",
+            "objetivo": "Crie um dicionário com {...} representando uma estação e exiba com print(...).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 75,
+            "sucesso": (
+                "Ficha técnica registrada! Os dados da estação agora têm chaves "
+                "claras e fáceis de entender. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Escreva estacao = {"nome": "Alfa", "energia": 100} (ou os campos que preferir).',
+                "Exiba o resultado com print(estacao).",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: Estruturando o Cadastro",
                     "paragrafos": [
-                        "O rádio recebeu prefixo = 'SETOR-ZERO' e codigo_canal = 'alfa-07'. Precisamos montar uma identificação única.",
+                        "Cada estação precisa de uma ficha com nome e status sem depender da ordem em que os dados aparecem.",
+                        "ARIA explica: 'Dicionários associam uma chave legível ao valor correspondente.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Textos entre aspas são chamados de strings ('cadeias de caracteres').",
-                        "Usar + entre textos junta (concatena) uma parte na outra.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'unidade = {"codigo": "U1", "ativa": True}\nprint(unidade)',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Juntando primeiro nome e sobrenome com um espaço no meio:",
-                    ],
-                    "exemplo": 'nome = "Lucas"\nsobrenome = "Silva"\ncompleto = nome + " " + sobrenome\nprint(completo)',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Combine prefixo e codigo_canal com + e mostre o texto final com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_14_1,
-            "verificar": _ver_14_1,
-            "energia_final": _eng_14_1,
-            "sucesso": "Identificação do canal montada! Energia: {energia}.",
-            "dicas": [
-                'Use + entre as variáveis e, se quiser, um separador como " - ".',
-                "Chame print(...) para mostrar o resultado.",
-                "Confira os nomes prefixo e codigo_canal.",
             ],
         },
         {
-            "titulo": "Transformar Texto com Métodos",
-            "objetivo": "Aplique .upper() (ou outro método de texto) em alerta e exiba com print().",
+            "titulo": "Consultando um Campo do Dicionário",
+            "objetivo": "Crie um dicionário, acesse uma chave com ['chave'] e exiba o valor com print(...).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 80,
+            "sucesso": (
+                "Consulta por chave concluída! O sistema recuperou o valor direto "
+                "pelo nome do campo. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie perfil = {"operador": "Giorge", "setor": 14}.',
+                'Use print(perfil["operador"]) para mostrar o valor da chave.',
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Lendo Dados Sem Adivinhar Posição",
                     "paragrafos": [
-                        "A mensagem alerta = 'sinal instavel na torre' chegou toda em minúsculas e precisa ganhar destaque.",
+                        "O painel de controle precisa ler apenas o campo principal da ficha sem imprimir o dicionário inteiro.",
+                        "ARIA orienta: 'Coloque o nome da chave entre aspas dentro dos colchetes para buscar o valor exato.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Textos têm funções próprias chamadas após um ponto, como .upper() (deixa tudo em maiúsculas) e .replace(antigo, novo) (troca trechos).",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'sensor = {"tipo": "luz", "valor": 88}\nprint(sensor["tipo"])',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Transformando um aviso de cozinha em letras maiúsculas:",
-                    ],
-                    "exemplo": 'aviso = "agua fervendo"\nprint(aviso.upper())',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use alerta.upper() (ou outro método de texto) e exiba o resultado com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_14_2,
-            "verificar": _ver_14_2,
-            "energia_final": _eng_14_2,
-            "sucesso": "Comunicado formatado com clareza! Energia: {energia}.",
-            "dicas": [
-                "Escreva alerta.upper() dentro de print(...).",
-                "Não esqueça dos parênteses após upper.",
-                "A variável alerta já existe na missão.",
             ],
         },
     ],

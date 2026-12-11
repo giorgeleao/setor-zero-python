@@ -1,128 +1,100 @@
 # -*- coding: utf-8 -*-
-"""Fase 19: Escudo Contra Falhas — tratamento de erros com try e except."""
+"""Fase 19: Funções com Lógica e Condições — Capítulo 19 da reconstrução."""
 import ast
 
 
-def _ini_19_1(ctx):
-    return {"energia_base": ctx["energia"], "texto_entrada": "45"}
+def _tem_funcao_com_if(arvore):
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.FunctionDef):
+            if any(isinstance(sub, ast.If) for sub in ast.walk(no)):
+                return True
+    return False
 
 
-def _ver_19_1(arvore, saida, env, ini):
-    tem_try = any(isinstance(no, ast.Try) for no in ast.walk(arvore))
-    if not tem_try:
-        return "Use um bloco try / except para proteger a conversão de texto_entrada."
+def _verificar_m1(arvore, saida, env, ini):
+    if not _tem_funcao_com_if(arvore):
+        return "Crie uma função com 'def' que contenha um bloco 'if' dentro dela."
     if not saida.strip():
-        return "Exiba uma mensagem com print()."
+        return "Chame a função e exiba o resultado da verificação usando print(...)."
     return None
 
 
-def _eng_19_1(env, ini, saida):
-    return ini["energia_base"] + 45
-
-
-def _ini_19_2(ctx):
-    return {"energia_base": ctx["energia"], "texto_entrada": "sem-numero"}
-
-
-def _ver_19_2(arvore, saida, env, ini):
-    tem_try = any(isinstance(no, ast.Try) for no in ast.walk(arvore))
-    if not tem_try:
-        return "Use try e except para tratar quando texto_entrada não é um número válido."
+def _verificar_m2(arvore, saida, env, ini):
+    if not _tem_funcao_com_if(arvore):
+        return "Crie uma função com 'def' e 'if' (e 'return' se quiser devolver um valor)."
     if not saida.strip():
-        return "Exiba uma mensagem amigável com print() dentro do bloco."
+        return "Chame sua função e exiba a saída no terminal com print(...)."
     return None
-
-
-def _eng_19_2(env, ini, saida):
-    return ini["energia_base"] + 50
 
 
 FASE = {
     "numero": 19,
-    "titulo": "Escudo Contra Falhas",
-    "boas_vindas_aria": "Sensores antigos às vezes mandam textos inesperados no lugar de números. Vamos criar um escudo com try e except.",
+    "titulo": "Funções com Lógica e Condições",
+    "boas_vindas_aria": (
+        "Capítulo 19 — Regras Encapsuladas: Agora que você já sabe criar funções "
+        "e tomar decisões com 'if', vamos colocar condições dentro de funções "
+        "para avaliar regras da cidade!"
+    ),
+    "regras_ast": [
+        ["def + if", "A estrutura condicional if deve ficar dentro da definição da função."],
+        ["Execução real", "Chame a função no código para que a lógica seja testada."],
+        ["Criação livre", "Escolha os nomes, condições e mensagens da sua função."],
+    ],
     "missoes": [
         {
-            "titulo": "Proteger Conversão com try e except",
-            "objetivo": "Use try e except tentando converter texto_entrada com int(...) e exiba com print().",
+            "titulo": "Função Avaliadora de Alerta",
+            "objetivo": "Crie uma função com 'def' e 'if' dentro dela, chame a função e exiba a saída.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 100,
+            "sucesso": (
+                "Função avaliadora ativa! A central agora executa sua regra "
+                "condicional sempre que a função é chamada. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Escreva def avaliar_alerta(): com um if dentro e um print(...) indentado.",
+                "Chame avaliar_alerta() fora da função para rodar o bloco.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: Padronizando a Checagem de Risco",
                     "paragrafos": [
-                        "O terminal recebeu texto_entrada = '45'. Converter para número inteiro ajuda nos cálculos, mas exige proteção.",
+                        "Em vez de repetir o mesmo if em vários lugares do código, podemos reunir a regra dentro de uma função.",
+                        "ARIA explica: 'Colocar if dentro de def deixa a regra centralizada e fácil de manter.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "int(...) tenta transformar um texto em número inteiro.",
-                        "try ('tentar') tenta executar algo arriscado; se der erro, except ('exceto' / 'caso dê erro') assume o controle sem travar o programa.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'def verificar_pressao():\n    p = 90\n    if p > 80:\n        print("Válvula de alívio aberta")\n    else:\n        print("Pressão normal")\n\nverificar_pressao()',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Tentando ler uma idade digitada como texto:",
-                    ],
-                    "exemplo": 'entrada = "12"\ntry:\n    numero = int(entrada)\n    print("Idade válida:", numero)\nexcept:\n    print("Digite um número")',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Escreva um bloco try / except usando int(texto_entrada) e exiba com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_19_1,
-            "verificar": _ver_19_1,
-            "energia_final": _eng_19_1,
-            "sucesso": "Escudo de conversão ativado com sucesso! Energia: {energia}.",
-            "dicas": [
-                "Escreva try: com dois-pontos e indente int(texto_entrada).",
-                "Logo abaixo, alinhado ao try:, escreva except: com dois-pontos.",
-                "Indente um print(...) dentro do bloco.",
             ],
         },
         {
-            "titulo": "Lidando com Entrada Inválida",
-            "objetivo": "Com texto_entrada = 'sem-numero', use try e except para exibir uma mensagem com print().",
+            "titulo": "Função de Classificação do Setor",
+            "objetivo": "Crie uma função com 'def' e 'if' para classificar uma condição e exiba o resultado.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 105,
+            "sucesso": (
+                "Classificação concluída! Sua função analisou a condição e "
+                "respondeu com clareza. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Crie uma função como def classificar_carga(): com if/else e print(...) (ou return).",
+                "Não esqueça de chamar a função e exibir o resultado com print(...).",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Diagnóstico Automático de Módulos",
                     "paragrafos": [
-                        "Agora chegou texto_entrada = 'sem-numero'. Sem try / except, int(texto_entrada) causaria um erro direto.",
+                        "Os módulos da cidade precisam de uma função de diagnóstico que avalie o cenário e informe o estado.",
+                        "ARIA elogia: 'Você está combinando blocos fundamentais como um desenvolvedor de verdade.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Quando ocorre um erro dentro do try, o Python pula para o except e executa o plano de segurança.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'def estado_bateria():\n    pct = 45\n    if pct >= 50:\n        return "Estável"\n    return "Recarga necessária"\n\nprint(estado_bateria())',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Tratando quando o texto não pode virar número:",
-                    ],
-                    "exemplo": 'resposta = "abc"\ntry:\n    valor = int(resposta)\n    print(valor)\nexcept:\n    print("Valor não numérico")',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use try e except com int(texto_entrada) e mostre uma mensagem com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_19_2,
-            "verificar": _ver_19_2,
-            "energia_final": _eng_19_2,
-            "sucesso": "Falha absorvida com segurança pela ARIA! Energia: {energia}.",
-            "dicas": [
-                "Coloque int(texto_entrada) dentro de try:.",
-                "Coloque print(...) com mensagem de aviso dentro de except:.",
-                "Verifique os dois-pontos e a indentação.",
             ],
         },
     ],

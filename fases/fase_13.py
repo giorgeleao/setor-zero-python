@@ -1,129 +1,105 @@
 # -*- coding: utf-8 -*-
-"""Fase 13: Varredura de Cabos — percorrer listas diretamente com for."""
+"""Fase 13: Percorrendo Listas com for — Capítulo 13 da reconstrução."""
 import ast
 
 
-def _ini_13_1(ctx):
-    return {"energia_base": ctx["energia"], "cabos": [15, 25, 40]}
+def _tem_for_em_lista(arvore):
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.For):
+            if isinstance(no.iter, ast.Name):
+                return True
+            if isinstance(no.iter, ast.List):
+                return True
+    return False
 
 
-def _ver_13_1(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    linhas = [ln for ln in saida.splitlines() if ln.strip()]
-    if not tem_for:
-        return "Use um laço for para percorrer a lista cabos."
-    if len(linhas) < len(ini["cabos"]):
-        return "Exiba cada valor percorrido da lista cabos usando print()."
+def _verificar_m1(arvore, saida, env, ini):
+    if not _tem_for_em_lista(arvore):
+        return "Use 'for item in lista:' para percorrer os elementos de uma lista."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if len(linhas) < 2:
+        return "Faça o laço exibir pelo menos 2 linhas ao percorrer a lista."
     return None
 
 
-def _eng_13_1(env, ini, saida):
-    return ini["energia_base"] + sum(ini["cabos"]) // 2
-
-
-def _ini_13_2(ctx):
-    return {"energia_base": ctx["energia"], "cabos": [15, 25, 40]}
-
-
-def _ver_13_2(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    if not tem_for:
-        return "Use um laço for para somar os valores de cabos."
-    total_esperado = sum(ini["cabos"])
-    if str(total_esperado) not in saida:
-        return f"Some todos os itens de cabos (total {total_esperado}) e mostre com print()."
+def _verificar_m2(arvore, saida, env, ini):
+    if not _tem_for_em_lista(arvore):
+        return "Use um laço 'for' para percorrer a lista de cargas e somar os valores."
+    if "total" not in env or isinstance(env["total"], bool) or not isinstance(env["total"], (int, float)):
+        return "Crie e atualize a variável numérica 'total' ao percorrer a lista."
+    if not saida.strip():
+        return "Exiba o valor de 'total' usando print(total)."
     return None
-
-
-def _eng_13_2(env, ini, saida):
-    return ini["energia_base"] + sum(ini["cabos"])
 
 
 FASE = {
     "numero": 13,
-    "titulo": "Varredura de Cabos",
-    "boas_vindas_aria": "Os cabos da rede têm cargas diferentes. Vamos percorrer a lista inteira para inspecionar e somar.",
+    "titulo": "Percorrendo Listas com for",
+    "boas_vindas_aria": (
+        "Capítulo 13 — Inspeção em Cadeia: Em vez de acessar índice por índice "
+        "na mão, o laço 'for' percorre cada item de uma lista automaticamente do "
+        "início ao fim!"
+    ),
+    "regras_ast": [
+        ["for item in lista:", "Percorre diretamente cada elemento guardado na lista."],
+        ["Sem depender de tamanho fixo", "Funciona mesmo se a lista crescer ou diminuir depois."],
+        ["Mensagens e somas livres", "Escreva seus próprios avisos ou valores de carga."],
+    ],
     "missoes": [
         {
-            "titulo": "Percorrer a Lista com for",
-            "objetivo": "Use for item in cabos: e exiba cada valor com print(item).",
+            "titulo": "Visitando Cada Setor",
+            "objetivo": "Crie uma lista e use 'for ... in ...:' para exibir cada item no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 70,
+            "sucesso": (
+                "Ronda completa! Cada item da lista foi visitado em ordem pelo laço "
+                "for. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie bairros = ["Centro", "Vila Nova", "Porto"].',
+                'Use for bairro in bairros: e dentro coloque print(f"Checando {bairro}").',
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: Ronda pelos Bairros",
                     "paragrafos": [
-                        "A lista cabos = [15, 25, 40] guarda a capacidade de cada linha. Precisamos ler cada valor na ordem.",
+                        "A equipe de manutenção precisa passar por cada bairro cadastrado e confirmar que o sinal está limpo.",
+                        "ARIA diz: 'Com for item in lista:, o Python pega um elemento por vez até acabar a lista.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Além de usar range(), o for pode andar direto por uma lista: a cada volta, a variável pega o próximo elemento.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'zonas = ["Z1", "Z2", "Z3"]\nfor z in zonas:\n    print(f"Zona ativa: {z}")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Mostrando cada nota musical de uma sequência:",
-                    ],
-                    "exemplo": 'notas = ["Dó", "Ré", "Mi"]\nfor nota in notas:\n    print(nota)',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Percorra cabos com um laço for e exiba cada valor com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_13_1,
-            "verificar": _ver_13_1,
-            "energia_final": _eng_13_1,
-            "sucesso": "Todos os cabos foram inspecionados! Energia: {energia}.",
-            "dicas": [
-                "Escreva for carga in cabos: (ou outro nome de variável).",
-                "Indente print(carga) dentro do laço.",
-                "Não é preciso escrever o índice manualmente.",
             ],
         },
         {
-            "titulo": "Somar Valores Percorrendo a Lista",
-            "objetivo": "Some todos os valores de cabos usando um laço for e exiba o total com print().",
+            "titulo": "Somando Cargas da Lista",
+            "objetivo": "Crie uma lista de números, some em 'total' usando 'for' e exiba 'total' com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 75,
+            "sucesso": (
+                "Total de cargas calculado! O laço somou cada medição da lista na "
+                "variável total. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Defina cargas = [10, 20, 30] e total = 0 antes do laço.",
+                "Dentro de for valor in cargas:, faça total += valor e depois use print(total).",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Consolidando Medições",
                     "paragrafos": [
-                        "Agora precisamos saber a soma total de capacidade dos cabos da lista.",
+                        "Vários medidores enviaram leituras em uma lista. Precisamos somar todas elas em total para fechar o balanço.",
+                        "ARIA explica: 'Acumular dentro de um for sobre a lista é um padrão clássico de programação.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Combinar uma variável acumuladora (começando em 0) com for item in lista permite somar todos os valores.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": "leituras = [15, 25]\nsoma_leituras = 0\nfor item in leituras:\n    soma_leituras += item\nprint(soma_leituras)",
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Somando valores gastos em três compras:",
-                    ],
-                    "exemplo": "gastos = [10, 20, 15]\nsoma = 0\nfor g in gastos:\n    soma += g\nprint(soma)",
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use um laço for para somar os valores de cabos e exiba o total com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_13_2,
-            "verificar": _ver_13_2,
-            "energia_final": _eng_13_2,
-            "sucesso": "Capacidade total dos cabos calculada! Energia: {energia}.",
-            "dicas": [
-                "Crie uma variável total = 0 antes do laço for.",
-                "Dentro do for, some cada item: total += valor.",
-                "Fora do laço, exiba com print(total).",
             ],
         },
     ],
