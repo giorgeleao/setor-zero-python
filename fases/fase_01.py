@@ -1,141 +1,114 @@
 # -*- coding: utf-8 -*-
-"""Fase 01: O Despertar do Farol — saídas de texto com print."""
+"""Fase 1: Primeiro Sinal no Terminal — Capítulo 1 da reconstrução."""
 import ast
 
 
-def _ini_1_1(ctx):
-    return {"energia": ctx["energia"]}
-
-
-def _ver_1_1(arvore, saida, env, ini):
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
+def _prints_validos(arvore):
+    return [
+        no
         for no in ast.walk(arvore)
-    )
-    if not tem_print:
-        return "Use print(...) para enviar uma mensagem ao console."
-    if not saida.strip():
-        return "O print foi chamado, mas não exibiu nenhum texto."
-    return None
-
-
-def _eng_1_1(env, ini, saida):
-    return ini["energia"] + 20
-
-
-def _ini_1_2(ctx):
-    return {"energia": ctx["energia"]}
-
-
-def _ver_1_2(arvore, saida, env, ini):
-    prints = [
-        no for no in ast.walk(arvore)
-        if isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
+        if isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id == "print"
     ]
-    linhas = [ln for ln in saida.splitlines() if ln.strip()]
-    if len(prints) < 2 or len(linhas) < 2:
-        return "Use dois comandos print() para exibir duas linhas de confirmação."
+
+
+def _verificar_m1(arvore, saida, env, ini):
+    if len(_prints_validos(arvore)) < 1:
+        return "Use o comando print(...) para transmitir o primeiro sinal de vida ao terminal."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not linhas:
+        return "Escreva uma mensagem entre aspas dentro de print(...) para que o farol responda."
     return None
 
 
-def _eng_1_2(env, ini, saida):
-    return ini["energia"] + 25
+def _verificar_m2(arvore, saida, env, ini):
+    if len(_prints_validos(arvore)) < 2:
+        return "Envie pelo menos dois comandos print(...) em linhas separadas para confirmar os dois canais."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if len(linhas) < 2:
+        return "O relatório da antena precisa ter pelo menos duas linhas na saída."
+    return None
 
 
 FASE = {
     "numero": 1,
-    "titulo": "O Despertar do Farol",
-    "boas_vindas_aria": "O Setor Zero mergulhou no escuro após o apagão. O farol central pisca fraco e aguarda os primeiros sinais da sala de controle.",
+    "titulo": "Primeiro Sinal no Terminal",
+    "boas_vindas_aria": (
+        "Capítulo 1 — O Blecaute: Após uma grande queda de energia, todo o Setor Zero "
+        "mergulhou no silêncio. Apenas o terminal de emergência onde você está continua "
+        "aceso. Vamos enviar o primeiro sinal para despertar os sistemas!"
+    ),
+    "regras_ast": [
+        ["print(...)", "Permitido para transmitir mensagens na saída do terminal."],
+        ["Texto livre", "Escreva suas próprias frases entre aspas com criatividade."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
+    ],
     "missoes": [
         {
-            "titulo": "Primeiro Sinal no Radar",
-            "objetivo": "Envie uma mensagem com print() para registrar que o posto de controle voltou a falar.",
+            "titulo": "Acender o Farol Inicial",
+            "objetivo": "Use print(...) para transmitir sua mensagem de ativação do Setor Zero.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
+            "sucesso": (
+                "As lâmpadas de emergência dos Postes Norte piscaram e acenderam! "
+                "A cidade ouviu seu chamado. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Use print(...) com uma frase entre aspas dentro dos parênteses.",
+                "Escreva a mensagem de despertar do seu jeito, desde que não fique vazia.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: Silêncio na Praça Central",
                     "paragrafos": [
-                        "Após o apagão que atingiu o Setor Zero, a torre principal ficou silenciosa. A ARIA precisa saber se o canal de comunicação com você está funcionando.",
-                        "Cada mensagem que você envia ajuda a reconectar os módulos adormecidos da cidade.",
+                        "O vento sopra pelas ruas escuras do Setor Zero. Os painéis estão apagados e os postes não emitem luz há dias.",
+                        "ARIA conecta seu console ao transmissor principal: 'Se enviarmos qualquer pulso de texto pelo comando print(), os relés dos Postes Norte vão despertar.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
+                    "titulo": "O que fazer",
                     "paragrafos": [
-                        "Em Python, print (pronuncia-se 'printe', do inglês 'imprimir') serve para mostrar um texto ou valor na tela.",
-                        "Palavras e frases que escrevemos ficam entre aspas para o Python entender que aquilo é um texto.",
+                        "Escreva um comando print(...) com uma mensagem criada por você anunciando que o Setor Zero voltou.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Imagine que você está testando o som de um rádio qualquer:",
-                    ],
-                    "exemplo": 'print("Alô, teste de som")',
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'print("Transmissor de emergência respondendo")',
                 },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use print() com um texto entre aspas para emitir o primeiro sinal do farol.",
-                    ],
-                },
-            ],
-            "inicial": _ini_1_1,
-            "verificar": _ver_1_1,
-            "energia_final": _eng_1_1,
-            "sucesso": "O farol respondeu na frequência! Energia: {energia}.",
-            "dicas": [
-                "Escreva print seguido de parênteses (...).",
-                "Coloque o texto entre aspas dentro dos parênteses.",
-                "Confira se há aspas abrindo e fechando o texto.",
             ],
         },
         {
-            "titulo": "Confirmação Dupla da Linha",
-            "objetivo": "Use dois comandos print() (um por linha) para enviar duas mensagens de status.",
+            "titulo": "Relatório de Duas Linhas",
+            "objetivo": "Use dois comandos print(...) para enviar um boletim de duas linhas sobre a rede.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
+            "sucesso": (
+                "Os sensores da praça responderam em sequência e a Arborização Central foi "
+                "reativada! O Setor Zero começa a respirar de novo. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Escreva dois comandos print(...), um em cada linha.",
+                "Cada print(...) deve exibir uma frase diferente informando o estado da rede.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: O Eco nas Antenas",
                     "paragrafos": [
-                        "Um único pulso chegou até a antena, mas a linha ainda oscila. Enviar duas mensagens em sequência ajuda a estabilizar a comunicação.",
+                        "Com os primeiros postes acesos, duas antenas de bairro pedem confirmação dupla antes de liberar a passagem de energia.",
+                        "ARIA ajusta o receptor: 'Precisamos mandar dois avisos seguidos, um em cada linha, para sincronizar os dois canais.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
+                    "titulo": "O que fazer",
                     "paragrafos": [
-                        "O Python lê o código de cima para baixo, linha por linha.",
-                        "Cada print() em sua própria linha gera uma nova linha na saída.",
+                        "Use dois comandos print(...) em linhas separadas para enviar seu relatório de duas etapas.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Veja como uma receita pode mostrar dois passos em linhas separadas:",
-                    ],
-                    "exemplo": 'print("Passo 1: separar ingredientes")\nprint("Passo 2: aquecer a panela")',
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'print("Canal 1: sinal estabilizado")\nprint("Canal 2: pronto para carga")',
                 },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Escreva dois print() em linhas diferentes para confirmar a estabilidade do sinal.",
-                    ],
-                },
-            ],
-            "inicial": _ini_1_2,
-            "verificar": _ver_1_2,
-            "energia_final": _eng_1_2,
-            "sucesso": "Linha dupla estabilizada no Setor Zero! Energia: {energia}.",
-            "dicas": [
-                "Escreva um print(...) na primeira linha e outro print(...) na linha de baixo.",
-                "Cada chamada precisa ter seus próprios parênteses e aspas.",
-                "Evite deixar o segundo print fora de ordem ou sem fechar aspas.",
             ],
         },
     ],

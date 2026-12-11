@@ -1,128 +1,102 @@
 # -*- coding: utf-8 -*-
-"""Fase 04: O Guardião da Subestação — decisões com if e else."""
+"""Fase 4: Textos Dinâmicos com f-strings — Capítulo 4 da reconstrução."""
 import ast
 
 
-def _ini_4_1(ctx):
-    return {"energia_base": ctx["energia"], "tensao": 120}
+def _tem_fstring(arvore):
+    return any(isinstance(no, ast.JoinedStr) for no in ast.walk(arvore))
 
 
-def _ver_4_1(arvore, saida, env, ini):
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    if not tem_if:
-        return "Use uma estrutura if com dois-pontos (:) para verificar tensao."
-    if not saida.strip():
-        return "Exiba uma mensagem com print() dentro do bloco."
+def _verificar_m1(arvore, saida, env, ini):
+    if "operador" not in env or not isinstance(env["operador"], str) or not env["operador"].strip():
+        return "Crie a variável 'operador' com um texto não vazio (ex.: operador = 'ARIA')."
+    if not _tem_fstring(arvore):
+        return 'Use uma f-string (f"...") para montar a mensagem incluindo {operador}.'
+    texto_saida = saida.strip()
+    if not texto_saida or env["operador"].strip() not in texto_saida:
+        return "Exiba uma mensagem usando f-string que inclua o valor da variável 'operador'."
     return None
 
 
-def _eng_4_1(env, ini, saida):
-    return ini["energia_base"] + 25
-
-
-def _ini_4_2(ctx):
-    return {"energia_base": ctx["energia"], "tensao": 80}
-
-
-def _ver_4_2(arvore, saida, env, ini):
-    ifs = [no for no in ast.walk(arvore) if isinstance(no, ast.If)]
-    if not ifs or not any(no.orelse for no in ifs):
-        return "Use tanto if quanto else para tratar os dois cenários de tensao."
-    if not saida.strip():
-        return "Exiba uma mensagem com print() no bloco executado."
+def _verificar_m2(arvore, saida, env, ini):
+    if "setor" not in env or "capacidade" not in env:
+        return "Defina as variáveis 'setor' e 'capacidade'."
+    if not _tem_fstring(arvore):
+        return 'Use uma f-string (f"...") para incluir setor e capacidade na mensagem.'
+    texto_saida = saida.strip()
+    if not texto_saida or str(env["setor"]) not in texto_saida or str(env["capacidade"]) not in texto_saida:
+        return "A mensagem exibida deve conter os valores de 'setor' e 'capacidade' via f-string."
     return None
-
-
-def _eng_4_2(env, ini, saida):
-    return ini["energia_base"] + 30
 
 
 FASE = {
     "numero": 4,
-    "titulo": "O Guardião da Subestação",
-    "boas_vindas_aria": "A subestação está prestes a religar a linha principal, mas a tensão pode oscilar. Precisamos de regras automáticas.",
+    "titulo": "Textos Dinâmicos com f-strings",
+    "boas_vindas_aria": (
+        "Capítulo 4 — Os Telões da Cidade: Os habitantes querem saber quem está "
+        "coordenando a reconstrução e qual é a capacidade atual da rede. Vamos usar "
+        "f-strings para publicar boletins dinâmicos nos telões!"
+    ),
+    "regras_ast": [
+        ["f-string (f\"...\")", "Obrigatória para inserir variáveis dentro de chaves {variavel}."],
+        ["Variáveis exigidas", "Devem existir e aparecer no texto exibido."],
+        ["Texto criativo", "Monte a frase do telão do seu jeito."],
+    ],
     "missoes": [
         {
-            "titulo": "Primeira Checagem com if",
-            "objetivo": "Escreva um if testando tensao e exiba uma mensagem com print() dentro do bloco.",
+            "titulo": "Placa de Boas-Vindas",
+            "objetivo": "Crie a variável operador e exiba uma mensagem com f-string incluindo {operador}.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 30,
+            "sucesso": (
+                "Os alto-falantes e telões da Torre de Controle ganharam voz! Todos os "
+                "moradores já veem sua assinatura na rede. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie operador = "ARIA" (ou seu próprio nome de operador) na primeira linha.',
+                'Depois use print(f"... {operador} ...") criando a mensagem de boas-vindas.',
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: O Telão da Torre de Controle",
                     "paragrafos": [
-                        "Antes de liberar a corrente para os quarteirões, o sensor mede a variável tensao (120).",
+                        "A antiga Torre de Controle voltou a receber sinal, mas seu painel principal está em branco.",
+                        "ARIA explica: 'Com uma f-string, conseguimos misturar nossas palavras com o valor da variável operador automaticamente.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "if (do inglês 'se') faz o programa tomar uma decisão: só executa o bloco de dentro se a condição for verdadeira.",
-                        "Em Python, o que pertence ao bloco fica recuado (indentado) com espaços e a linha do if termina com :.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'piloto = "Leo"\nprint(f"Bem-vindo ao painel, {piloto}!")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Veja uma regra simples para saber se vale levar guarda-chuva:",
-                    ],
-                    "exemplo": 'chuva = 1\nif chuva == 1:\n    print("Levar guarda-chuva")',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Escreva um if comparando tensao com um valor e use print() indentado dentro dele.",
-                    ],
-                },
-            ],
-            "inicial": _ini_4_1,
-            "verificar": _ver_4_1,
-            "energia_final": _eng_4_1,
-            "sucesso": "Sensor de tensão configurado! Energia: {energia}.",
-            "dicas": [
-                "Escreva if tensao >= 100: (ou outra comparação) terminando com :.",
-                "Recue o print(...) com espaços na linha seguinte.",
-                "Confira se tensao está escrito corretamente.",
             ],
         },
         {
-            "titulo": "Plano Alternativo com if e else",
-            "objetivo": "Use if e else avaliando tensao (agora em 80) e exiba uma mensagem com print().",
+            "titulo": "Boletim de Capacidade",
+            "objetivo": "Crie setor e capacidade e exiba um boletim com f-string contendo ambos os valores.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 35,
+            "sucesso": (
+                "O Bloco Comercial abriu as portas com letreiros luminosos atualizados em "
+                "tempo real! Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Defina setor e capacidade com valores à sua escolha.",
+                'Use print(f"... {setor} ... {capacidade} ...") para publicar o boletim.',
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Reabertura do Bloco Comercial",
                     "paragrafos": [
-                        "Na nova leitura, tensao caiu para 80. Se o sistema não tiver um plano alternativo, pode ficar sem resposta quando a condição falhar.",
+                        "Os comerciantes do Bloco Comercial precisam acompanhar em tempo real o número do setor e a porcentagem de carga antes de religar suas oficinas.",
+                        "ARIA pede: 'Coloque as duas variáveis na mesma f-string para transmitir um boletim completo.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "else (do inglês 'senão') define o que acontece quando a condição do if é falsa.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'ala = 3\npotencia = 85\nprint(f"Ala {ala} operando em {potencia}%")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Exemplo de decisão em um jogo de tabuleiro:",
-                    ],
-                    "exemplo": 'pontos = 5\nif pontos >= 10:\n    print("Passou de fase")\nelse:\n    print("Continue tentando")',
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Escreva um bloco com if e else para tensao e exiba uma mensagem com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_4_2,
-            "verificar": _ver_4_2,
-            "energia_final": _eng_4_2,
-            "sucesso": "Subestação protegida em ambos os cenários! Energia: {energia}.",
-            "dicas": [
-                "Depois do bloco indentado do if, escreva else: alinhado à esquerda do if.",
-                "Indente o print(...) que fica dentro do else.",
-                "Teste a lógica mentalmente com tensao = 80.",
             ],
         },
     ],

@@ -1,147 +1,107 @@
 # -*- coding: utf-8 -*-
-"""Fase 02: A Reserva Oculta — variáveis e armazenamento de valores."""
-import ast
+"""Fase 2: Memória com Variáveis — Capítulo 2 da reconstrução."""
 
 
-def _ini_2_1(ctx):
-    return {"energia_base": ctx["energia"]}
-
-
-def _ver_2_1(arvore, saida, env, ini):
-    tem_assign = any(
-        isinstance(no, ast.Assign)
-        and len(no.targets) == 1
-        and isinstance(no.targets[0], ast.Name)
-        and no.targets[0].id == "carga"
-        for no in ast.walk(arvore)
-    )
-    if not tem_assign:
-        return "Crie a variável carga atribuindo um número (ex.: carga = 40)."
-    if "carga" not in env or not isinstance(env["carga"], (int, float)) or isinstance(env["carga"], bool):
-        return "A variável carga precisa guardar um valor numérico."
-    if env["carga"] <= 0:
-        return "Escolha um valor maior que zero para carga."
-    if not saida.strip():
-        return "Mostre o valor guardado usando print(carga)."
+def _verificar_m1(arvore, saida, env, ini):
+    if "setor" not in env:
+        return "Crie a variável 'setor' usando o sinal de igual (=)."
+    if not isinstance(env["setor"], str) or not env["setor"].strip():
+        return "Atribua um texto não vazio à variável 'setor' (ex.: setor = \"Setor Zero\")."
+    if saida.strip() != env["setor"].strip():
+        return "Exiba o conteúdo da variável 'setor' usando print(setor)."
     return None
 
 
-def _eng_2_1(env, ini, saida):
-    return ini["energia_base"] + int(env["carga"])
-
-
-def _ini_2_2(ctx):
-    return {"energia_base": ctx["energia"]}
-
-
-def _ver_2_2(arvore, saida, env, ini):
-    atribuicoes = [
-        no for no in ast.walk(arvore)
-        if isinstance(no, ast.Assign)
-        and len(no.targets) == 1
-        and isinstance(no.targets[0], ast.Name)
-        and no.targets[0].id == "carga"
-    ]
-    if len(atribuicoes) < 2:
-        return "Atribua um valor inicial a carga e depois atualize carga com um novo número."
-    if "carga" not in env or not isinstance(env["carga"], (int, float)) or isinstance(env["carga"], bool) or env["carga"] <= 0:
-        return "Deixe carga com um número positivo após a atualização."
-    if not saida.strip():
-        return "Exiba o valor atualizado com print(carga)."
+def _verificar_m2(arvore, saida, env, ini):
+    if "baterias" not in env:
+        return "Crie a variável 'baterias' com um número inteiro positivo."
+    if isinstance(env["baterias"], bool) or not isinstance(env["baterias"], int) or env["baterias"] <= 0:
+        return "Atribua um número inteiro maior que zero à variável 'baterias' (sem aspas)."
+    if saida.strip() != str(env["baterias"]):
+        return "Use print(baterias) para mostrar o número guardado na variável."
     return None
-
-
-def _eng_2_2(env, ini, saida):
-    return ini["energia_base"] + int(env["carga"])
 
 
 FASE = {
     "numero": 2,
-    "titulo": "A Reserva Oculta",
-    "boas_vindas_aria": "Sob a praça central há um banco de baterias intacto. Sem anotar o valor na memória, o sistema não sabe quanta força existe ali.",
+    "titulo": "Memória com Variáveis",
+    "boas_vindas_aria": (
+        "Capítulo 2 — Os Registros Perdidos: Os postes acenderam, mas os computadores "
+        "da usina esqueceram o nome do bairro e quantas baterias restaram. Vamos gravar "
+        "essas informações na memória!"
+    ),
+    "regras_ast": [
+        ["Atribuição (=)", "Guarda um valor em uma variável (ex.: nome = valor)."],
+        ["print(variavel)", "Mostra o conteúdo da variável sem colocar o nome entre aspas."],
+        ["Tipos corretos", "Textos usam aspas; números inteiros não usam aspas."],
+    ],
     "missoes": [
         {
-            "titulo": "Guardar a Primeira Leitura",
-            "objetivo": "Crie a variável carga com um número positivo e exiba com print(carga).",
+            "titulo": "Identificar o Setor",
+            "objetivo": "Crie a variável setor com um nome em texto e exiba com print(setor).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
+            "sucesso": (
+                "Identidade restaurada! O Painel Solar A reconheceu o território e abriu "
+                "suas placas para a luz. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Crie setor = \"...\" com o nome que você quiser dar ao setor.",
+                "Na linha seguinte, chame print(setor) sem aspas ao redor da variável.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: O Painel Sem Nome",
                     "paragrafos": [
-                        "A ARIA detectou um reservatório subterrâneo de energia, mas o painel físico está apagado.",
-                        "Para aproveitar essa reserva, precisamos guardar o valor na memória do programa.",
+                        "Ao chegar à ala solar, você encontra o Painel Solar A travado em modo de segurança: o arquivo de identificação do setor foi apagado durante a queda de energia.",
+                        "ARIA aponta para o banco de memória: 'Se criarmos a variável setor com um nome e imprimirmos seu valor, o painel destrava imediatamente.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
+                    "titulo": "O que fazer",
                     "paragrafos": [
-                        "Uma variável funciona como uma caixinha com etiqueta onde guardamos um dado.",
-                        "O sinal = não significa 'igual de matemática' aqui: ele coloca o valor da direita dentro do nome da esquerda.",
+                        "Atribua um texto à variável setor e exiba esse valor usando print(setor).",
                     ],
                 },
                 {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Veja como guardar a quantidade de figurinhas de um álbum e mostrar na tela:",
-                    ],
-                    "exemplo": "figurinhas = 15\nprint(figurinhas)",
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'distrito = "Distrito Norte"\nprint(distrito)',
                 },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Crie a variável carga com um número positivo (sem aspas) e exiba o valor com print(carga).",
-                    ],
-                },
-            ],
-            "inicial": _ini_2_1,
-            "verificar": _ver_2_1,
-            "energia_final": _eng_2_1,
-            "sucesso": "Leitura registrada na memória do setor! Energia: {energia}.",
-            "dicas": [
-                "Escreva carga = seguido de um número maior que zero.",
-                "Números não precisam de aspas quando vamos usar como valor.",
-                "Use print(carga) para mostrar o conteúdo da variável.",
             ],
         },
         {
-            "titulo": "Atualizar a Leitura",
-            "objetivo": "Defina carga, mude o valor de carga em uma nova linha e mostre com print(carga).",
+            "titulo": "Carga de Baterias",
+            "objetivo": "Crie a variável baterias com um número inteiro positivo e exiba com print(baterias).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 25,
+            "sucesso": (
+                "Banco de baterias catalogado! O Painel Solar B entrou em sincronia e "
+                "dobrou nossa reserva. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Escreva baterias = 4 (ou outro número inteiro positivo) sem aspas.",
+                "Em seguida, exiba o valor com print(baterias).",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Contagem no Subsolo",
                     "paragrafos": [
-                        "A primeira leitura foi só um teste rápido. Ao calibrar os terminais, o valor disponível mudou e precisa ser atualizado.",
+                        "No subsolo da usina, os acumuladores estão carregados, mas o controlador central não sabe quantas baterias estão conectadas na linha.",
+                        "ARIA alerta: 'Precisamos registrar esse número como inteiro, sem aspas, para que a usina possa fazer cálculos depois.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
+                    "titulo": "O que fazer",
                     "paragrafos": [
-                        "Uma variável pode receber um novo valor depois de criada: o valor antigo é substituído pelo novo.",
+                        "Crie a variável baterias com um número inteiro positivo e exiba com print(baterias).",
                     ],
                 },
                 {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Acompanhe como o saldo de moedas muda quando você ganha mais:",
-                    ],
-                    "exemplo": "moedas = 10\nmoedas = 25\nprint(moedas)",
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": "celulas = 6\nprint(celulas)",
                 },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Atribua um valor a carga, depois atribua outro valor positivo a carga e exiba com print(carga).",
-                    ],
-                },
-            ],
-            "inicial": _ini_2_2,
-            "verificar": _ver_2_2,
-            "energia_final": _eng_2_2,
-            "sucesso": "Reserva atualizada com precisão! Energia: {energia}.",
-            "dicas": [
-                "Escreva carga = ... uma vez e depois carga = ... novamente com outro número.",
-                "Lembre-se de que a última atribuição define o valor atual.",
-                "Chame print(carga) para exibir o resultado final.",
             ],
         },
     ],

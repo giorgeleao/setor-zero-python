@@ -1,45 +1,33 @@
-# Setor Zero (`setor_zero_python`)
+# Setor Zero — Jogo Educativo de Lógica em Python
 
-Jogo educativo interativo em português criado para ensinar **lógica de programação com Python do zero**, voltado especialmente para quem não domina inglês. O jogador reconstrói o **Setor Zero** com a guia **ARIA**, avança por fases sem punição e acompanha a evolução visual da cidade em mapa isométrico com persistência em JSON.
+O **Setor Zero** é um jogo interativo de aprendizado de lógica de programação em Python com ambientação cyberpunk e narrativa contínua de reconstrução urbana. Em vez de exigir respostas decoradas, o jogo valoriza a compreensão da lógica em Python, a clareza da estrutura do código e a liberdade criativa para escrever suas próprias mensagens e soluções.
 
----
+## Como o Jogo Funciona Hoje
 
-## Como o jogo funciona
+* **Narrativa em capítulos:** cada fase avança a história da reconstrução da cidade (do blecaute inicial até funções com `return`), conectando código, energia e evolução do cenário com apoio da **ARIA**.
+* **Liberdade criativa sem perder a lógica:** quando uma missão pede mensagens, avisos, relatórios ou valores de exemplo, você pode escrever do seu jeito — a validação foca na estrutura Python e na lógica pedida na etapa.
+* **Avaliador seguro baseado em AST:** o código enviado é analisado via árvore sintática abstrata (`ast`), sem uso de `exec` ou `eval`, com mensagens de erro contextualizadas, dicas progressivas e regras transparentes por fase.
+* **Fases modulares em `fases/fase_XX.py`:** cada fase fica em seu próprio arquivo na pasta `fases/` e é carregada automaticamente pelo servidor web.
+* **Trilha, setores e álbum:** a estrutura prevê blocos de 50 fases por setor (começando em 10 setores / 500 fases planejadas), com rotas separadas para trilha, fase e álbum, além de salvamento de progresso em `progresso_setor_zero.json`.
 
-* **Didática em português e sem punição:** cada missão apresenta a história do Setor Zero, explica os termos e conceitos em português (sem depender de inglês), mostra um exemplo neutro para estimular a lógica própria sem entregar a resposta pronta e traz a explicação clara da missão.
-* **Mínimo de 2 missões por fase:** todas as fases possuem pelo menos 2 missões sequenciais para aprofundar o conteúdo passo a passo.
-* **Avaliação segura por AST:** o servidor analisa o código em Python usando o módulo `ast` (sem `eval` ou `exec`), exibindo erros com indicação de linha e dicas graduais da **ARIA**.
-* **Histórico limpo a cada missão concluída:** ao concluir uma missão, o painel lateral de conversa e erros é limpo e inicia um novo registro para a próxima etapa.
-* **Persistência e melhorias acumuladas:** energia, estruturas ativas e estágios (`SETOR 0` -> `CIDADE ZERO` -> `METRÓPOLE ZERO`) são salvos em `progresso_setor_zero.json` e permanecem ao trocar de fase ou reiniciar uma fase específica.
-
----
-
-## Estrutura atual do projeto
+## Estrutura de Pastas e Arquivos
 
 ```text
-E:\Projetos\setor_zero_python\
-├── setor_zero_python_web.py   # Servidor HTTP local, carregador de fases e avaliador AST
-├── index.html                 # Interface web, trilha, áudio/volume, cidade, ARIA e terminal
-├── progresso_setor_zero.json  # Progresso salvo automaticamente (gerado ao jogar)
-├── README.md                  # Documentação atualizada do projeto
-└── fases/
-    ├── fase_01.py             # Bloco 1 — O Despertar do Farol (print)
-    ├── fase_02.py             # Bloco 1 — A Reserva Oculta (variáveis e atualização)
-    ├── fase_03.py             # Bloco 1 — Ponte Entre Dois Painéis (aritmética)
-    ├── fase_04.py             # Bloco 1 — O Guardião da Subestação (if e else)
-    ├── fase_05.py             # Bloco 1 — Eco nos Postes de Luz (for e range)
-    ├── fase_06.py             # Bloco 1 — Coleta nos Coletores Solares (acumuladores e contadores)
-    ├── fase_07.py             # Bloco 1 — Carga Até o Limite (laço while)
-    ├── fase_08.py             # Bloco 1 — Portão de Pressão e Válvula (operadores and e or)
-    ├── fase_09.py             # Bloco 1 — O Protocolo da ARIA (funções com def e return)
-    ├── fase_10.py             # Bloco 1 — Horizonte da Metrópole (lógica combinada)
-    ├── fase_11.py             # Bloco 2 — Inventário das Células (listas, índices e len)
-    ├── fase_12.py             # Bloco 2 — Expansão da Rede (append, pop e remove)
-    ├── fase_13.py             # Bloco 2 — Varredura de Cabos (percorrer e somar listas com for)
-    ├── fase_14.py             # Bloco 2 — Mensagens da Central (strings, + e métodos de texto)
-    ├── fase_15.py             # Bloco 2 — Radar de Sensores (filtragem e contagem com for + if)
-    ├── fase_16.py             # Bloco 2 — Ficha dos Módulos (dicionários: leitura e atualização)
-    ├── fase_17.py             # Bloco 2 — Maior e Menor Carga (extremos em coleções)
-    ├── fase_18.py             # Bloco 2 — Organização dos Canais (ordenação e operador in)
-    ├── fase_19.py             # Bloco 2 — Escudo Contra Falhas (try e except)
-    └── fase_20.py             # Bloco 2 — Núcleo do Bloco 2 (função + lista + return)
+setor_zero_python/
+├── setor_zero_python_web.py   # Servidor HTTP local, avaliador AST, rotas e persistência
+├── fases/
+│   ├── fase_01.py             # Cap. 1: Primeiro Sinal no Terminal (print)
+│   ├── fase_02.py             # Cap. 2: Memória com Variáveis (=, str e int)
+│   ├── fase_03.py             # Cap. 3: Cálculos de Energia (+ e -)
+│   ├── fase_04.py             # Cap. 4: Textos Dinâmicos com f-strings (f"...")
+│   ├── fase_05.py             # Cap. 5: Decisões com if e else
+│   ├── fase_06.py             # Cap. 6: Rotas Seguras com Condições Compostas (and / or)
+│   ├── fase_07.py             # Cap. 7: Contagem e Repetição com for e range()
+│   ├── fase_08.py             # Cap. 8: Controle Contínuo com while
+│   ├── fase_09.py             # Cap. 9: Blocos Reutilizáveis com def
+│   └── fase_10.py             # Cap. 10: Retorno de Dados com return
+├── trilha.html                # Interface da trilha de fases (quando presente na raiz)
+├── fase.html                  # Interface da tela de fase/editor (quando presente na raiz)
+├── album.html                 # Interface do álbum de setores (quando presente na raiz)
+├── progresso_setor_zero.json  # Estado salvo de progresso, energia, fases e cartas
+└── README.md                  # Documentação do projeto

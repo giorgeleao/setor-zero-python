@@ -252,7 +252,6 @@ def _normalizar_estado(estado):
             en = 0
         prog_limpo[chave_f] = {"missoes_concluidas": mc, "energia": en}
 
-    # Mantém registros existentes de outras fases caso já existam no JSON
     if isinstance(prog_raw, dict):
         for chave_extra, val_extra in prog_raw.items():
             if chave_extra not in prog_limpo and isinstance(val_extra, dict):
@@ -286,7 +285,6 @@ def _normalizar_estado(estado):
     else:
         sel = sel_raw
 
-    # Cartas colecionáveis desbloqueadas a cada bloco de 50 fases concluídas
     cartas_raw = estado.get("cartas_desbloqueadas", [])
     cartas_set = {
         int(c) for c in cartas_raw
@@ -698,7 +696,10 @@ def dados_missao(estado):
     m = missoes[m_idx]
     ctx = _estado_para_missao(estado, fase, pf)
     valores = {"energia": ctx["energia"]}
-    secoes = list(m["secoes"])
+    secoes_base = m.get("secoes")
+    if not secoes_base and isinstance(m.get("briefing"), dict):
+        secoes_base = m["briefing"].get("secoes")
+    secoes = list(secoes_base or [])
     regras_fase = m.get("regras_ast") or fase.get("regras_ast")
     if regras_fase:
         secoes.append(

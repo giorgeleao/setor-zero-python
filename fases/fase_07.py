@@ -1,134 +1,105 @@
 # -*- coding: utf-8 -*-
-"""Fase 07: Carga Até o Limite — repetição condicional com while."""
+"""Fase 7: Contagem e Repetição com for — Capítulo 7 da reconstrução."""
 import ast
 
 
-def _ini_7_1(ctx):
-    return {"energia_base": ctx["energia"], "bateria": 0}
+def _tem_for_range(arvore):
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.For) and isinstance(no.iter, ast.Call):
+            if isinstance(no.iter.func, ast.Name) and no.iter.func.id == "range":
+                return True
+    return False
 
 
-def _ver_7_1(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    if not tem_while:
-        return "Use um laço while para carregar bateria."
-    if "bateria" not in env or not isinstance(env["bateria"], (int, float)) or isinstance(env["bateria"], bool):
-        return "Atualize bateria dentro do bloco while."
-    if env["bateria"] <= ini["bateria"]:
-        return "Faça bateria aumentar dentro do while para o laço avançar e encerrar."
-    if not saida.strip():
-        return "Exiba o valor final com print(bateria)."
+def _verificar_m1(arvore, saida, env, ini):
+    if not _tem_for_range(arvore):
+        return "Use um laço 'for' com 'range(...)' para repetir a verificação das torres."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if len(linhas) < 3:
+        return "Faça o laço exibir pelo menos 3 linhas na saída para confirmar a varredura."
     return None
 
 
-def _eng_7_1(env, ini, saida):
-    return ini["energia_base"] + int(env["bateria"])
-
-
-def _ini_7_2(ctx):
-    return {"energia_base": ctx["energia"], "bateria": 10, "meta": 40}
-
-
-def _ver_7_2(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    if not tem_while:
-        return "Use while bateria < meta: para carregar até a meta."
-    if env.get("bateria", 0) < ini["meta"]:
-        return f"Leve bateria até pelo menos {ini['meta']} usando o laço while."
+def _verificar_m2(arvore, saida, env, ini):
+    if not _tem_for_range(arvore):
+        return "Use um laço 'for' com 'range(...)' para percorrer os blocos numerados."
+    if "soma" not in env or isinstance(env["soma"], bool) or not isinstance(env["soma"], (int, float)):
+        return "Crie e atualize a variável numérica 'soma' dentro do laço for."
+    if env["soma"] <= 0:
+        return "Some os valores dentro do laço for para que 'soma' acumule um resultado maior que zero."
     if not saida.strip():
-        return "Exiba o resultado com print(bateria)."
+        return "Exiba o valor acumulado usando print(soma) ao final do código."
     return None
-
-
-def _eng_7_2(env, ini, saida):
-    return ini["energia_base"] + int(env["bateria"])
 
 
 FASE = {
     "numero": 7,
-    "titulo": "Carga Até o Limite",
-    "boas_vindas_aria": "O núcleo auxiliar deve carregar enquanto não atingir o nível necessário. Aqui a condição manda no ritmo!",
+    "titulo": "Contagem e Repetição com for",
+    "boas_vindas_aria": (
+        "Capítulo 7 — Ronda pelas Torres: Checar cada antena ou quarteirão um por "
+        "um na mão cansaria qualquer operador. Vamos usar laços 'for' e 'range()' "
+        "para automatizar a varredura da cidade!"
+    ),
+    "regras_ast": [
+        ["for ... in range(...)", "Obrigatório usar laço for com range()."],
+        ["Indentação do bloco", "Tudo o que repete a cada volta fica indentado sob o for."],
+        ["Variável acumuladora", "Na segunda missão, use soma para acumular valores."],
+    ],
     "missoes": [
         {
-            "titulo": "Carregar com while",
-            "objetivo": "Use while bateria < 30: aumentando bateria dentro do laço e exiba com print(bateria).",
+            "titulo": "Varredura de Torres",
+            "objetivo": "Use 'for' com 'range(3)' (ou maior) para exibir mensagens de checagem das torres.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 45,
+            "sucesso": (
+                "Varredura concluída com sucesso! As torres de comunicação responderam "
+                "em fila sem precisar repetir o código na mão. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Escreva for passo in range(3): e indente um print(...) na linha de baixo.",
+                "Você pode usar f-strings ou texto livre dentro do print que fica dentro do for.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: Testando os Repetidores de Sinal",
                     "paragrafos": [
-                        "O carregador começa em 0 e precisa subir até alcançar um patamar seguro sem ultrapassar o limite.",
+                        "Três repetidores precisam ser testados em sequência para ampliar o alcance do rádio no Setor Zero.",
+                        "ARIA sorri: 'Em vez de copiar o mesmo print várias vezes, um for com range() faz o serviço limpo e rápido.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "while (do inglês 'enquanto') repete um bloco enquanto uma condição for verdadeira.",
-                        "É fundamental alterar a variável da condição dentro do while para que o laço pare ao atingir o alvo.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'for ciclo in range(3):\n    print(f"Verificando nó {ciclo}")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Enchendo um copo de água até chegar a 3 partes:",
-                    ],
-                    "exemplo": "agua = 0\nwhile agua < 3:\n    agua += 1\nprint(agua)",
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Escreva um laço while com bateria, aumente bateria dentro dele e exiba com print(bateria).",
-                    ],
-                },
-            ],
-            "inicial": _ini_7_1,
-            "verificar": _ver_7_1,
-            "energia_final": _eng_7_1,
-            "sucesso": "Bateria carregada com controle while! Energia: {energia}.",
-            "dicas": [
-                "Escreva while bateria < 30: com dois-pontos no fim.",
-                "Dentro do while, some em bateria (ex.: bateria += 10).",
-                "Fora do laço, use print(bateria).",
             ],
         },
         {
-            "titulo": "Atingir a Meta Definida",
-            "objetivo": "Use while bateria < meta: até bateria chegar a pelo menos 40 e exiba com print(bateria).",
+            "titulo": "Acumulador de Carga",
+            "objetivo": "Use 'for' e 'range(...)' para somar valores em 'soma' e exiba 'soma' com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 50,
+            "sucesso": (
+                "Carga acumulada e validada! A subestação registrou o total somado "
+                "pelo laço automático. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Comece com soma = 0 antes do laço for.",
+                "Dentro do for, faça soma += ... (ou soma = soma + ...) e fora do laço use print(soma).",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Somando Lotes de Energia",
                     "paragrafos": [
-                        "Agora a ARIA informou meta = 40 e bateria começa em 10. O núcleo só estará pronto quando alcançar a meta.",
+                        "Cada rodada de medição entrega um lote de energia para a subestação local. Precisamos somar tudo na variável soma.",
+                        "ARIA lembra: 'Lembre-se de criar soma = 0 antes do for e imprimir soma depois que o laço terminar.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Comparar uma variável com outra variável (como bateria < meta) torna a regra flexível.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": "total_lotes = 0\nfor i in range(1, 4):\n    total_lotes += i * 10\nprint(total_lotes)",
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Caminhando até alcançar a meta de passos:",
-                    ],
-                    "exemplo": "passos = 5\nmeta_passos = 15\nwhile passos < meta_passos:\n    passos += 5\nprint(passos)",
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use while bateria < meta: aumentando bateria até atingir >= 40 e mostre com print(bateria).",
-                    ],
-                },
-            ],
-            "inicial": _ini_7_2,
-            "verificar": _ver_7_2,
-            "energia_final": _eng_7_2,
-            "sucesso": "Meta energética alcançada! Energia: {energia}.",
-            "dicas": [
-                "Use while bateria < meta: no cabeçalho do laço.",
-                "Aumente bateria dentro do bloco até alcançar pelo menos 40.",
-                "Exiba o valor final com print(bateria).",
             ],
         },
     ],

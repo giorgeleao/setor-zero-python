@@ -1,134 +1,112 @@
 # -*- coding: utf-8 -*-
-"""Fase 06: Coleta nos Coletores Solares — acumuladores e contadores."""
+"""Fase 6: Rotas Seguras com Condições Compostas — Capítulo 6 da reconstrução."""
 import ast
 
 
-def _ini_6_1(ctx):
-    return {"energia_base": ctx["energia"], "soma_setor": 0}
+def _tem_if(arvore):
+    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
 
 
-def _ver_6_1(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    if not tem_for:
-        return "Use um laço for para somar valores em soma_setor."
-    if "soma_setor" not in env or not isinstance(env["soma_setor"], (int, float)) or isinstance(env["soma_setor"], bool):
-        return "Atualize soma_setor dentro do laço."
-    if env["soma_setor"] <= ini["soma_setor"]:
-        return "A variável soma_setor precisa aumentar durante o laço."
+def _tem_op_logico(arvore):
+    return any(isinstance(no, ast.BoolOp) for no in ast.walk(arvore))
+
+
+def _eh_numero(val):
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def _verificar_m1(arvore, saida, env, ini):
+    if "energia_ok" not in env or not isinstance(env["energia_ok"], bool):
+        return "Defina a variável booleana 'energia_ok' (True ou False) antes de testar a rota."
+    if "via_livre" not in env or not isinstance(env["via_livre"], bool):
+        return "Defina a variável booleana 'via_livre' (True ou False) antes de testar a rota."
+    if not _tem_if(arvore) or not _tem_op_logico(arvore):
+        return "Use um comando if combinando condições com 'and' para liberar a via."
     if not saida.strip():
-        return "Exiba o total acumulado com print(soma_setor)."
+        return "Exiba uma mensagem no terminal informando o resultado da verificação da rota."
     return None
 
 
-def _eng_6_1(env, ini, saida):
-    return ini["energia_base"] + int(env["soma_setor"])
-
-
-def _ini_6_2(ctx):
-    return {"energia_base": ctx["energia"], "soma_setor": 0, "leituras": 0}
-
-
-def _ver_6_2(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    if not tem_for:
-        return "Use um laço for para atualizar soma_setor e leituras."
-    if env.get("soma_setor", 0) <= 0 or env.get("leituras", 0) <= 0:
-        return "Aumente tanto soma_setor quanto leituras dentro do laço."
+def _verificar_m2(arvore, saida, env, ini):
+    if "manutencao" not in env or not isinstance(env["manutencao"], bool):
+        return "Defina a variável booleana 'manutencao' (True ou False)."
+    if "alerta" not in env or not isinstance(env["alerta"], bool):
+        return "Defina a variável booleana 'alerta' (True ou False)."
+    if not _tem_if(arvore) or not _tem_op_logico(arvore):
+        return "Use um comando if combinando condições com 'or' para acionar o desvio."
     if not saida.strip():
-        return "Exiba os resultados com print()."
+        return "Exiba uma mensagem no terminal indicando o estado do desvio."
     return None
-
-
-def _eng_6_2(env, ini, saida):
-    return ini["energia_base"] + int(env["soma_setor"]) + int(env["leituras"]) * 5
 
 
 FASE = {
     "numero": 6,
-    "titulo": "Coleta nos Coletores Solares",
-    "boas_vindas_aria": "Os coletores solares recebem pequenos reforços a cada ciclo. Precisamos somar esses valores em um acumulador.",
+    "titulo": "Rotas Seguras com Condições Compostas",
+    "boas_vindas_aria": (
+        "Capítulo 6 — A Malha Viária Desperta: Os primeiros veículos e drones de "
+        "entrega estão prontos para circular, mas uma rota só é segura quando "
+        "mais de uma condição é checada ao mesmo tempo."
+    ),
+    "regras_ast": [
+        ["if com and / or", "Combine duas ou mais condições lógicas dentro do teste do if."],
+        ["Booleanos (True / False)", "Use True e False (com inicial maiúscula em Python)."],
+        ["Mensagens livres", "Escreva os avisos da rota do seu jeito."],
+    ],
     "missoes": [
         {
-            "titulo": "Somar em um Acumulador",
-            "objetivo": "Use um laço for para aumentar soma_setor e exiba com print(soma_setor).",
+            "titulo": "Liberar Via Principal",
+            "objetivo": "Crie energia_ok e via_livre (True/False) e use 'and' no if para exibir sua mensagem.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 40,
+            "sucesso": (
+                "A Via Principal foi liberada com segurança! Os primeiros sinais de "
+                "trânsito iluminaram o asfalto. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Defina energia_ok = True e via_livre = True (sem aspas).",
+                "Escreva if energia_ok and via_livre: e indente um print(...) abaixo.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 1: O Semáforo da Avenida Central",
                     "paragrafos": [
-                        "Cada painel solar envia um pouco de energia por ciclo. Se não somarmos tudo em soma_setor, o total se perde.",
+                        "Um comboio de suprimentos aguarda na entrada da Avenida Central. Só faz sentido abrir o sinal se houver energia_ok E via_livre.",
+                        "ARIA explica: 'Com o operador and, o bloco roda apenas quando ambas as condições são verdadeiras.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Um acumulador é uma variável que guarda um total que vai crescendo passo a passo.",
-                        "soma_setor += 10 é um atalho para somar 10 ao valor que já está dentro de soma_setor.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'chave_a = True\nchave_b = True\nif chave_a and chave_b:\n    print("Comporta aberta")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Veja como somar pontos de 3 partidas em um placar:",
-                    ],
-                    "exemplo": "placar = 0\nfor jogo in range(3):\n    placar += 5\nprint(placar)",
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use um laço for para somar valores em soma_setor e mostre o resultado com print(soma_setor).",
-                    ],
-                },
-            ],
-            "inicial": _ini_6_1,
-            "verificar": _ver_6_1,
-            "energia_final": _eng_6_1,
-            "sucesso": "Energia acumulada com sucesso! Energia: {energia}.",
-            "dicas": [
-                "Escreva um laço for e dentro dele aumente soma_setor (ex.: soma_setor += 10).",
-                "Chame print(soma_setor) para ver o total.",
-                "Confira se o nome da variável é soma_setor.",
             ],
         },
         {
-            "titulo": "Acumulador e Contador Juntos",
-            "objetivo": "No mesmo laço for, aumente soma_setor e leituras, e exiba com print().",
+            "titulo": "Desvio por Precaução",
+            "objetivo": "Crie manutencao e alerta (True/False) e use 'or' no if para exibir sua mensagem.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 45,
+            "sucesso": (
+                "Rota alternativa configurada! O tráfego seguiu sem travar mesmo com "
+                "avisos na pista. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Defina manutencao e alerta com valores booleanos (True ou False).",
+                "Use if manutencao or alerta: e exiba sua mensagem no bloco indentado.",
+            ],
             "secoes": [
                 {
-                    "titulo": "História",
+                    "titulo": "História • Cena 2: Rota Alternativa no Cruzamento Sul",
                     "paragrafos": [
-                        "Além de somar a energia em soma_setor, a ARIA quer saber quantas leituras (leituras) foram registradas.",
+                        "Se houver manutencao OU alerta no trecho sul, o sistema precisa desviar a passagem antes que haja congestionamento.",
+                        "ARIA orienta: 'Use or quando basta uma das condições ser verdadeira para disparar o aviso.'",
                     ],
                 },
                 {
-                    "titulo": "O que vamos aprender",
-                    "paragrafos": [
-                        "Contador conta quantas vezes algo ocorreu (geralmente somando 1); acumulador soma quantidades.",
-                    ],
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'chuva = False\nneblina = True\nif chuva or neblina:\n    print("Faróis de neblina ativos")',
                 },
-                {
-                    "titulo": "Exemplo neutro",
-                    "paragrafos": [
-                        "Contando caixas e somando itens em cada caixa:",
-                    ],
-                    "exemplo": "caixas = 0\nitens = 0\nfor i in range(2):\n    caixas += 1\n    itens += 4\nprint(caixas, itens)",
-                },
-                {
-                    "titulo": "Sua missão",
-                    "destaque": True,
-                    "paragrafos": [
-                        "Use um laço for para aumentar soma_setor e leituras e exiba com print().",
-                    ],
-                },
-            ],
-            "inicial": _ini_6_2,
-            "verificar": _ver_6_2,
-            "energia_final": _eng_6_2,
-            "sucesso": "Coleta e contagem registradas no setor! Energia: {energia}.",
-            "dicas": [
-                "Dentro do for, aumente soma_setor e também leituras (ex.: leituras += 1).",
-                "Use print() para exibir os valores.",
-                "Ambos começam em 0 antes do seu código.",
             ],
         },
     ],
