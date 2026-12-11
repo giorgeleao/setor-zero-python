@@ -1,80 +1,142 @@
 # -*- coding: utf-8 -*-
-"""Fase 12 - Somatórios e Médias."""
+"""Fase 12: Expansão da Rede — adicionar e remover itens em listas."""
 import ast
 
 
-def _tem_for(arvore):
-    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
+def _ini_12_1(ctx):
+    return {"energia_base": ctx["energia"], "setores": ["Norte", "Sul"]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for(arvore):
-        return "Usa um laço for com range(4) para somar os 4 lotes."
-    if env.get("soma") != 120:
-        return "Cada lote vale 30; em 4 lotes, soma deve chegar a 120."
-    if saida.strip() != "120":
-        return "Exibe o total acumulado com print(soma)."
+def _ver_12_1(arvore, saida, env, ini):
+    tem_append = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Attribute)
+        and no.func.attr == "append"
+        for no in ast.walk(arvore)
+    )
+    if not tem_append:
+        return "Use .append(...) na lista setores para adicionar um novo setor."
+    if len(env.get("setores", [])) <= len(ini["setores"]):
+        return "Adicione pelo menos um item novo à lista setores."
+    if not saida.strip():
+        return "Mostre a lista atualizada com print(setores)."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for(arvore):
-        return "Usa for para acumular os valores antes de calcular a média."
-    if env.get("media") != 30:
-        return "A soma de 4 leituras de 30 é 120; dividindo por 4, media deve ser 30."
-    if saida.strip() != "30":
-        return "Exibe o valor de media com print(media)."
+def _eng_12_1(env, ini, saida):
+    return ini["energia_base"] + 30
+
+
+def _ini_12_2(ctx):
+    return {"energia_base": ctx["energia"], "setores": ["Norte", "Sul", "Leste"]}
+
+
+def _ver_12_2(arvore, saida, env, ini):
+    tem_remocao = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Attribute)
+        and no.func.attr in ("pop", "remove")
+        for no in ast.walk(arvore)
+    )
+    if not tem_remocao:
+        return "Use .pop() ou .remove(...) na lista setores para retirar um item."
+    if len(env.get("setores", [])) >= len(ini["setores"]):
+        return "A lista setores precisa ter menos itens após a remoção."
+    if not saida.strip():
+        return "Exiba setores com print(setores)."
     return None
+
+
+def _eng_12_2(env, ini, saida):
+    return ini["energia_base"] + 35
 
 
 FASE = {
     "numero": 12,
-    "titulo": "Médias de Telemetria",
-    "boas_vindas_aria": "Para analisar dados do setor, vamos somar leituras repetidas e calcular a média.",
+    "titulo": "Expansão da Rede",
+    "boas_vindas_aria": "A malha da cidade está crescendo e mudando. Vamos incluir e retirar bairros na lista de setores.",
     "missoes": [
         {
-            "titulo": "Soma de Lotes",
-            "objetivo": "Com soma = 0 e lote = 30, usa for _ in range(4): para somar lote em soma e exibe soma no final.",
+            "titulo": "Adicionar Novo Setor com append()",
+            "objetivo": "Use setores.append(...) para incluir um novo nome e exiba com print(setores).",
             "secoes": [
                 {
-                    "titulo": "Acumulando em um laço",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Começamos uma variável acumuladora com 0 antes do laço e adicionamos o valor a cada repetição.",
+                        "A lista setores começou com ['Norte', 'Sul'], mas uma nova região foi alcançada pelo sinal.",
                     ],
-                    "exemplo": "total = 0\npasso = 15\nfor _ in range(2):\n    total += passo\nprint(total)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "append (do inglês 'anexar') adiciona um novo item no final da lista.",
+                        "Escrevemos lista.append(valor) para alterar a própria lista.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Adicionando uma nova tarefa ao fim de uma lista:",
+                    ],
+                    "exemplo": 'tarefas = ["lavar louça", "varrer sala"]\ntaref_nova = "regar plantas"\ntarefas.append(aref_nova)\nprint(tarefas)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use setores.append(...) com um texto e mostre a lista com print(setores).",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "soma": 0, "lote": 30},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 35,
-            "sucesso": "Soma dos lotes registrada! Energia atual: {energia}.",
+            "inicial": _ini_12_1,
+            "verificar": _ver_12_1,
+            "energia_final": _eng_12_1,
+            "sucesso": "Novo setor anexado à rede! Energia: {energia}.",
             "dicas": [
-                "Dentro do for _ in range(4):, escreve soma += lote.",
-                "Fora do for, escreve print(soma).",
-                "Não zeres soma dentro do laço.",
+                'Escreva algo como setores.append("Oeste").',
+                "Lembre-se de colocar aspas se o nome for um texto.",
+                "Exiba o resultado com print(setores).",
             ],
         },
         {
-            "titulo": "Média de Quatro Leituras",
-            "objetivo": "Com soma = 0, leitura = 30 e qtd = 4, soma leitura 4 vezes com for, calcula media = soma // qtd e exibe media.",
+            "titulo": "Remover Item com pop() ou remove()",
+            "objetivo": "Remova um item da lista setores com .pop() ou .remove(...) e exiba com print(setores).",
             "secoes": [
                 {
-                    "titulo": "Média aritmética",
+                    "titulo": "História",
                     "paragrafos": [
-                        "A média é a soma total dividida pela quantidade de itens.",
-                        "Aqui usamos // para manter o resultado como número inteiro.",
+                        "Um trecho da lista setores precisa sair de operação temporária para manutenção.",
                     ],
-                    "exemplo": "s = 60\nq = 3\nm = s // q\nprint(m)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "pop() remove o último item da lista (ou o índice informado), enquanto remove(valor) retira o item que corresponde àquele valor.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Retirando o último item de uma pilha de livros:",
+                    ],
+                    "exemplo": 'livros = ["Livro A", "Livro B", "Livro C"]\nlivros.pop()\nprint(livros)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use setores.pop() ou setores.remove(...) e mostre com print(setores).",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "soma": 0, "leitura": 30, "qtd": 4},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 35,
-            "sucesso": "Média de telemetria calculada! Energia atual: {energia}.",
+            "inicial": _ini_12_2,
+            "verificar": _ver_12_2,
+            "energia_final": _eng_12_2,
+            "sucesso": "Lista de setores ajustada! Energia: {energia}.",
             "dicas": [
-                "Primeiro acumula soma += leitura dentro de for _ in range(qtd):",
-                "Depois do laço, calcula media = soma // qtd.",
-                "Termina exibindo print(media).",
+                "Use setores.pop() sem argumentos para tirar o último elemento.",
+                'Ou use setores.remove("Leste") para remover pelo nome.',
+                "Exiba a lista final com print(setores).",
             ],
         },
     ],

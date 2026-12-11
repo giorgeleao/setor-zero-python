@@ -1,85 +1,135 @@
 # -*- coding: utf-8 -*-
-"""Fase 18 - Critério com Desempate e Sentinela."""
+"""Fase 18: Organização dos Canais — ordenação e verificação de pertinência (in)."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_18_1(ctx):
+    return {"energia_base": ctx["energia"], "canais": [30, 10, 50, 20]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para verificar se novo_tempo >= maior_tempo (mantendo o primeiro em empate)."
-    if env.get("maior_tempo") != 40 or env.get("dono") != "Alpha":
-        return "Em empate (40 == 40), usando > estrito, o primeiro (Alpha) permanece."
-    if saida.strip() != "Alpha 40":
-        return "Exibe dono e maior_tempo com print(dono, maior_tempo)."
+def _ver_18_1(arvore, saida, env, ini):
+    tem_sort_ou_sorted = any(
+        (isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id == "sorted")
+        or (isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute) and no.func.attr == "sort")
+        for no in ast.walk(arvore)
+    )
+    if not tem_sort_ou_sorted:
+        return "Ordene a lista canais usando sorted(canais) ou canais.sort()."
+    if not saida.strip():
+        return "Exiba a lista ordenada com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para ignorar leitura inválida (-1) e atualizar quando leitura > 0."
-    if env.get("leitura_valida") != 65:
-        return "Como leitura é 65 (diferente de -1), leitura_valida deve ser 65."
-    if saida.strip() != "65":
-        return "Exibe leitura_valida com print(leitura_valida)."
+def _eng_18_1(env, ini, saida):
+    return ini["energia_base"] + 40
+
+
+def _ini_18_2(ctx):
+    return {"energia_base": ctx["energia"], "canais": [30, 10, 50, 20], "alvo": 20}
+
+
+def _ver_18_2(arvore, saida, env, ini):
+    tem_in = any(
+        isinstance(no, ast.Compare)
+        and any(isinstance(op, ast.In) for op in no.ops)
+        for no in ast.walk(arvore)
+    )
+    if not tem_in:
+        return "Verifique se alvo está em canais usando a palavra 'in' dentro de um if ou print()."
+    if not saida.strip():
+        return "Exiba uma resposta com print()."
     return None
+
+
+def _eng_18_2(env, ini, saida):
+    return ini["energia_base"] + 45
 
 
 FASE = {
     "numero": 18,
-    "titulo": "Regras de Desempate",
-    "boas_vindas_aria": "Em sistemas reais, surgem empates e leituras de sentinela como -1. Vamos tratar esses casos.",
+    "titulo": "Organização dos Canais",
+    "boas_vindas_aria": "Os canais de transmissão estão fora de ordem. Vamos ordenar e verificar se um canal específico está ativo.",
     "missoes": [
         {
-            "titulo": "Empate Mantendo o Primeiro",
-            "objetivo": 'Com maior_tempo = 40, dono = "Alpha", novo_tempo = 40 e candidato = "Beta": se novo_tempo > maior_tempo atualiza maior_tempo e dono; exibe dono, maior_tempo.',
+            "titulo": "Ordenar Valores com sorted() ou .sort()",
+            "objetivo": "Ordene canais ([30, 10, 50, 20]) e exiba o resultado com print().",
             "secoes": [
                 {
-                    "titulo": "Maior estrito (>) vs maior ou igual (>=)",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Usar > faz a troca apenas quando o novo valor é estritamente maior, preservando quem chegou primeiro em caso de empate.",
+                        "A frequência dos canais chegou embaralhada em canais = [30, 10, 50, 20]. Ordenar ajuda na leitura do painel.",
                     ],
-                    "exemplo": 'rec = 10\nnome = "A"\nif 10 > rec:\n    rec = 10\n    nome = "B"\nprint(nome, rec)',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "sorted(lista) devolve uma nova lista em ordem crescente, enquanto lista.sort() ordena a própria lista.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Colocando números de camisetas em ordem crescente:",
+                    ],
+                    "exemplo": "camisas = [19, 7, 10, 4]\nprint(sorted(camisas))",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Ordene canais usando sorted(canais) ou canais.sort() e exiba com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "maior_tempo": 40,
-                "dono": "Alpha",
-                "novo_tempo": 40,
-                "candidato": "Beta",
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Regra de desempate aplicada! Energia atual: {energia}.",
+            "inicial": _ini_18_1,
+            "verificar": _ver_18_1,
+            "energia_final": _eng_18_1,
+            "sucesso": "Canais colocados em ordem! Energia: {energia}.",
             "dicas": [
-                "Escreve if novo_tempo > maior_tempo: (com > estrito).",
-                "Dentro do if, atualiza maior_tempo = novo_tempo e dono = candidato.",
-                "Exibe print(dono, maior_tempo).",
+                "Use print(sorted(canais)) ou chame canais.sort() e depois print(canais).",
+                "Confira a grafia do nome canais.",
+                "Não esqueça os parênteses.",
             ],
         },
         {
-            "titulo": "Ignorando Sentinela -1",
-            "objetivo": "Com leitura_valida = 0 e leitura = 65: se leitura != -1, guarda leitura_valida = leitura e exibe leitura_valida.",
+            "titulo": "Verificar Presença com in",
+            "objetivo": "Use 'in' para verificar se alvo (20) está em canais e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Valor sentinela",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Às vezes -1 indica 'sem leitura' ou 'encerrar'. Testar != -1 evita tratar o sentinela como dado comum.",
+                        "A ARIA quer confirmar rapidamente se o canal alvo (20) consta na lista canais.",
                     ],
-                    "exemplo": "val = 0\nentrada = 25\nif entrada != -1:\n    val = entrada\nprint(val)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Em Python, 'in' (do inglês 'em' ou 'dentro de') verifica se um item pertence a uma lista ou se um trecho está dentro de um texto.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Checando se um ingrediente está na lista de compras:",
+                    ],
+                    "exemplo": 'compras = ["arroz", "feijão", "azeite"]\nif "feijão" in compras:\n    print("Tem feijão na lista")',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use 'in' com alvo e canais e exiba uma mensagem com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "leitura_valida": 0, "leitura": 65},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Filtro de sentinela configurado! Energia atual: {energia}.",
+            "inicial": _ini_18_2,
+            "verificar": _ver_18_2,
+            "energia_final": _eng_18_2,
+            "sucesso": "Verificação de canal concluída! Energia: {energia}.",
             "dicas": [
-                "Escreve if leitura != -1: com dois-pontos.",
-                "Dentro do if, faz leitura_valida = leitura.",
-                "Exibe print(leitura_valida).",
+                "Escreva algo como if alvo in canais:.",
+                "Indente o print(...) dentro do if.",
+                "A variável alvo já contém 20.",
             ],
         },
     ],

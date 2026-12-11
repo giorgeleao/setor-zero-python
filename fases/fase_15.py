@@ -1,79 +1,130 @@
 # -*- coding: utf-8 -*-
-"""Fase 15 - Contagem de Grupos e Perfis."""
+"""Fase 15: Radar de Sensores — busca e filtragem com if dentro de for."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_15_1(ctx):
+    return {"energia_base": ctx["energia"], "leituras": [12, 85, 40, 95, 22]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if e else para contar perfis 'A' e 'B'."
-    if env.get("qtd_a") != 1 or env.get("qtd_b") != 1:
-        return "Com perfil = 'A', qtd_a deve ser 1 e qtd_b deve continuar 1."
-    if saida.strip() != "1 1":
-        return "Exibe qtd_a e qtd_b com print(qtd_a, qtd_b)."
+def _ver_15_1(arvore, saida, env, ini):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
+    if not tem_for or not tem_if:
+        return "Combine um laço for com um if para filtrar as leituras."
+    if not saida.strip():
+        return "Exiba as leituras filtradas com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if / elif para classificar o código do módulo."
-    if env.get("ativos") != 3 or env.get("reserva") != 1:
-        return "Com status = 1, ativos deve ir para 3 e reserva permanecer 1."
-    if saida.strip() != "3 1":
-        return "Exibe ativos e reserva com print(ativos, reserva)."
+def _eng_15_1(env, ini, saida):
+    return ini["energia_base"] + 35
+
+
+def _ini_15_2(ctx):
+    return {"energia_base": ctx["energia"], "leituras": [12, 85, 40, 95, 22], "limite": 80}
+
+
+def _ver_15_2(arvore, saida, env, ini):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
+    if not tem_for or not tem_if:
+        return "Use for e if comparando cada leitura com limite."
+    if not saida.strip():
+        return "Mostre o resultado da filtragem com print()."
     return None
+
+
+def _eng_15_2(env, ini, saida):
+    return ini["energia_base"] + 40
 
 
 FASE = {
     "numero": 15,
-    "titulo": "Classificação de Equipes",
-    "boas_vindas_aria": "Separar registros por categoria ajuda a planejar equipes e reservas no Setor Zero.",
+    "titulo": "Radar de Sensores",
+    "boas_vindas_aria": "Os sensores enviaram várias leituras misturadas. Vamos filtrar apenas os valores que chamam atenção.",
     "missoes": [
         {
-            "titulo": "Contagem por Perfil",
-            "objetivo": 'Com qtd_a = 0, qtd_b = 1 e perfil = "A": se perfil == "A" soma 1 em qtd_a, senão soma 1 em qtd_b; exibe qtd_a, qtd_b.',
+            "titulo": "Filtrar Leituras Altas com for + if",
+            "objetivo": "Percorra leituras com for e use if para exibir com print() valores maiores que 50.",
             "secoes": [
                 {
-                    "titulo": "Comparando textos",
+                    "titulo": "História",
                     "paragrafos": [
-                        'Lembra que textos como "A" precisam ficar entre aspas ao comparar com ==.',
+                        "A lista leituras = [12, 85, 40, 95, 22] mistura valores baixos e picos altos. Queremos destacar os picos.",
                     ],
-                    "exemplo": 'tipo = "X"\nif tipo == "X":\n    print("IGUAL")',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Colocar um if dentro de um for permite testar cada item da lista um por um e agir só quando a condição for atendida.",
+                        "Repare nos dois níveis de recuo: primeiro o recuo do for, depois um recuo maior dentro do if.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Listando apenas temperaturas acima de 30 graus:",
+                    ],
+                    "exemplo": 'temperaturas = [24, 33, 28, 36]\nfor temp in temperaturas:\n    if temp > 30:\n        print("Alta:", temp)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use for e if sobre leituras para mostrar valores acima de 50 com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "qtd_a": 0, "qtd_b": 1, "perfil": "A"},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Perfis contabilizados! Energia atual: {energia}.",
+            "inicial": _ini_15_1,
+            "verificar": _ver_15_1,
+            "energia_final": _eng_15_1,
+            "sucesso": "Picos de leitura filtrados no radar! Energia: {energia}.",
             "dicas": [
-                'Compara perfil == "A" dentro do if.',
-                "Soma 1 em qtd_a quando for verdadeiro, e em qtd_b no else.",
-                "Exibe print(qtd_a, qtd_b).",
+                "Escreva for valor in leituras: e dentro dele if valor > 50:.",
+                "Indente o print(...) mais uma vez para ficar dentro do if.",
+                "Verifique os dois-pontos (:) ao final do for e do if.",
             ],
         },
         {
-            "titulo": "Ativos e Reserva",
-            "objetivo": "Com ativos = 2, reserva = 1 e status = 1: se status == 1 soma 1 em ativos, elif status == 0 soma 1 em reserva; exibe ativos, reserva.",
+            "titulo": "Contar Alertas Acima do Limite",
+            "objetivo": "Use for e if com limite (80) para contar ou exibir leituras acima de limite.",
             "secoes": [
                 {
-                    "titulo": "Contadores independentes",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Cada condição atualiza apenas o contador correspondente ao caso.",
+                        "O radar agora usa limite = 80 para identificar alertas críticos em leituras.",
                     ],
-                    "exemplo": "ok = 0\nerr = 0\nest = 1\nif est == 1:\n    ok += 1\nelif est == 0:\n    err += 1\nprint(ok, err)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Juntar filtro (if) com contagem (contador += 1) é um padrão clássico da lógica de programação.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Contando quantas pontuações passaram de 10:",
+                    ],
+                    "exemplo": "pontos_lista = [4, 12, 18, 7]\nmeta = 10\ncont = 0\nfor p in pontos_lista:\n    if p > meta:\n        cont += 1\nprint(cont)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use for e if comparando com limite e exiba o resultado com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "ativos": 2, "reserva": 1, "status": 1},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Quadro de equipes atualizado! Energia atual: {energia}.",
+            "inicial": _ini_15_2,
+            "verificar": _ver_15_2,
+            "energia_final": _eng_15_2,
+            "sucesso": "Alertas críticos analisados pelo radar! Energia: {energia}.",
             "dicas": [
-                "Escreve if status == 1: com ativos += 1.",
-                "Usa elif status == 0: com reserva += 1.",
-                "Exibe print(ativos, reserva) ao final.",
+                "Compare cada item de leituras com limite dentro de um if.",
+                "Exiba a contagem ou os valores com print().",
+                "Confira a indentação de cada bloco.",
             ],
         },
     ],

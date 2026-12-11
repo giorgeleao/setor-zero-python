@@ -1,85 +1,128 @@
 # -*- coding: utf-8 -*-
-"""Fase 19 - Destaque de Desempenho."""
+"""Fase 19: Escudo Contra Falhas — tratamento de erros com try e except."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_19_1(ctx):
+    return {"energia_base": ctx["energia"], "texto_entrada": "45"}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para comparar pontos com melhor_pontos e atualizar o líder."
-    if env.get("melhor_pontos") != 120 or env.get("lider") != "Setor Norte":
-        return "Como pontos (120) supera melhor_pontos (90), lider deve virar 'Setor Norte' e melhor_pontos 120."
-    if saida.strip() != "Setor Norte 120":
-        return "Exibe lider e melhor_pontos com print(lider, melhor_pontos)."
+def _ver_19_1(arvore, saida, env, ini):
+    tem_try = any(isinstance(no, ast.Try) for no in ast.walk(arvore))
+    if not tem_try:
+        return "Use um bloco try / except para proteger a conversão de texto_entrada."
+    if not saida.strip():
+        return "Exiba uma mensagem com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para verificar se meta_atingida (pontos >= meta) foi alcançada."
-    if env.get("meta_ok") is not True:
-        return "Com pontos = 150 e meta = 120, meta_ok deve ser True."
-    if saida.strip() != "True":
-        return "Exibe meta_ok com print(meta_ok)."
+def _eng_19_1(env, ini, saida):
+    return ini["energia_base"] + 45
+
+
+def _ini_19_2(ctx):
+    return {"energia_base": ctx["energia"], "texto_entrada": "sem-numero"}
+
+
+def _ver_19_2(arvore, saida, env, ini):
+    tem_try = any(isinstance(no, ast.Try) for no in ast.walk(arvore))
+    if not tem_try:
+        return "Use try e except para tratar quando texto_entrada não é um número válido."
+    if not saida.strip():
+        return "Exiba uma mensagem amigável com print() dentro do bloco."
     return None
+
+
+def _eng_19_2(env, ini, saida):
+    return ini["energia_base"] + 50
 
 
 FASE = {
     "numero": 19,
-    "titulo": "Líder do Setor",
-    "boas_vindas_aria": "Vamos identificar quem atingiu a maior pontuação e conferir se a meta do turno foi cumprida.",
+    "titulo": "Escudo Contra Falhas",
+    "boas_vindas_aria": "Sensores antigos às vezes mandam textos inesperados no lugar de números. Vamos criar um escudo com try e except.",
     "missoes": [
         {
-            "titulo": "Atualizando o Líder",
-            "objetivo": 'Com lider = "Setor Sul", melhor_pontos = 90, equipe = "Setor Norte" e pontos = 120: se pontos > melhor_pontos atualiza melhor_pontos e lider; exibe lider, melhor_pontos.',
+            "titulo": "Proteger Conversão com try e except",
+            "objetivo": "Use try e except tentando converter texto_entrada com int(...) e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Atualizar nome junto com o recorde",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Quando o recorde muda, atualizamos tanto o valor quanto o nome associado a ele.",
+                        "O terminal recebeu texto_entrada = '45'. Converter para número inteiro ajuda nos cálculos, mas exige proteção.",
                     ],
-                    "exemplo": 'top = 10\nquem = "A"\np = 20\nif p > top:\n    top = p\n    quem = "B"\nprint(quem, top)',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "int(...) tenta transformar um texto em número inteiro.",
+                        "try ('tentar') tenta executar algo arriscado; se der erro, except ('exceto' / 'caso dê erro') assume o controle sem travar o programa.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Tentando ler uma idade digitada como texto:",
+                    ],
+                    "exemplo": 'entrada = "12"\ntry:\n    numero = int(entrada)\n    print("Idade válida:", numero)\nexcept:\n    print("Digite um número")',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva um bloco try / except usando int(texto_entrada) e exiba com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "lider": "Setor Sul",
-                "melhor_pontos": 90,
-                "equipe": "Setor Norte",
-                "pontos": 120,
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 55,
-            "sucesso": "Líder do turno atualizado! Energia atual: {energia}.",
+            "inicial": _ini_19_1,
+            "verificar": _ver_19_1,
+            "energia_final": _eng_19_1,
+            "sucesso": "Escudo de conversão ativado com sucesso! Energia: {energia}.",
             "dicas": [
-                "Compara if pontos > melhor_pontos:.",
-                "Dentro do if, faz melhor_pontos = pontos e lider = equipe.",
-                "Exibe print(lider, melhor_pontos).",
+                "Escreva try: com dois-pontos e indente int(texto_entrada).",
+                "Logo abaixo, alinhado ao try:, escreva except: com dois-pontos.",
+                "Indente um print(...) dentro do bloco.",
             ],
         },
         {
-            "titulo": "Meta do Turno",
-            "objetivo": "Com pontos = 150 e meta = 120, define meta_ok = pontos >= meta e exibe meta_ok.",
+            "titulo": "Lidando com Entrada Inválida",
+            "objetivo": "Com texto_entrada = 'sem-numero', use try e except para exibir uma mensagem com print().",
             "secoes": [
                 {
-                    "titulo": "Validar meta",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Comparações com >= verificam se o valor atingiu ou ultrapassou o objetivo.",
+                        "Agora chegou texto_entrada = 'sem-numero'. Sem try / except, int(texto_entrada) causaria um erro direto.",
                     ],
-                    "exemplo": "feito = 50\nalvo = 50\nok = feito >= alvo\nprint(ok)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Quando ocorre um erro dentro do try, o Python pula para o except e executa o plano de segurança.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Tratando quando o texto não pode virar número:",
+                    ],
+                    "exemplo": 'resposta = "abc"\ntry:\n    valor = int(resposta)\n    print(valor)\nexcept:\n    print("Valor não numérico")',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use try e except com int(texto_entrada) e mostre uma mensagem com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "pontos": 150, "meta": 120},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 55,
-            "sucesso": "Meta do turno validada! Energia atual: {energia}.",
+            "inicial": _ini_19_2,
+            "verificar": _ver_19_2,
+            "energia_final": _eng_19_2,
+            "sucesso": "Falha absorvida com segurança pela ARIA! Energia: {energia}.",
             "dicas": [
-                "Escreve meta_ok = pontos >= meta.",
-                "Mostra o resultado com print(meta_ok).",
-                "Confere o nome da variável meta_ok.",
+                "Coloque int(texto_entrada) dentro de try:.",
+                "Coloque print(...) com mensagem de aviso dentro de except:.",
+                "Verifique os dois-pontos e a indentação.",
             ],
         },
     ],

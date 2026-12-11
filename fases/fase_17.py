@@ -1,79 +1,136 @@
 # -*- coding: utf-8 -*-
-"""Fase 17 - Os Dois Maiores Valores."""
+"""Fase 17: Maior e Menor Carga — comparação e busca de extremo em coleção."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_17_1(ctx):
+    return {"energia_base": ctx["energia"], "cargas": [18, 64, 31, 92, 47]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para comparar novo com maior1."
-    if env.get("maior1") != 90 or env.get("maior2") != 70:
-        return "Com maior1 = 70, maior2 = 50 e novo = 90: maior1 deve ir para 90 e maior2 para 70."
-    if saida.strip() != "90 70":
-        return "Exibe maior1 e maior2 com print(maior1, maior2)."
+def _ver_17_1(arvore, saida, env, ini):
+    tem_loop_ou_max = any(
+        isinstance(no, (ast.For, ast.While))
+        or (isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id == "max")
+        for no in ast.walk(arvore)
+    )
+    if not tem_loop_ou_max:
+        return "Encontre o maior valor de cargas usando um laço for com if ou max(cargas)."
+    if str(max(ini["cargas"])) not in saida:
+        return f"O maior valor de cargas é {max(ini['cargas'])}; exiba-o com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if / elif para verificar se novo entra no topo ou no segundo lugar."
-    if env.get("maior1") != 95 or env.get("maior2") != 80:
-        return "Com maior1 = 95, maior2 = 60 e novo = 80: maior1 continua 95 e maior2 vira 80."
-    if saida.strip() != "95 80":
-        return "Exibe maior1 e maior2 com print(maior1, maior2)."
+def _eng_17_1(env, ini, saida):
+    return ini["energia_base"] + 40
+
+
+def _ini_17_2(ctx):
+    return {"energia_base": ctx["energia"], "cargas": [18, 64, 31, 92, 47]}
+
+
+def _ver_17_2(arvore, saida, env, ini):
+    tem_loop_ou_min = any(
+        isinstance(no, (ast.For, ast.While))
+        or (isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id == "min")
+        for no in ast.walk(arvore)
+    )
+    if not tem_loop_ou_min:
+        return "Encontre o menor valor de cargas usando um laço for com if ou min(cargas)."
+    if str(min(ini["cargas"])) not in saida:
+        return f"O menor valor de cargas é {min(ini['cargas'])}; exiba-o com print()."
     return None
+
+
+def _eng_17_2(env, ini, saida):
+    return ini["energia_base"] + 40
 
 
 FASE = {
     "numero": 17,
-    "titulo": "Ranking de Potência",
-    "boas_vindas_aria": "Agora o sistema vai acompanhar os dois maiores valores: o primeiro e o segundo lugar.",
+    "titulo": "Maior e Menor Carga",
+    "boas_vindas_aria": "Para equilibrar a distribuição, precisamos descobrir qual unidade tem o maior pico e qual tem o menor valor.",
     "missoes": [
         {
-            "titulo": "Novo Primeiro Lugar",
-            "objetivo": "Com maior1 = 70, maior2 = 50 e novo = 90: se novo > maior1, faz maior2 = maior1 e maior1 = novo; exibe maior1, maior2.",
+            "titulo": "Descobrir o Maior Valor",
+            "objetivo": "Encontre o maior valor de cargas ([18, 64, 31, 92, 47]) e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Empurrando o antigo líder",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Quando um valor supera o primeiro lugar, o antigo primeiro lugar passa a ser o segundo antes de atualizarmos o primeiro.",
+                        "A lista cargas = [18, 64, 31, 92, 47] mostra a demanda de cinco pontos da cidade.",
                     ],
-                    "exemplo": "m1 = 30\nm2 = 10\nn = 40\nif n > m1:\n    m2 = m1\n    m1 = n\nprint(m1, m2)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Para achar o maior valor, podemos começar guardando o primeiro item como 'maior até agora' e comparar cada item seguinte com ele.",
+                        "O Python também oferece a função pronta max(lista).",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Achando o recorde de pontos em uma sequência:",
+                    ],
+                    "exemplo": "recordes = [12, 29, 19, 34]\nmaior = recordes[0]\nfor r in recordes:\n    if r > maior:\n        maior = r\nprint(maior)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Encontre o maior valor de cargas e exiba o resultado com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "maior1": 70, "maior2": 50, "novo": 90},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Top 2 atualizado com o novo líder! Energia atual: {energia}.",
+            "inicial": _ini_17_1,
+            "verificar": _ver_17_1,
+            "energia_final": _eng_17_1,
+            "sucesso": "Maior carga identificada na rede! Energia: {energia}.",
             "dicas": [
-                "Dentro de if novo > maior1:, primeiro guarda maior2 = maior1.",
-                "Em seguida, na mesma indentação, escreve maior1 = novo.",
-                "Exibe print(maior1, maior2) ao final.",
+                "Você pode usar um laço for com if ou chamar max(cargas).",
+                "Não esqueça de mostrar o resultado com print(...).",
+                "Verifique o nome da lista: cargas.",
             ],
         },
         {
-            "titulo": "Novo Segundo Lugar",
-            "objetivo": "Com maior1 = 95, maior2 = 60 e novo = 80: se novo > maior1 atualiza ambos; elif novo > maior2 atualiza maior2 = novo; exibe maior1, maior2.",
+            "titulo": "Descobrir o Menor Valor",
+            "objetivo": "Encontre o menor valor de cargas ([18, 64, 31, 92, 47]) e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Entrando apenas no segundo lugar",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Se novo não supera maior1, mas é maior que maior2, ele assume apenas o segundo lugar.",
+                        "Agora precisamos localizar o menor valor em cargas para planejar reforço de energia.",
                     ],
-                    "exemplo": "m1 = 50\nm2 = 20\nn = 35\nif n > m1:\n    m2 = m1\n    m1 = n\nelif n > m2:\n    m2 = n\nprint(m1, m2)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "A lógica do menor valor espelha a do maior: trocamos > por < na comparação (ou usamos min(lista)).",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Achando o menor tempo em minutos de uma caminhada:",
+                    ],
+                    "exemplo": "tempos = [45, 32, 50, 28]\nmenor = tempos[0]\nfor t in tempos:\n    if t < menor:\n        menor = t\nprint(menor)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Encontre o menor valor de cargas e exiba o resultado com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "maior1": 95, "maior2": 60, "novo": 80},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Segundo lugar ajustado no ranking! Energia atual: {energia}.",
+            "inicial": _ini_17_2,
+            "verificar": _ver_17_2,
+            "energia_final": _eng_17_2,
+            "sucesso": "Menor carga localizada com sucesso! Energia: {energia}.",
             "dicas": [
-                "Escreve if novo > maior1: com maior2 = maior1 e maior1 = novo.",
-                "Usa elif novo > maior2: com maior2 = novo.",
-                "Exibe print(maior1, maior2) no final.",
+                "Use um laço for com if (trocando > por <) ou min(cargas).",
+                "Exiba o resultado com print(...).",
+                "Confira a indentação caso use for e if.",
             ],
         },
     ],

@@ -1,75 +1,133 @@
 # -*- coding: utf-8 -*-
-"""Fase 11 - Faixas e Intervalos."""
+"""Fase 11: Inventário das Células — listas, índices e len()."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_11_1(ctx):
+    return {"energia_base": ctx["energia"], "celulas": [10, 20, 30]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if e else para testar se a leitura está entre 10 e 50."
-    if saida.strip() != "DENTRO DA FAIXA":
-        return "Para leitura = 24, a saída esperada é DENTRO DA FAIXA."
+def _ver_11_1(arvore, saida, env, ini):
+    tem_sub = any(isinstance(no, ast.Subscript) for no in ast.walk(arvore))
+    if not tem_sub:
+        return "Acesse um item da lista celulas usando colchetes, como celulas[0]."
+    if not saida.strip():
+        return "Exiba o valor acessado usando print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if e else para verificar se pressao está fora da faixa segura (abaixo de 20 ou acima de 80)."
-    if saida.strip() != "FORA DA FAIXA":
-        return "Para pressao = 92, a saída esperada é FORA DA FAIXA."
+def _eng_11_1(env, ini, saida):
+    return ini["energia_base"] + 25
+
+
+def _ini_11_2(ctx):
+    return {"energia_base": ctx["energia"], "celulas": [10, 20, 30]}
+
+
+def _ver_11_2(arvore, saida, env, ini):
+    tem_len = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "len"
+        for no in ast.walk(arvore)
+    )
+    if not tem_len:
+        return "Use len(celulas) para descobrir quantos itens existem na lista."
+    if not saida.strip():
+        return "Mostre a quantidade com print()."
     return None
+
+
+def _eng_11_2(env, ini, saida):
+    return ini["energia_base"] + 30
 
 
 FASE = {
     "numero": 11,
-    "titulo": "Faixas Operacionais",
-    "boas_vindas_aria": "Agora que o ciclo inicial está fechado, vamos testar intervalos e faixas de leitura no sistema.",
+    "titulo": "Inventário das Células",
+    "boas_vindas_aria": "Os depósitos do Setor Zero guardam lotes de energia em sequência. Vamos organizar esses valores com listas.",
     "missoes": [
         {
-            "titulo": "Janela Estável",
-            "objetivo": 'Com leitura = 24, se leitura >= 10 and leitura <= 50 exibe "DENTRO DA FAIXA", senão exibe "FORA DA FAIXA".',
+            "titulo": "Acessar Posição na Lista",
+            "objetivo": "Acesse um elemento da lista celulas com colchetes (ex.: celulas[0]) e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Testando um intervalo",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Para saber se um valor está dentro de uma faixa, combinamos o limite inferior e o limite superior com and.",
+                        "O depósito registrou a lista celulas = [10, 20, 30]. A ARIA precisa consultar uma posição específica para testar a linha.",
                     ],
-                    "exemplo": 'valor = 15\nif valor >= 10 and valor <= 20:\n    print("OK")',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Uma lista guarda vários valores em ordem dentro de colchetes [...].",
+                        "Em Python, a contagem de posição (índice) começa no 0: o primeiro item é [0], o segundo é [1] e assim por diante.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Pegando a primeira cor de uma caixa de lápis:",
+                    ],
+                    "exemplo": 'cores = ["azul", "verde", "amarelo"]\nprint(cores[0])',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use celulas[...] para pegar um item da lista e mostre o resultado com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "leitura": 24},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 30,
-            "sucesso": "Leitura dentro da janela segura! Energia atual: {energia}.",
+            "inicial": _ini_11_1,
+            "verificar": _ver_11_1,
+            "energia_final": _eng_11_1,
+            "sucesso": "Leitura por índice concluída no depósito! Energia: {energia}.",
             "dicas": [
-                "Escreve if leitura >= 10 and leitura <= 50: com dois-pontos.",
-                'Dentro do if, exibe "DENTRO DA FAIXA"; no else, exibe "FORA DA FAIXA".',
-                "Confere a escrita exata da mensagem em maiúsculas.",
+                "Lembre-se de que o primeiro item fica no índice 0: celulas[0].",
+                "Use colchetes [] após o nome da lista.",
+                "Exiba o valor com print(...).",
             ],
         },
         {
-            "titulo": "Alerta de Pressão",
-            "objetivo": 'Com pressao = 92, se pressao < 20 or pressao > 80 exibe "FORA DA FAIXA", senão exibe "DENTRO DA FAIXA".',
+            "titulo": "Medir Tamanho com len()",
+            "objetivo": "Use len(celulas) para obter o tamanho da lista e exiba o resultado com print().",
             "secoes": [
                 {
-                    "titulo": "Quando usar or",
+                    "titulo": "História",
                     "paragrafos": [
-                        "or (ou) é útil quando qualquer uma das condições fora do padrão já exige atenção.",
+                        "Novos lotes chegaram ao depósito e precisamos saber quantas células estão cadastradas na lista celulas.",
                     ],
-                    "exemplo": 'carga = 5\nif carga < 10 or carga > 90:\n    print("ALERTA")',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "len (abreviação de 'length', comprimento/tamanho) informa quantos elementos existem dentro de uma lista ou texto.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Contando quantas frutas há em uma cesta:",
+                    ],
+                    "exemplo": 'frutas = ["maçã", "banana", "uva", "pera"]\nprint(len(frutas))',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Chame len(celulas) e exiba a quantidade com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "pressao": 92},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 30,
-            "sucesso": "Pressão monitorada com sucesso! Energia atual: {energia}.",
+            "inicial": _ini_11_2,
+            "verificar": _ver_11_2,
+            "energia_final": _eng_11_2,
+            "sucesso": "Tamanho do inventário conferido! Energia: {energia}.",
             "dicas": [
-                "Combina as duas condições com or: if pressao < 20 or pressao > 80:",
-                'Exibe "FORA DA FAIXA" quando a condição for verdadeira.',
-                "Verifica a indentação de 4 espaços em cada bloco.",
+                "Escreva len(celulas) dentro de um print(...).",
+                "Não esqueça de fechar todos os parênteses.",
+                "A lista celulas já está disponível na missão.",
             ],
         },
     ],

@@ -1,79 +1,136 @@
 # -*- coding: utf-8 -*-
-"""Fase 14 - Votação e Contagem de Escolhas."""
+"""Fase 14: Mensagens da Central — manipulação de textos (strings)."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_14_1(ctx):
+    return {"energia_base": ctx["energia"], "prefixo": "SETOR-ZERO", "codigo_canal": "alfa-07"}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if e else para contabilizar o voto em votos_a ou votos_b."
-    if env.get("votos_a") != 2 or env.get("votos_b") != 0:
-        return "Com voto = 1, votos_a deve subir para 2 e votos_b permanecer em 0."
-    if saida.strip() != "2 0":
-        return "Exibe votos_a e votos_b com print(votos_a, votos_b)."
+def _ver_14_1(arvore, saida, env, ini):
+    tem_binop_add = any(
+        isinstance(no, ast.BinOp) and isinstance(no.op, ast.Add)
+        for no in ast.walk(arvore)
+    )
+    if not tem_binop_add:
+        return "Junte textos usando o sinal + para montar a mensagem."
+    if not saida.strip():
+        return "Exiba o texto montado com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if / elif / else para computar o voto."
-    if env.get("votos_a") != 1 or env.get("votos_b") != 2:
-        return "Com voto = 2, votos_b deve chegar a 2 e votos_a ficar em 1."
-    if saida.strip() != "1 2":
-        return "Exibe votos_a e votos_b com print(votos_a, votos_b)."
+def _eng_14_1(env, ini, saida):
+    return ini["energia_base"] + 30
+
+
+def _ini_14_2(ctx):
+    return {"energia_base": ctx["energia"], "alerta": "sinal instavel na torre"}
+
+
+def _ver_14_2(arvore, saida, env, ini):
+    tem_metodo_texto = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Attribute)
+        and no.func.attr in ("upper", "lower", "strip", "replace")
+        for no in ast.walk(arvore)
+    )
+    if not tem_metodo_texto:
+        return "Use um método de texto como .upper() ou .replace(...) em alerta."
+    if not saida.strip():
+        return "Exiba o texto transformado com print()."
     return None
+
+
+def _eng_14_2(env, ini, saida):
+    return ini["energia_base"] + 35
 
 
 FASE = {
     "numero": 14,
-    "titulo": "Apuração do Conselho",
-    "boas_vindas_aria": "Os moradores do Setor Zero votam em propostas da cidade. Vamos somar os votos com clareza.",
+    "titulo": "Mensagens da Central",
+    "boas_vindas_aria": "Os comunicados do Setor Zero precisam de formatação clara. Vamos trabalhar com textos em Python.",
     "missoes": [
         {
-            "titulo": "Contabilizando Voto A",
-            "objetivo": "Com votos_a = 1, votos_b = 0 e voto = 1: se voto == 1 soma 1 em votos_a, senão soma 1 em votos_b; exibe votos_a, votos_b.",
+            "titulo": "Juntar Textos com +",
+            "objetivo": "Junte prefixo e codigo_canal usando + e exiba o resultado com print().",
             "secoes": [
                 {
-                    "titulo": "Contadores por opção",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Cada opção tem seu próprio contador, que aumenta em 1 (+= 1) quando recebe voto.",
+                        "O rádio recebeu prefixo = 'SETOR-ZERO' e codigo_canal = 'alfa-07'. Precisamos montar uma identificação única.",
                     ],
-                    "exemplo": "sim = 0\nnao = 0\nv = 1\nif v == 1:\n    sim += 1\nelse:\n    nao += 1\nprint(sim, nao)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Textos entre aspas são chamados de strings ('cadeias de caracteres').",
+                        "Usar + entre textos junta (concatena) uma parte na outra.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Juntando primeiro nome e sobrenome com um espaço no meio:",
+                    ],
+                    "exemplo": 'nome = "Lucas"\nsobrenome = "Silva"\ncompleto = nome + " " + sobrenome\nprint(completo)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Combine prefixo e codigo_canal com + e mostre o texto final com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "votos_a": 1, "votos_b": 0, "voto": 1},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Voto computado na urna do setor! Energia atual: {energia}.",
+            "inicial": _ini_14_1,
+            "verificar": _ver_14_1,
+            "energia_final": _eng_14_1,
+            "sucesso": "Identificação do canal montada! Energia: {energia}.",
             "dicas": [
-                "Verifica if voto == 1: e faz votos_a += 1.",
-                "No else:, faz votos_b += 1.",
-                "Mostra os dois totais com print(votos_a, votos_b).",
+                'Use + entre as variáveis e, se quiser, um separador como " - ".',
+                "Chame print(...) para mostrar o resultado.",
+                "Confira os nomes prefixo e codigo_canal.",
             ],
         },
         {
-            "titulo": "Contabilizando Voto B",
-            "objetivo": "Com votos_a = 1, votos_b = 1 e voto = 2: se voto == 1 soma 1 em votos_a, elif voto == 2 soma 1 em votos_b; exibe votos_a, votos_b.",
+            "titulo": "Transformar Texto com Métodos",
+            "objetivo": "Aplique .upper() (ou outro método de texto) em alerta e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Escolha entre opções",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Usar if e elif deixa claro qual código de voto está sendo apurado.",
+                        "A mensagem alerta = 'sinal instavel na torre' chegou toda em minúsculas e precisa ganhar destaque.",
                     ],
-                    "exemplo": "a = 0\nb = 0\nop = 2\nif op == 1:\n    a += 1\nelif op == 2:\n    b += 1\nprint(a, b)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Textos têm funções próprias chamadas após um ponto, como .upper() (deixa tudo em maiúsculas) e .replace(antigo, novo) (troca trechos).",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Transformando um aviso de cozinha em letras maiúsculas:",
+                    ],
+                    "exemplo": 'aviso = "agua fervendo"\nprint(aviso.upper())',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use alerta.upper() (ou outro método de texto) e exiba o resultado com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "votos_a": 1, "votos_b": 1, "voto": 2},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Apuração da rodada concluída! Energia atual: {energia}.",
+            "inicial": _ini_14_2,
+            "verificar": _ver_14_2,
+            "energia_final": _eng_14_2,
+            "sucesso": "Comunicado formatado com clareza! Energia: {energia}.",
             "dicas": [
-                "Usa if voto == 1: para votos_a += 1.",
-                "Usa elif voto == 2: para votos_b += 1.",
-                "Exibe print(votos_a, votos_b) ao final.",
+                "Escreva alerta.upper() dentro de print(...).",
+                "Não esqueça dos parênteses após upper.",
+                "A variável alerta já existe na missão.",
             ],
         },
     ],

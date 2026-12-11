@@ -1,92 +1,132 @@
 # -*- coding: utf-8 -*-
-"""Fase 16 - Média por Categoria Específica."""
+"""Fase 16: Ficha dos Módulos — dicionários (chave e valor)."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_16_1(ctx):
+    return {"energia_base": ctx["energia"], "modulo": {"nome": "Farol", "potencia": 50}}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para filtrar apenas quando categoria == 1."
-    if env.get("soma_cat1") != 150 or env.get("qtd_cat1") != 2:
-        return "Com categoria = 1 e valor = 50, soma_cat1 deve ir para 150 e qtd_cat1 para 2."
-    if saida.strip() != "75":
-        return "Calcula media = soma_cat1 // qtd_cat1 (150 // 2 = 75) e exibe media."
+def _ver_16_1(arvore, saida, env, ini):
+    tem_sub = any(isinstance(no, ast.Subscript) for no in ast.walk(arvore))
+    if not tem_sub:
+        return 'Acesse uma chave do dicionário modulo, como modulo["potencia"].'
+    if not saida.strip():
+        return "Exiba o valor consultado com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para somar apenas quando categoria == 2."
-    if env.get("soma_cat2") != 180 or env.get("qtd_cat2") != 3:
-        return "Com categoria = 2 e valor = 60, soma_cat2 deve ir para 180 e qtd_cat2 para 3."
-    if saida.strip() != "60":
-        return "Calcula media = soma_cat2 // qtd_cat2 (180 // 3 = 60) e exibe media."
+def _eng_16_1(env, ini, saida):
+    return ini["energia_base"] + 35
+
+
+def _ini_16_2(ctx):
+    return {"energia_base": ctx["energia"], "modulo": {"nome": "Farol", "potencia": 50}}
+
+
+def _ver_16_2(arvore, saida, env, ini):
+    tem_assign_sub = any(
+        isinstance(no, ast.Assign)
+        and any(isinstance(t, ast.Subscript) for t in no.targets)
+        for no in ast.walk(arvore)
+    )
+    if not tem_assign_sub:
+        return 'Atualize ou adicione uma chave em modulo, como modulo["potencia"] = 80.'
+    if not saida.strip():
+        return "Mostre o dicionário ou valor atualizado com print()."
     return None
+
+
+def _eng_16_2(env, ini, saida):
+    return ini["energia_base"] + 40
 
 
 FASE = {
     "numero": 16,
-    "titulo": "Média por Grupo",
-    "boas_vindas_aria": "Nem sempre queremos a média de tudo: às vezes precisamos da média de apenas um grupo.",
+    "titulo": "Ficha dos Módulos",
+    "boas_vindas_aria": "Cada equipamento tem nome, status e potência. Vamos guardar dados com rótulos usando dicionários.",
     "missoes": [
         {
-            "titulo": "Média do Grupo 1",
-            "objetivo": "Com soma_cat1 = 100, qtd_cat1 = 1, categoria = 1 e valor = 50: se categoria == 1 soma valor em soma_cat1 e 1 em qtd_cat1; calcula media = soma_cat1 // qtd_cat1 e exibe media.",
+            "titulo": "Consultar Chave de um Dicionário",
+            "objetivo": 'Acesse um valor de modulo usando colchetes (ex.: modulo["potencia"]) e mostre com print().',
             "secoes": [
                 {
-                    "titulo": "Filtrar antes da média",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Para calcular a média de um grupo, guardamos separadamente a soma e a quantidade desse grupo.",
-                        "Depois dividimos a soma do grupo pela quantidade desse mesmo grupo.",
+                        'O sistema guardou os dados do equipamento em modulo = {"nome": "Farol", "potencia": 50}.',
                     ],
-                    "exemplo": "s = 40\nq = 1\nif cat == 1:\n    s += 20\n    q += 1\nmed = s // q\nprint(med)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Um dicionário guarda pares de chave: valor entre chaves {...}.",
+                        "Em vez de depender só da posição numérica, você busca pelo nome da chave entre colchetes.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Consultando o preço de um item em um cardápio:",
+                    ],
+                    "exemplo": 'item = {"prato": "Sopa", "preco": 18}\nprint(item["preco"])',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        'Leia uma chave de modulo (como "nome" ou "potencia") e exiba com print().',
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "soma_cat1": 100,
-                "qtd_cat1": 1,
-                "categoria": 1,
-                "valor": 50,
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Média do grupo 1 calculada com precisão! Energia atual: {energia}.",
+            "inicial": _ini_16_1,
+            "verificar": _ver_16_1,
+            "energia_final": _eng_16_1,
+            "sucesso": "Ficha do módulo consultada! Energia: {energia}.",
             "dicas": [
-                "Dentro de if categoria == 1:, atualiza soma_cat1 += valor e qtd_cat1 += 1.",
-                "Fora do if, calcula media = soma_cat1 // qtd_cat1.",
-                "Exibe print(media) no final.",
+                'Use modulo["potencia"] ou modulo["nome"].',
+                "Coloque o nome da chave entre aspas dentro dos colchetes.",
+                "Exiba com print(...).",
             ],
         },
         {
-            "titulo": "Média do Grupo 2",
-            "objetivo": "Com soma_cat2 = 120, qtd_cat2 = 2, categoria = 2 e valor = 60: se categoria == 2 soma valor em soma_cat2 e 1 em qtd_cat2; calcula media = soma_cat2 // qtd_cat2 e exibe media.",
+            "titulo": "Atualizar Valor no Dicionário",
+            "objetivo": 'Altere ou adicione uma chave em modulo (ex.: modulo["potencia"] = 80) e exiba com print().',
             "secoes": [
                 {
-                    "titulo": "Separando os acumuladores",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Manter soma e quantidade do grupo certos evita misturar valores de outros setores.",
+                        "A potência do módulo foi calibrada e precisa ser atualizada na ficha.",
                     ],
-                    "exemplo": "s = 80\nq = 2\nif cat == 2:\n    s += 40\n    q += 1\nmed = s // q\nprint(med)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        'Atribuir um novo valor a dicionario["chave"] atualiza a chave se ela já existir ou cria uma nova se ainda não existir.',
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Atualizando a quantidade de páginas lidas em um livro:",
+                    ],
+                    "exemplo": 'leitura = {"titulo": "Contos", "pagina": 10}\nleitura["pagina"] = 24\nprint(leitura["pagina"])',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        'Atualize uma chave de modulo com = e mostre o resultado com print().',
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "soma_cat2": 120,
-                "qtd_cat2": 2,
-                "categoria": 2,
-                "valor": 60,
-            },
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Média do grupo 2 registrada! Energia atual: {energia}.",
+            "inicial": _ini_16_2,
+            "verificar": _ver_16_2,
+            "energia_final": _eng_16_2,
+            "sucesso": "Ficha do módulo atualizada! Energia: {energia}.",
             "dicas": [
-                "Dentro de if categoria == 2:, faz soma_cat2 += valor e qtd_cat2 += 1.",
-                "Calcula media = soma_cat2 // qtd_cat2.",
-                "Exibe print(media).",
+                'Escreva algo como modulo["potencia"] = 75.',
+                "Depois exiba com print(modulo) ou print(modulo[\"potencia\"]).",
+                "Confira as aspas e colchetes.",
             ],
         },
     ],

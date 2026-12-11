@@ -1,83 +1,141 @@
 # -*- coding: utf-8 -*-
-"""Fase 20 - Funções de Rede (def e return)."""
+"""Fase 20: Núcleo do Bloco 2 — função que processa uma lista e retorna resultado."""
 import ast
 
 
-def _tem_def(arvore, nome):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.FunctionDef) and no.name == nome:
-            return True
-    return False
+def _ini_20_1(ctx):
+    return {"energia_base": ctx["energia"], "blocos_carga": [10, 20, 30]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_def(arvore, "calcular_reserva"):
-        return "Cria a função def calcular_reserva():"
-    if not any(isinstance(no, ast.Return) for no in ast.walk(arvore)):
-        return "Usa return dentro da função para devolver o valor da reserva."
-    if env.get("resultado") != 80 or saida.strip() != "80":
-        return "Com base = 50 e extra = 30, devolve base + extra, chama calcular_reserva() e exibe resultado."
+def _ver_20_1(arvore, saida, env, ini):
+    tem_def = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
+    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
+    tem_call = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id not in ("print", "range", "len", "sum", "int", "max", "min", "sorted")
+        for no in ast.walk(arvore)
+    )
+    if not tem_def or not tem_loop or not tem_call:
+        return "Crie uma função (def) com um laço (for/while) que processe blocos_carga e chame a função."
+    if not saida.strip():
+        return "Exiba o resultado com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_def(arvore, "status_rede"):
-        return "Cria a função def status_rede():"
-    if not any(isinstance(no, ast.Return) for no in ast.walk(arvore)):
-        return "Usa return dentro da função para devolver 'ESTAVEL'."
-    if env.get("resultado") != "ESTAVEL" or saida.strip() != "ESTAVEL":
-        return 'Retorna "ESTAVEL" dentro de status_rede(), chama status_rede() e exibe resultado.'
+def _eng_20_1(env, ini, saida):
+    return ini["energia_base"] + 50
+
+
+def _ini_20_2(ctx):
+    return {"energia_base": ctx["energia"], "blocos_carga": [10, 20, 30], "bonus": 15}
+
+
+def _ver_20_2(arvore, saida, env, ini):
+    tem_def = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
+    tem_return = any(isinstance(no, ast.Return) for no in ast.walk(arvore))
+    tem_call = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id not in ("print", "range", "len", "sum", "int", "max", "min", "sorted")
+        for no in ast.walk(arvore)
+    )
+    if not tem_def or not tem_return or not tem_call:
+        return "Defina uma função com return que combine blocos_carga e bonus, e chame a função."
+    if not saida.strip():
+        return "Exiba o resultado final com print()."
     return None
+
+
+def _eng_20_2(env, ini, saida):
+    return ini["energia_base"] + 60
 
 
 FASE = {
     "numero": 20,
-    "titulo": "Funções da Metrópole",
-    "boas_vindas_aria": "Fechando o segundo bloco de 10 fases! Vamos criar funções que calculam e retornam respostas.",
+    "titulo": "Núcleo do Bloco 2",
+    "boas_vindas_aria": "Chegamos ao fechamento do Bloco 2! Vamos unir funções, listas e lógica para consolidar sua base em Python.",
     "missoes": [
         {
-            "titulo": "Reserva com Return",
-            "objetivo": "Com base = 50 e extra = 30, cria def calcular_reserva(): que faz return base + extra, chama calcular_reserva() e exibe resultado.",
+            "titulo": "Função que Percorre a Lista",
+            "objetivo": "Crie uma função (def) com um laço que leia blocos_carga ([10, 20, 30]), chame a função e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Funções que devolvem valores",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Quando uma função usa return, ela entrega um valor de volta para quem a chamou.",
-                        "Aqui, o valor retornado fica salvo em resultado após chamar a função.",
+                        "O núcleo do Bloco 2 reúne os lotes de blocos_carga = [10, 20, 30]. Uma função organizada facilita repetir a leitura sempre que precisar.",
                     ],
-                    "exemplo": "a = 10\nb = 20\ndef somar():\n    return a + b\n\nsomar()\nprint(resultado)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Unir o que aprendemos no Bloco 1 (variáveis, condições, laços, funções) com o Bloco 2 (listas, textos, dicionários, tratamento de erros) é o coração da lógica de programação.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Uma função que percorre uma lista de preços e mostra cada valor:",
+                    ],
+                    "exemplo": 'def mostrar_precos(lista_precos):\n    for p in lista_precos:\n        print("Item:", p)\n\nmostrar_precos([5, 8, 12])',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Defina uma função com laço, chame-a passando blocos_carga e exiba o resultado com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "base": 50, "extra": 30},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 60,
-            "sucesso": "Reserva calculada pela função! Energia atual: {energia}.",
+            "inicial": _ini_20_1,
+            "verificar": _ver_20_1,
+            "energia_final": _eng_20_1,
+            "sucesso": "Núcleo do Bloco 2 energizado! Energia: {energia}.",
             "dicas": [
-                "Escreve def calcular_reserva(): e, com 4 espaços, return base + extra.",
-                "Fora da função, chama calcular_reserva().",
-                "Depois exibe print(resultado).",
+                "Crie def calcular_nucleo(lista): com um laço for dentro.",
+                "Chame a função passando blocos_carga.",
+                "Use print(...) para mostrar a saída.",
             ],
         },
         {
-            "titulo": "Diagnóstico da Rede",
-            "objetivo": 'Cria def status_rede(): que faz return "ESTAVEL", chama status_rede() e exibe resultado.',
+            "titulo": "Função com return e Bônus",
+            "objetivo": "Defina uma função com return usando blocos_carga e bonus (15), chame-a e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "Retornando textos",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Uma função também pode retornar textos entre aspas.",
+                        "Para selar o Bloco 2, a função deve somar blocos_carga, incluir bonus = 15 e devolver o resultado com return.",
                     ],
-                    "exemplo": 'def modo():\n    return "ATIVO"\n\nmodo()\nprint(resultado)',
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Funções que calculam e retornam um valor (return) podem ter seu resultado exibido ou reaproveitado em outras partes do código.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Função que soma uma lista e adiciona um extra:",
+                    ],
+                    "exemplo": "def somar_com_extra(valores, extra):\n    total = 0\n    for v in valores:\n        total += v\n    return total + extra\n\nprint(somar_com_extra([3, 7], 5))",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Crie uma função com return somando blocos_carga e bonus, chame-a e exiba com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"]},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 60,
-            "sucesso": "Segundo lote de 10 fases concluído! A cidade segue crescendo rumo à metrópole. Energia atual: {energia}.",
+            "inicial": _ini_20_2,
+            "verificar": _ver_20_2,
+            "energia_final": _eng_20_2,
+            "sucesso": "Bloco 2 concluído com excelência no Setor Zero! Energia: {energia}.",
             "dicas": [
-                'Dentro de def status_rede(): escreve return "ESTAVEL".',
-                "Chama status_rede() na linha seguinte fora da função.",
-                "Mostra o retorno com print(resultado).",
+                "Use return dentro da função para devolver o valor calculado.",
+                "Chame a função e exiba o resultado com print(...).",
+                "Verifique a indentação de todas as linhas.",
             ],
         },
     ],

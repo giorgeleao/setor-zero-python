@@ -1,79 +1,129 @@
 # -*- coding: utf-8 -*-
-"""Fase 13 - Maior Valor e Recorde."""
+"""Fase 13: Varredura de Cabos — percorrer listas diretamente com for."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _ini_13_1(ctx):
+    return {"energia_base": ctx["energia"], "cabos": [15, 25, 40]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para comparar valor_atual com maior."
-    if env.get("maior") != 88:
-        return "Como valor_atual (88) é maior que maior (50), atualiza maior = valor_atual."
-    if saida.strip() != "88":
-        return "Exibe o maior valor com print(maior)."
+def _ver_13_1(arvore, saida, env, ini):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if not tem_for:
+        return "Use um laço for para percorrer a lista cabos."
+    if len(linhas) < len(ini["cabos"]):
+        return "Exiba cada valor percorrido da lista cabos usando print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para verificar se o novo pico supera o recorde atual."
-    if env.get("recorde") != 95:
-        return "Como pico_b (95) supera pico_a (70) e recorde (60), recorde deve valer 95."
-    if saida.strip() != "95":
-        return "Exibe recorde com print(recorde)."
+def _eng_13_1(env, ini, saida):
+    return ini["energia_base"] + sum(ini["cabos"]) // 2
+
+
+def _ini_13_2(ctx):
+    return {"energia_base": ctx["energia"], "cabos": [15, 25, 40]}
+
+
+def _ver_13_2(arvore, saida, env, ini):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    if not tem_for:
+        return "Use um laço for para somar os valores de cabos."
+    total_esperado = sum(ini["cabos"])
+    if str(total_esperado) not in saida:
+        return f"Some todos os itens de cabos (total {total_esperado}) e mostre com print()."
     return None
+
+
+def _eng_13_2(env, ini, saida):
+    return ini["energia_base"] + sum(ini["cabos"])
 
 
 FASE = {
     "numero": 13,
-    "titulo": "Picos de Energia",
-    "boas_vindas_aria": "Agora vamos ensinar o sistema a guardar o maior valor encontrado durante uma medição.",
+    "titulo": "Varredura de Cabos",
+    "boas_vindas_aria": "Os cabos da rede têm cargas diferentes. Vamos percorrer a lista inteira para inspecionar e somar.",
     "missoes": [
         {
-            "titulo": "Atualizando o Maior",
-            "objetivo": "Com maior = 50 e valor_atual = 88, se valor_atual > maior atualiza maior = valor_atual e exibe maior.",
+            "titulo": "Percorrer a Lista com for",
+            "objetivo": "Use for item in cabos: e exiba cada valor com print(item).",
             "secoes": [
                 {
-                    "titulo": "Guardar o maior valor",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Para descobrir o maior valor, mantemos uma variável com o melhor até agora e só trocamos quando surgir algo maior.",
+                        "A lista cabos = [15, 25, 40] guarda a capacidade de cada linha. Precisamos ler cada valor na ordem.",
                     ],
-                    "exemplo": "recorde = 20\nnovo = 35\nif novo > recorde:\n    recorde = novo\nprint(recorde)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Além de usar range(), o for pode andar direto por uma lista: a cada volta, a variável pega o próximo elemento.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Mostrando cada nota musical de uma sequência:",
+                    ],
+                    "exemplo": 'notas = ["Dó", "Ré", "Mi"]\nfor nota in notas:\n    print(nota)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Percorra cabos com um laço for e exiba cada valor com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "maior": 50, "valor_atual": 88},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 35,
-            "sucesso": "Maior leitura registrada! Energia atual: {energia}.",
+            "inicial": _ini_13_1,
+            "verificar": _ver_13_1,
+            "energia_final": _eng_13_1,
+            "sucesso": "Todos os cabos foram inspecionados! Energia: {energia}.",
             "dicas": [
-                "Escreve if valor_atual > maior: com dois-pontos.",
-                "Dentro do if, atribui maior = valor_atual.",
-                "Fora do if, mostra print(maior).",
+                "Escreva for carga in cabos: (ou outro nome de variável).",
+                "Indente print(carga) dentro do laço.",
+                "Não é preciso escrever o índice manualmente.",
             ],
         },
         {
-            "titulo": "Novo Recorde do Setor",
-            "objetivo": "Com recorde = 60, pico_a = 70 e pico_b = 95, atualiza recorde sempre que o pico for maior que recorde e exibe recorde.",
+            "titulo": "Somar Valores Percorrendo a Lista",
+            "objetivo": "Some todos os valores de cabos usando um laço for e exiba o total com print().",
             "secoes": [
                 {
-                    "titulo": "Comparações sucessivas",
+                    "titulo": "História",
                     "paragrafos": [
-                        "Cada nova leitura pode ser testada em sequência contra recorde.",
+                        "Agora precisamos saber a soma total de capacidade dos cabos da lista.",
                     ],
-                    "exemplo": "melhor = 10\na = 25\nb = 18\nif a > melhor:\n    melhor = a\nif b > melhor:\n    melhor = b\nprint(melhor)",
-                }
+                },
+                {
+                    "titulo": "O que vamos aprender",
+                    "paragrafos": [
+                        "Combinar uma variável acumuladora (começando em 0) com for item in lista permite somar todos os valores.",
+                    ],
+                },
+                {
+                    "titulo": "Exemplo neutro",
+                    "paragrafos": [
+                        "Somando valores gastos em três compras:",
+                    ],
+                    "exemplo": "gastos = [10, 20, 15]\nsoma = 0\nfor g in gastos:\n    soma += g\nprint(soma)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use um laço for para somar os valores de cabos e exiba o total com print().",
+                    ],
+                },
             ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "recorde": 60, "pico_a": 70, "pico_b": 95},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 35,
-            "sucesso": "Recorde atualizado no painel! Energia atual: {energia}.",
+            "inicial": _ini_13_2,
+            "verificar": _ver_13_2,
+            "energia_final": _eng_13_2,
+            "sucesso": "Capacidade total dos cabos calculada! Energia: {energia}.",
             "dicas": [
-                "Testa if pico_a > recorde: e atualiza recorde = pico_a.",
-                "Em seguida, testa if pico_b > recorde: e atualiza recorde = pico_b.",
-                "Por fim, exibe print(recorde).",
+                "Crie uma variável total = 0 antes do laço for.",
+                "Dentro do for, some cada item: total += valor.",
+                "Fora do laço, exiba com print(total).",
             ],
         },
     ],
