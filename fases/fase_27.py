@@ -1,79 +1,104 @@
 # -*- coding: utf-8 -*-
-"""Fase 27 - Ranking de Eficiência (1º e 2º)."""
+"""Fase 27: Atualizando e Consultando Dicionários — Capítulo 27 da reconstrução."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _tem_dicionario(arvore):
+    return any(isinstance(no, ast.Dict) for no in ast.walk(arvore))
+
+
+def _tem_subscricao(arvore):
+    return any(isinstance(no, ast.Subscript) for no in ast.walk(arvore))
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para comparar leitura com top1."
-    if env.get("top1") != 105 or env.get("top2") != 85:
-        return "Com top1 = 85, top2 = 60 e leitura = 105: top1 deve virar 105 e top2 virar 85."
-    if saida.strip() != "105 85":
-        return "Exibe top1 e top2 com print(top1, top2)."
+    if not _tem_dicionario(arvore):
+        return "Crie um dicionário {...} para representar o registro da cidade."
+    if not _tem_subscricao(arvore):
+        return "Altere ou adicione uma chave usando colchetes (ex.: registro['status'] = 'ok')."
+    if not saida.strip():
+        return "Exiba o dicionário atualizado ou o campo alterado usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if / elif para atualizar top1 ou top2."
-    if env.get("top1") != 100 or env.get("top2") != 88:
-        return "Com top1 = 100, top2 = 70 e leitura = 88: top1 continua 100 e top2 vira 88."
-    if saida.strip() != "100 88":
-        return "Exibe top1 e top2 com print(top1, top2)."
+    if not _tem_dicionario(arvore):
+        return "Crie um dicionário {...} com os dados do setor ou estação."
+    if not _tem_subscricao(arvore):
+        return "Consulte ou atualize um campo com ['chave'] e exiba com print(...)."
+    if not saida.strip():
+        return "Exiba a consulta ou atualização no terminal usando print(...)."
     return None
 
 
 FASE = {
     "numero": 27,
-    "titulo": "Pódio de Eficiência",
-    "boas_vindas_aria": "Vamos manter o primeiro e o segundo lugar do ranking sempre atualizados.",
+    "titulo": "Atualizando e Consultando Dicionários",
+    "boas_vindas_aria": (
+        "Capítulo 27 — Fichas Vivas: Os dados da cidade mudam o tempo todo. "
+        "Vamos atualizar valores existentes e adicionar novas chaves em "
+        "dicionários sem perder o histórico!"
+    ),
+    "regras_ast": [
+        ["Dicionário {...}", "Crie um dicionário com pares chave: valor."],
+        ["Atualização por chave", "Use dict['chave'] = novo_valor para modificar ou incluir campos."],
+        ["Chaves e valores livres", "Monte a ficha do seu jeito e mostre no terminal com print(...)."],
+    ],
     "missoes": [
         {
-            "titulo": "Assumindo o Topo",
-            "objetivo": "Com top1 = 85, top2 = 60 e leitura = 105: se leitura > top1, faz top2 = top1 e top1 = leitura; exibe top1, top2.",
+            "titulo": "Atualizando o Status de uma Ficha",
+            "objetivo": "Crie um dicionário, atualize ou adicione uma chave com ['chave'] e exiba com print(...).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 135,
+            "sucesso": (
+                "Ficha atualizada com sucesso! O dicionário refletiu a mudança "
+                "de estado imediatamente. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie estacao = {"nome": "Alfa", "ativa": False}.',
+                'Altere com estacao["ativa"] = True (ou adicione uma nova chave) e exiba com print(estacao).',
+            ],
             "secoes": [
                 {
-                    "titulo": "Passando o bastão para o 2º lugar",
+                    "titulo": "História • Cena 1: Mudando o Estado do Posto",
                     "paragrafos": [
-                        "Antes de substituir top1, salvamos o valor antigo de top1 em top2.",
+                        "O posto de energia mudou de status após a vistoria e o cadastro precisa refletir isso.",
+                        "ARIA explica: 'Em dicionários, atribuir a uma chave existente atualiza o valor; usar uma chave nova cria o campo.'",
                     ],
-                    "exemplo": "p1 = 40\np2 = 20\nx = 55\nif x > p1:\n    p2 = p1\n    p1 = x\nprint(p1, p2)",
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "top1": 85, "top2": 60, "leitura": 105},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Pódio atualizado com o novo 1º lugar! Energia atual: {energia}.",
-            "dicas": [
-                "Dentro de if leitura > top1:, escreve primeiro top2 = top1.",
-                "Em seguida, escreve top1 = leitura.",
-                "Exibe print(top1, top2) ao final.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'no_rede = {"id": "N1", "carga": 50}\nno_rede["carga"] = 85\nprint(no_rede)',
+                },
             ],
         },
         {
-            "titulo": "Disputa do Segundo Lugar",
-            "objetivo": "Com top1 = 100, top2 = 70 e leitura = 88: se leitura > top1 atualiza ambos; elif leitura > top2 atualiza top2 = leitura; exibe top1, top2.",
+            "titulo": "Enriquecendo o Registro do Setor",
+            "objetivo": "Crie um dicionário, adicione ou consulte uma chave com ['chave'] e exiba no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 140,
+            "sucesso": (
+                "Registro enriquecido! O dicionário agora guarda informações mais "
+                "completas para a central. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie setor_info = {"codigo": 27} e adicione algo como setor_info["setor"] = "Zero".',
+                "Exiba o resultado com print(...).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Entrando logo atrás do líder",
+                    "titulo": "História • Cena 2: Novos Campos na Central",
                     "paragrafos": [
-                        "Quando o valor fica entre top2 e top1, apenas top2 é atualizado.",
+                        "A central decidiu incluir novos campos nas fichas sem reescrever toda a estrutura.",
+                        "ARIA diz: 'Dicionários são flexíveis e crescem conforme a necessidade do sistema.'",
                     ],
-                    "exemplo": "p1 = 80\np2 = 50\nx = 65\nif x > p1:\n    p2 = p1\n    p1 = x\nelif x > p2:\n    p2 = x\nprint(p1, p2)",
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "top1": 100, "top2": 70, "leitura": 88},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Segundo lugar atualizado! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if leitura > top1: e elif leitura > top2:.",
-                "No elif, faz top2 = leitura.",
-                "Exibe print(top1, top2).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'painel = {"nome": "Sul"}\npainel["operador"] = "ARIA"\nprint(painel["operador"])',
+                },
             ],
         },
     ],

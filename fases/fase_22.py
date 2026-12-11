@@ -1,78 +1,103 @@
 # -*- coding: utf-8 -*-
-"""Fase 22 - Acúmulo em Lotes com for."""
+"""Fase 22: Busca e Verificação com in — Capítulo 22 da reconstrução."""
 import ast
 
 
-def _tem_for(arvore):
-    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
+def _tem_operador_in(arvore):
+    return any(
+        isinstance(no, ast.Compare) and any(isinstance(op, ast.In) for op in no.ops)
+        for no in ast.walk(arvore)
+    )
+
+
+def _tem_if(arvore):
+    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for(arvore):
-        return "Usa um laço for com range(3) para acumular os lotes."
-    if env.get("total") != 150:
-        return "Com total = 60 e 3 lotes de 30, total deve chegar a 150."
-    if saida.strip() != "150":
-        return "Exibe total com print(total)."
+    if not _tem_operador_in(arvore):
+        return "Use o operador 'in' (ex.: item in lista) para verificar se algo está presente."
+    if not saida.strip():
+        return "Exiba o resultado da verificação usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for(arvore):
-        return "Usa for com range(1, 4) para somar os passos."
-    linhas = [x.strip() for x in saida.splitlines() if x.strip()]
-    if linhas != ["10", "20", "30"]:
-        return "Exibe 10, 20 e 30 a cada passo do laço."
+    if not _tem_operador_in(arvore) or not _tem_if(arvore):
+        return "Combine 'if' com o operador 'in' para reagir quando um item for encontrado ou não."
+    if not saida.strip():
+        return "Exiba uma mensagem no terminal informando o resultado da busca."
     return None
 
 
 FASE = {
     "numero": 22,
-    "titulo": "Lotes em Sequência",
-    "boas_vindas_aria": "Vamos somar lotes de energia em sequência e acompanhar cada etapa do ciclo.",
+    "titulo": "Busca e Verificação com in",
+    "boas_vindas_aria": (
+        "Capítulo 22 — Localizando Recursos: Em vez de escrever vários 'or' "
+        "comparando um por um, o operador 'in' verifica de forma direta se um "
+        "item pertence a uma lista ou se uma chave existe em um dicionário!"
+    ),
+    "regras_ast": [
+        ["Operador in", "Use item in colecao para checar pertencimento ou presença."],
+        ["if + in", "Na segunda missão, use if com in para tomar uma decisão."],
+        ["Dados livres", "Crie sua própria lista ou dicionário e escolha os termos."],
+    ],
     "missoes": [
         {
-            "titulo": "Soma de Três Lotes",
-            "objetivo": "Com total = 60 e lote = 30, usa for _ in range(3): para somar lote em total e exibe total no final.",
+            "titulo": "Checando Presença na Rede",
+            "objetivo": "Use o operador 'in' para verificar um item em uma lista (ou chave em dicionário) e exiba com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 115,
+            "sucesso": (
+                "Verificação com 'in' concluída! A rede checou a presença do item "
+                "de forma limpa e direta. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie ativos = ["Radar", "Solar", "Filtro"] e teste "Solar" in ativos.',
+                'Você pode fazer print("Solar" in ativos) ou guardar em uma variável e imprimir.',
+            ],
             "secoes": [
                 {
-                    "titulo": "Acumulador em laço",
+                    "titulo": "História • Cena 1: O Radar Está Conectado?",
                     "paragrafos": [
-                        "Cada repetição soma o valor de lote dentro de total.",
+                        "O centro de operações quer confirmar rapidamente se um determinado recurso já consta na lista de ativos.",
+                        "ARIA explica: 'O operador in responde True ou False de forma imediata.'",
                     ],
-                    "exemplo": "soma = 10\nfor _ in range(2):\n    soma += 20\nprint(soma)",
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "total": 60, "lote": 30},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 35,
-            "sucesso": "Lotes somados com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Usa for _ in range(3): com dois-pontos.",
-                "Dentro do for (4 espaços), escreve total += lote.",
-                "Fora do for, escreve print(total).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'ferramentas = ["chave", "multimetro"]\ntem_multimetro = "multimetro" in ferramentas\nprint(tem_multimetro)',
+                },
             ],
         },
         {
-            "titulo": "Escala de Potência",
-            "objetivo": "Usa for i in range(1, 4): para calcular valor = i * 10 e exibir valor a cada passo.",
+            "titulo": "Resposta Condicional com if ... in ...",
+            "objetivo": "Use 'if' com o operador 'in' para exibir mensagens conforme o item esteja ou não presente.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 120,
+            "sucesso": (
+                "Busca condicional ativa! O sistema reagiu de acordo com a "
+                "presença do item na coleção. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie rotas_ok = ["A", "B"] e use if "A" in rotas_ok: para exibir sua mensagem.',
+                "Você também pode adicionar um else: para quando o item não estiver lá.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Usando o índice do range",
+                    "titulo": "História • Cena 2: Despachando Apenas Para Setores Liberados",
                     "paragrafos": [
-                        "A variável do for muda a cada volta (1, 2 e 3) e pode entrar na conta.",
+                        "Antes de liberar uma entrega, o sistema confere se o código do setor faz parte da lista de setores liberados.",
+                        "ARIA orienta: 'Juntar if e in deixa a condição super legível.'",
                     ],
-                    "exemplo": "for n in range(1, 3):\n    x = n * 5\n    print(x)",
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"]},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 35,
-            "sucesso": "Escala de potência registrada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve for i in range(1, 4):.",
-                "Dentro do for, calcula valor = i * 10 e depois print(valor).",
-                "Confere se print(valor) está recuado dentro do for.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'liberados = ["Norte", "Leste"]\nalvo = "Norte"\nif alvo in liberados:\n    print("Destino liberado")\nelse:\n    print("Destino pendente")',
+                },
             ],
         },
     ],

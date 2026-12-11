@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 39 - Metas e Bônus de Operação."""
+"""Fase 39: Seleção de Ações por Comando ou Estado — Capítulo 39 da reconstrução."""
 import ast
 
 
@@ -7,85 +7,94 @@ def _tem_if(arvore):
     return any(isinstance(no, ast.If) for no in ast.walk(arvore))
 
 
+def _tem_funcao_ou_laco(arvore):
+    return any(isinstance(no, (ast.FunctionDef, ast.For, ast.While)) for no in ast.walk(arvore))
+
+
 def _verificar_m1(arvore, saida, env, ini):
     if not _tem_if(arvore):
-        return "Usa if para adicionar bônus quando producao >= meta."
-    if env.get("pontos") != 150:
-        return "Com pontos = 120, producao = 100, meta = 100 e bonus = 30, pontos deve chegar a 150."
-    if saida.strip() != "150":
-        return "Exibe pontos com print(pontos)."
+        return "Use 'if' (e 'elif'/'else' se quiser) para selecionar a ação conforme o comando ou estado."
+    if not saida.strip():
+        return "Exiba a ação executada no terminal usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para atualizar melhor_marca e destaque quando marca > melhor_marca."
-    if env.get("melhor_marca") != 175 or env.get("destaque") != "Norte":
-        return "Com marca = 175 e melhor_marca = 150, destaque deve virar 'Norte' e melhor_marca 175."
-    if saida.strip() != "Norte 175":
-        return "Exibe destaque e melhor_marca com print(destaque, melhor_score/melhor_marca)."
+    if not _tem_if(arvore) and not _tem_funcao_ou_laco(arvore):
+        return "Combine 'if' com função ('def') ou laço ('for'/'while') para executar o fluxo escolhido."
+    if not saida.strip():
+        return "Exiba o resultado da execução no terminal com print(...)."
     return None
 
 
 FASE = {
     "numero": 39,
-    "titulo": "Bônus e Destaque",
-    "boas_vindas_aria": "Quando a equipe cumpre a meta, a cidade libera bônus e destaca a melhor marca.",
+    "titulo": "Seleção de Ações por Comando ou Estado",
+    "boas_vindas_aria": (
+        "Capítulo 39 — Painel de Comandos: Quase todo sistema reage a um "
+        "comando, modo ou estado escolhido. Vamos montar fluxos que respondem "
+        "ao comando definido por você!"
+    ),
+    "regras_ast": [
+        ["Seleção com if", "Use if (e elif/else) para direcionar o comportamento do sistema."],
+        ["Ação visível", "Mostre no terminal qual ação foi disparada."],
+        ["Comandos livres", "Escolha os nomes dos comandos, modos ou estados que preferir."],
+    ],
     "missoes": [
         {
-            "titulo": "Bônus por Meta",
-            "objetivo": "Com pontos = 120, producao = 100, meta = 100 e bonus = 30: se producao >= meta, soma bonus em pontos; exibe print(pontos).",
+            "titulo": "Executando Comando do Painel",
+            "objetivo": "Crie uma variável de comando ou modo e use 'if' para executar e exibir a ação correspondente.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 190,
+            "sucesso": (
+                "Comando executado! O painel respondeu exatamente ao modo "
+                "selecionado. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie comando = "diagnostico" e use if comando == "diagnostico": para exibir sua mensagem.',
+                "Você pode adicionar elif e else para outros comandos.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Aplicando bônus condicional",
+                    "titulo": "História • Cena 1: O Console de Operação",
                     "paragrafos": [
-                        "Se a produção atingir ou superar a meta, somamos bonus ao total de pontos.",
+                        "O operador envia um comando para o console e o sistema precisa escolher a rotina certa.",
+                        "ARIA explica: 'Mapear comandos e estados com if/elif é a base de menus, bots e automações.'",
                     ],
-                    "exemplo": "pts = 50\nif feito >= alvo:\n    pts += 20\nprint(pts)",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "pontos": 120,
-                "producao": 100,
-                "meta": 100,
-                "bonus": 30,
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Bônus creditado na operação! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if producao >= meta: com dois-pontos.",
-                "Dentro do if, faz pontos += bonus.",
-                "Fora do if, exibe print(pontos).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'modo = "inspecao"\nif modo == "inspecao":\n    print("Iniciando inspeção dos relés")\nelse:\n    print("Modo padrão ativo")',
+                },
             ],
         },
         {
-            "titulo": "Maior Marca da Rodada",
-            "objetivo": 'Com destaque = "Sul", melhor_marca = 150, setor = "Norte" e marca = 175: se marca > melhor_marca atualiza melhor_marca e destaque; exibe print(destaque, melhor_marca).',
+            "titulo": "Fluxo Completo de Resposta",
+            "objetivo": "Combine 'if' com função ('def') ou laço para responder a um estado e exibir no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 195,
+            "sucesso": (
+                "Fluxo de resposta concluído! A cidade executou a ação com "
+                "segurança e clareza. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie uma função ou laço junto com if para tratar o estado escolhido e exiba com print(...).',
+                "Use sua própria criatividade para nomear comandos e respostas.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Registrando o novo destaque",
+                    "titulo": "História • Cena 2: Automatizando Respostas da Central",
                     "paragrafos": [
-                        "Atualiza melhor_marca e destaque juntos quando marca for maior.",
+                        "Com respostas organizadas por estado, o Setor Zero ganha agilidade para lidar com diferentes situações.",
+                        "ARIA diz: 'Você está pronto para fechar o Bloco 8 com chave de ouro!'",
                     ],
-                    "exemplo": 'top = 80\nnome = "A"\nif 95 > top:\n    top = 95\n    nome = "B"\nprint(nome, top)',
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "destaque": "Sul",
-                "melhor_marca": 150,
-                "setor": "Norte",
-                "marca": 175,
-            },
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Destaque da rodada atualizado! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if marca > melhor_marca: com dois-pontos.",
-                "Dentro do if, faz melhor_marca = marca e destaque = setor.",
-                "Exibe print(destaque, melhor_marca).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'def rodar_acao(acao):\n    if acao == "relatorio":\n        print("Gerando relatório do setor")\n    else:\n        print("Ação alternativa executada")\n\nrodar_acao("relatorio")',
+                },
             ],
         },
     ],

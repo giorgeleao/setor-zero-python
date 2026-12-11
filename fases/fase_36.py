@@ -1,91 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 36 - Média Filtrada por Tipo."""
+"""Fase 36: Estatísticas e Contagem por Categoria — Capítulo 36 da reconstrução."""
 import ast
+
+
+def _tem_for(arvore):
+    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
 
 
 def _tem_if(arvore):
     return any(isinstance(no, ast.If) for no in ast.walk(arvore))
 
 
+def _tem_incremento(arvore):
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.AugAssign) and isinstance(no.op, ast.Add):
+            return True
+        if isinstance(no, ast.Assign) and len(no.targets) == 1 and isinstance(no.targets[0], ast.Name):
+            if isinstance(no.value, ast.BinOp) and isinstance(no.value.op, ast.Add):
+                return True
+    return False
+
+
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para filtrar apenas quando tipo == 'T1'."
-    if env.get("soma_t1") != 120 or env.get("qtd_t1") != 2:
-        return "Com soma_t1 = 70, qtd_t1 = 1 e valor = 50, soma_t1 deve ir para 120 e qtd_t1 para 2."
-    if saida.strip() != "60":
-        return "Calcula media = soma_t1 // qtd_t1 (120 // 2 = 60) e exibe media."
+    if not _tem_for(arvore) or not _tem_if(arvore):
+        return "Use 'for' e 'if' para percorrer os registros e separar os casos por categoria ou regra."
+    if not _tem_incremento(arvore):
+        return "Atualize um contador (ex.: += 1) para contabilizar os registros encontrados."
+    if not saida.strip():
+        return "Exiba a contagem ou estatística no terminal usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para filtrar apenas quando tipo == 'T2'."
-    if env.get("soma_t2") != 150 or env.get("qtd_t2") != 3:
-        return "Com soma_t2 = 100, qtd_t2 = 2 e valor = 50, soma_t2 deve ir para 150 e qtd_t2 para 3."
-    if saida.strip() != "50":
-        return "Calcula media = soma_t2 // qtd_t2 (150 // 3 = 50) e exibe media."
+    if not _tem_for(arvore) or not _tem_if(arvore):
+        return "Combine 'for' e 'if' para gerar um resumo estatístico dos dados."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not linhas:
+        return "Exiba o resultado estatístico no terminal com print(...)."
     return None
 
 
 FASE = {
     "numero": 36,
-    "titulo": "Médias Seletivas",
-    "boas_vindas_aria": "Vamos calcular a média exata de um tipo específico de leitura sem misturar com outros registros.",
+    "titulo": "Estatísticas e Contagem por Categoria",
+    "boas_vindas_aria": (
+        "Capítulo 36 — Radiografia do Setor: Contar quantos itens atendem a uma "
+        "condição ajuda a transformar dados soltos em estatísticas úteis para a "
+        "cidade!"
+    ),
+    "regras_ast": [
+        ["for + if + contador", "Percorra os itens, teste a condição e incremente o contador."],
+        ["Estatística visível", "Mostre o total contado no terminal com print(...)."],
+        ["Dados livres", "Escolha a lista, os critérios e os nomes das variáveis."],
+    ],
     "missoes": [
         {
-            "titulo": "Média do Tipo T1",
-            "objetivo": 'Com soma_t1 = 70, qtd_t1 = 1, tipo = "T1" e valor = 50: se tipo == "T1" soma valor em soma_t1 e 1 em qtd_t1; calcula media = soma_t1 // qtd_t1 e exibe print(media).',
+            "titulo": "Contando Registros Por Critério",
+            "objetivo": "Use 'for', 'if' e incremento (+=) para contar quantos itens atendem à sua regra e exiba.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 175,
+            "sucesso": (
+                "Estatística registrada! A central agora tem a contagem exata "
+                "para apoiar a decisão do setor. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Crie uma lista de números ou dicionários, defina qtde = 0 antes do for e use qtde += 1 dentro do if.",
+                "Exiba o resultado final com print(qtde) ou f-string.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Dividindo apenas pela quantidade do grupo",
+                    "titulo": "História • Cena 1: Quantos Estão Acima do Limite?",
                     "paragrafos": [
-                        "A média do grupo usa o somatório e a quantidade desse mesmo grupo.",
+                        "Um lote de medições chegou à central e precisamos saber quantos pontos superaram o valor de referência.",
+                        "ARIA explica: 'Contar ocorrências com for + if é um clássico em relatórios e análises.'",
                     ],
-                    "exemplo": 's = 30\nq = 1\nif t == "A":\n    s += 30\n    q += 1\nm = s // q\nprint(m)',
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "soma_t1": 70,
-                "qtd_t1": 1,
-                "tipo": "T1",
-                "valor": 50,
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Média do tipo T1 calculada! Energia atual: {energia}.",
-            "dicas": [
-                'Dentro de if tipo == "T1":, faz soma_t1 += valor e qtd_t1 += 1.',
-                "Fora do if, calcula media = soma_t1 // qtd_t1.",
-                "Exibe print(media).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'leituras = [15, 60, 85, 30, 90]\naltas = 0\nfor l in leituras:\n    if l >= 60:\n        altas += 1\nprint(f"Leituras altas: {altas}")',
+                },
             ],
         },
         {
-            "titulo": "Média do Tipo T2",
-            "objetivo": 'Com soma_t2 = 100, qtd_t2 = 2, tipo = "T2" e valor = 50: se tipo == "T2" soma valor em soma_t2 e 1 em qtd_t2; calcula media = soma_t2 // qtd_t2 e exibe print(media).',
+            "titulo": "Resumo Estatístico do Lote",
+            "objetivo": "Use 'for' e 'if' para analisar uma coleção e exiba uma estatística clara no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 180,
+            "sucesso": (
+                "Resumo estatístico publicado! Os dados ganharam leitura clara "
+                "para o painel da cidade. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Você pode contar dois grupos (ex.: ativos e inativos) ou calcular uma proporção simples.",
+                "Exiba a estatística final com print(...).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Mantendo a consistência dos acumuladores",
+                    "titulo": "História • Cena 2: Painel de Indicadores",
                     "paragrafos": [
-                        "Confere sempre se a divisão usa as variáveis corretas (soma_t2 e qtd_t2).",
+                        "A equipe de operação quer enxergar indicadores rápidos antes de abrir a próxima janela de distribuição.",
+                        "ARIA diz: 'Transformar dados em números resumidos facilita a leitura humana.'",
                     ],
-                    "exemplo": 's = 40\nq = 2\nif t == "B":\n    s += 20\n    q += 1\nm = s // q\nprint(m)',
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "soma_t2": 100,
-                "qtd_t2": 2,
-                "tipo": "T2",
-                "valor": 50,
-            },
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Média do tipo T2 registrada! Energia atual: {energia}.",
-            "dicas": [
-                'Compara tipo == "T2" no if.',
-                "Atualiza soma_t2 += valor e qtd_t2 += 1 dentro do if.",
-                "Calcula media = soma_t2 // qtd_t2 e mostra print(media).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'status_lista = ["ok", "alerta", "ok", "ok"]\nok_count = 0\nfor st in status_lista:\n    if st == "ok":\n        ok_count += 1\nprint(f"Itens ok: {ok_count}")',
+                },
             ],
         },
     ],

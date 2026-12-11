@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 37 - Top 2 Valores em Leitura."""
+"""Fase 37: Tratamento de Casos Limite — Capítulo 37 da reconstrução."""
 import ast
 
 
@@ -7,83 +7,94 @@ def _tem_if(arvore):
     return any(isinstance(no, ast.If) for no in ast.walk(arvore))
 
 
+def _tem_comparacao(arvore):
+    return any(isinstance(no, ast.Compare) for no in ast.walk(arvore))
+
+
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para verificar se novo > primeiro."
-    if env.get("primeiro") != 130 or env.get("segundo") != 100:
-        return "Com primeiro = 100, segundo = 75 e novo = 130: primeiro deve ir para 130 e segundo para 100."
-    if saida.strip() != "130 100":
-        return "Exibe primeiro e segundo com print(primeiro, segundo)."
+    if not _tem_if(arvore) or not _tem_comparacao(arvore):
+        return "Use 'if' com comparação para tratar casos limite (como zero, negativo ou vazio)."
+    if not saida.strip():
+        return "Exiba o tratamento do caso limite no terminal usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
     if not _tem_if(arvore):
-        return "Usa if / elif para atualizar primeiro ou segundo."
-    if env.get("primeiro") != 140 or env.get("segundo") != 115:
-        return "Com primeiro = 140, segundo = 90 e novo = 115: primeiro fica 140 e segundo vira 115."
-    if saida.strip() != "140 115":
-        return "Exibe primeiro e segundo com print(primeiro, segundo)."
+        return "Use uma estrutura condicional 'if' para proteger o fluxo contra valores inesperados."
+    if not saida.strip():
+        return "Exiba a mensagem de validação ou resultado no terminal com print(...)."
     return None
 
 
 FASE = {
     "numero": 37,
-    "titulo": "Dupla de Ponta",
-    "boas_vindas_aria": "Vamos manter os dois maiores valores do setor sempre organizados: o líder e o vice-líder.",
+    "titulo": "Tratamento de Casos Limite",
+    "boas_vindas_aria": (
+        "Capítulo 37 — O Que Acontece Quando o Valor é Zero ou Negativo?: "
+        "Na prática, os dados nem sempre vêm bonitinhos. Tratar casos limite "
+        "evita que o programa tome decisões erradas!"
+    ),
+    "regras_ast": [
+        ["if + comparação", "Verifique condições de borda (ex.: <= 0, == 0, < 0 ou limite máximo)."],
+        ["Resposta clara", "Mostre no terminal como o sistema tratou o caso."],
+        ["Cenários livres", "Escolha o caso limite e as mensagens do seu jeito."],
+    ],
     "missoes": [
         {
-            "titulo": "Novo Líder na Dupla",
-            "objetivo": "Com primeiro = 100, segundo = 75 e novo = 130: se novo > primeiro, faz segundo = primeiro e primeiro = novo; exibe print(primeiro, segundo).",
+            "titulo": "Interceptando Valor Zero ou Negativo",
+            "objetivo": "Crie uma variável numérica e use 'if' com comparação para tratar valor zero, negativo ou fora do padrão.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 180,
+            "sucesso": (
+                "Caso limite interceptado! O sistema tratou o valor atípico sem "
+                "travar a operação. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Defina carga = 0 (ou -5) e use if carga <= 0: para exibir um aviso de atenção.',
+                "Use else: para quando o valor estiver positivo ou normal.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Promovendo o antigo primeiro",
+                    "titulo": "História • Cena 1: Leitura Zerada no Sensor",
                     "paragrafos": [
-                        "Quando novo supera primeiro, o antigo primeiro desce para segundo antes de receber novo.",
+                        "Um sensor enviou leitura zero e o sistema precisa reconhecer isso como um caso especial antes de calcular.",
+                        "ARIA explica: 'Pensar em zero, negativos e extremos deixa sua lógica muito mais resistente.'",
                     ],
-                    "exemplo": "a = 50\nb = 30\nn = 70\nif n > a:\n    b = a\n    a = n\nprint(a, b)",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "primeiro": 100,
-                "segundo": 75,
-                "novo": 130,
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Dupla de ponta atualizada com o novo líder! Energia atual: {energia}.",
-            "dicas": [
-                "Dentro de if novo > primeiro:, faz primeiro segundo = primeiro.",
-                "Depois faz primeiro = novo.",
-                "Exibe print(primeiro, segundo) ao final.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'saldo_reserva = 0\nif saldo_reserva <= 0:\n    print("Atenção: reserva zerada ou negativa")\nelse:\n    print("Reserva disponível")',
+                },
             ],
         },
         {
-            "titulo": "Novo Vice-Líder",
-            "objetivo": "Com primeiro = 140, segundo = 90 e novo = 115: se novo > primeiro atualiza ambos; elif novo > segundo atualiza segundo = novo; exibe print(primeiro, segundo).",
+            "titulo": "Protegendo o Fluxo Contra Extremos",
+            "objetivo": "Use 'if' para validar um valor ou lista/texto antes de prosseguir e exiba no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 185,
+            "sucesso": (
+                "Proteção ativa! A central bloqueou ou sinalizou o caso atípico "
+                "com clareza. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Teste uma condição como if quantidade == 0: ou if not itens: e exiba sua mensagem.',
+                "Mostre o resultado da verificação com print(...).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Entrando apenas no segundo lugar",
+                    "titulo": "História • Cena 2: Fila Vazia ou Sem Dados",
                     "paragrafos": [
-                        "Se novo é menor que primeiro mas maior que segundo, apenas segundo muda.",
+                        "Quando não há itens na fila ou o valor está fora do esperado, avisar com clareza evita confusão.",
+                        "ARIA diz: 'Bons programas avisam o que aconteceu em vez de deixar tudo silencioso.'",
                     ],
-                    "exemplo": "a = 90\nb = 40\nn = 65\nif n > a:\n    b = a\n    a = n\nelif n > b:\n    b = n\nprint(a, b)",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "primeiro": 140,
-                "segundo": 90,
-                "novo": 115,
-            },
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 45,
-            "sucesso": "Vice-líder atualizado na rede! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if novo > primeiro: e elif novo > segundo:.",
-                "No elif, faz segundo = novo.",
-                "Mostra print(primeiro, segundo) ao final.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'fila_urgente = []\nif len(fila_urgente) == 0:\n    print("Nenhuma urgência na fila no momento")\nelse:\n    print("Existem urgências para atender")',
+                },
             ],
         },
     ],

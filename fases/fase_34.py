@@ -1,89 +1,102 @@
 # -*- coding: utf-8 -*-
-"""Fase 34 - Contagem e Soma em Faixa."""
+"""Fase 34: Funções com Lógica Interna e Retorno — Capítulo 34 da reconstrução."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _tem_funcao_com_if_e_return(arvore):
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.FunctionDef):
+            tem_if = any(isinstance(sub, ast.If) for sub in ast.walk(no))
+            tem_ret = any(isinstance(sub, ast.Return) for sub in ast.walk(no))
+            if tem_if and tem_ret:
+                return True
+    return False
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para verificar se carga está entre 20 e 60 (inclusive)."
-    if env.get("qtd_faixa") != 2 or env.get("soma_faixa") != 80:
-        return "Com qtd_faixa = 1, soma_faixa = 35 e carga = 45, qtd_faixa deve ir para 2 e soma_faixa para 80."
-    if saida.strip() != "2 80":
-        return "Exibe qtd_faixa e soma_faixa com print(qtd_faixa, soma_faixa)."
+    if not _tem_funcao_com_if_e_return(arvore):
+        return "Crie uma função com 'def' que tenha 'if' e 'return' dentro dela."
+    if not saida.strip():
+        return "Chame a função e exiba o retorno no terminal usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para verificar se valor > 50."
-    if env.get("acima") != 2 or env.get("soma_acima") != 160:
-        return "Com acima = 1, soma_acima = 90 e valor = 70, acima deve ir para 2 e soma_acima para 160."
-    if saida.strip() != "2 160":
-        return "Exibe acima e soma_acima com print(acima, soma_acima)."
+    if not _tem_funcao_com_if_e_return(arvore):
+        return "Crie uma função com 'def', 'if' e 'return' para decidir e devolver uma resposta."
+    if not saida.strip():
+        return "Exiba o retorno da função no terminal usando print(...)."
     return None
 
 
 FASE = {
     "numero": 34,
-    "titulo": "Janelas de Medição",
-    "boas_vindas_aria": "Vamos contar quantas leituras entram na faixa desejada e somar apenas os valores dessa faixa.",
+    "titulo": "Funções com Lógica Interna e Retorno",
+    "boas_vindas_aria": (
+        "Capítulo 34 — Módulos Inteligentes: Quando uma função decide com 'if' "
+        "e devolve o resultado com 'return', o resto do programa recebe uma "
+        "resposta pronta para usar!"
+    ),
+    "regras_ast": [
+        ["def + if + return", "A função deve tomar decisão com if e devolver valor com return."],
+        ["Chamada com print(...)", "Chame a função e exiba o retorno no terminal."],
+        ["Regras livres", "Defina a condição e o valor de retorno do seu jeito."],
+    ],
     "missoes": [
         {
-            "titulo": "Faixa de 20 a 60",
-            "objetivo": "Com qtd_faixa = 1, soma_faixa = 35 e carga = 45: se carga >= 20 and carga <= 60, soma 1 em qtd_faixa e carga em soma_faixa; exibe print(qtd_faixa, soma_faixa).",
+            "titulo": "Decisor Encapsulado com return",
+            "objetivo": "Crie uma função com 'def', 'if' e 'return', chame-a e exiba o retorno com print(...).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 165,
+            "sucesso": (
+                "Decisor encapsulado ativo! Sua função avaliou a condição e "
+                "devolveu o resultado limpo. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Escreva def avaliar_setor(): com um if e return "..." dentro.',
+                "Fora da função, use print(avaliar_setor()).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Contar e somar juntos",
+                    "titulo": "História • Cena 1: Centralizando uma Decisão",
                     "paragrafos": [
-                        "Dentro do mesmo if, podemos atualizar tanto o contador de quantidade quanto o acumulador da soma.",
+                        "Em vez de espalhar a mesma regra em vários pontos, uma função avalia e devolve a resposta certa.",
+                        "ARIA explica: 'Combinar if e return dentro de def deixa a função clara e reutilizável.'",
                     ],
-                    "exemplo": "qtd = 0\nsoma = 0\nv = 30\nif v >= 10 and v <= 50:\n    qtd += 1\n    soma += v",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "qtd_faixa": 1,
-                "soma_faixa": 35,
-                "carga": 45,
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Janela de medição atualizada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if carga >= 20 and carga <= 60: com dois-pontos.",
-                "Dentro do if, faz qtd_faixa += 1 e soma_faixa += carga.",
-                "Exibe print(qtd_faixa, soma_faixa) ao final.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'def checar_meta():\n    atual = 85\n    if atual >= 80:\n        return "Meta atingida"\n    return "Abaixo da meta"\n\nprint(checar_meta())',
+                },
             ],
         },
         {
-            "titulo": "Acima de 50",
-            "objetivo": "Com acima = 1, soma_acima = 90 e valor = 70: se valor > 50, soma 1 em acima e valor em soma_acima; exibe print(acima, soma_acima).",
+            "titulo": "Calculador Condicional com return",
+            "objetivo": "Crie uma função com 'def', 'if' e 'return' que calcule ou escolha um valor e exiba com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 170,
+            "sucesso": (
+                "Calculador condicional pronto! O retorno da função foi exibido "
+                "com clareza na central. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Crie uma função com 'def', 'if' e 'return' (pode retornar número ou texto).",
+                "Chame a função dentro de print(...) para mostrar o resultado.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Filtrando valores altos",
+                    "titulo": "História • Cena 2: Resposta Direta Para o Painel",
                     "paragrafos": [
-                        "Apenas os valores maiores que 50 entram na contagem e na soma.",
+                        "O painel de controle precisa de uma função que avalie um cenário e devolva o resultado final.",
+                        "ARIA diz: 'Você está escrevendo blocos cada vez mais próximos de código profissional.'",
                     ],
-                    "exemplo": "c = 0\nt = 0\nx = 80\nif x > 50:\n    c += 1\n    t += x",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "acima": 1,
-                "soma_acima": 90,
-                "valor": 70,
-            },
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Registros acima de 50 contabilizados! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if valor > 50: com dois-pontos.",
-                "Dentro do if, faz acima += 1 e soma_acima += valor.",
-                "Exibe print(acima, soma_acima) no final.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": "def bonus_carga():\n    base = 50\n    if base >= 50:\n        return base + 15\n    return base\n\nprint(bonus_carga())",
+                },
             ],
         },
     ],

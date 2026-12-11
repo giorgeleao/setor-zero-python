@@ -1,85 +1,99 @@
 # -*- coding: utf-8 -*-
-"""Fase 38 - Sentinela e Desempate em Registros."""
+"""Fase 38: Funções com Listas e Dicionários — Capítulo 38 da reconstrução."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _tem_funcao_e_colecao(arvore):
+    tem_func = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
+    tem_col = any(isinstance(no, (ast.List, ast.Dict)) for no in ast.walk(arvore))
+    return tem_func and tem_col
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para ignorar leitura inválida (-1) e atualizar leitura_ok."
-    if env.get("leitura_ok") != 84:
-        return "Com leitura = 84 (diferente de -1), leitura_ok deve ser 84."
-    if saida.strip() != "84":
-        return "Exibe leitura_ok com print(leitura_ok)."
+    if not _tem_funcao_e_colecao(arvore):
+        return "Crie uma função com 'def' e use uma lista [...] ou dicionário {...} para processar dados."
+    if not saida.strip():
+        return "Chame a função e exiba o resultado no terminal usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if com > estrito para manter o primeiro registro em empate."
-    if env.get("maior_carga") != 60 or env.get("setor_top") != "Setor 1":
-        return "Em empate (60 == 60), > estrito mantém Setor 1 e maior_carga 60."
-    if saida.strip() != "Setor 1 60":
-        return "Exibe setor_top e maior_carga com print(setor_top, maior_carga)."
+    if not _tem_funcao_e_colecao(arvore):
+        return "Combine função ('def') com lista ou dicionário para gerar o resumo e exiba com print."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not linhas:
+        return "Exiba o resultado da função no terminal com print(...)."
     return None
 
 
 FASE = {
     "numero": 38,
-    "titulo": "Integridade de Dados",
-    "boas_vindas_aria": "Vamos proteger a base de dados do Setor Zero contra marcadores -1 e trocas indevidas em empates.",
+    "titulo": "Funções com Listas e Dicionários",
+    "boas_vindas_aria": (
+        "Capítulo 38 — Organizando Dados em Blocos: Quando funções trabalham "
+        "junto com listas e dicionários, o código ganha estrutura de sistema "
+        "de verdade!"
+    ),
+    "regras_ast": [
+        ["def + lista/dicionário", "Use função com def e trabalhe com lista [...] ou dicionário {...}."],
+        ["Execução visível", "Chame a função e mostre o resultado com print(...)."],
+        ["Autoria livre", "Escolha a estrutura e a lógica que fizer mais sentido para você."],
+    ],
     "missoes": [
         {
-            "titulo": "Bloqueando Sentinela -1",
-            "objetivo": "Com leitura_ok = 0 e leitura = 84: se leitura != -1, guarda leitura_ok = leitura e exibe print(leitura_ok).",
+            "titulo": "Função Sobre Lista de Dados",
+            "objetivo": "Crie uma lista e uma função com 'def' que trabalhe com ela, chame e exiba com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 185,
+            "sucesso": (
+                "Função integrada à lista! O processamento ficou limpo e fácil "
+                "de reutilizar. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie uma lista como cargas = [20, 30, 50] e uma função def resumo_cargas(): que percorra ou meça.',
+                "Chame a função e exiba o resultado com print(...).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Filtrando -1",
+                    "titulo": "História • Cena 1: Processando Lotes com Função",
                     "paragrafos": [
-                        "Testar != -1 garante que o marcador de encerramento não seja gravado como dado comum.",
+                        "Em vez de soltar contas avulsas no meio do script, encapsular a leitura de uma lista em uma função deixa tudo mais claro.",
+                        "ARIA explica: 'Funções e coleções formam uma dupla poderosa na organização do código.'",
                     ],
-                    "exemplo": "ok = 0\nval = 45\nif val != -1:\n    ok = val\nprint(ok)",
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "leitura_ok": 0, "leitura": 84},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Integridade de leitura confirmada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if leitura != -1: com dois-pontos.",
-                "Dentro do if, faz leitura_ok = leitura.",
-                "Exibe print(leitura_ok) ao final.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'setores_ativos = ["Norte", "Sul"]\ndef listar_ativos():\n    return len(setores_ativos)\n\nprint(f"Total ativo: {listar_ativos()}")',
+                },
             ],
         },
         {
-            "titulo": "Desempate por Ordem",
-            "objetivo": 'Com setor_top = "Setor 1", maior_carga = 60, candidata = "Setor 2" e carga_nova = 60: se carga_nova > maior_carga atualiza maior_carga e setor_top; exibe print(setor_top, maior_carga).',
+            "titulo": "Função Sobre Dicionário de Registro",
+            "objetivo": "Crie um dicionário e uma função com 'def' que leia ou atualize dados dele, exibindo com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 190,
+            "sucesso": (
+                "Ficha processada por função! A central ganhou mais clareza na "
+                "leitura dos registros. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie um dicionário como usina = {"nome": "Zero", "potencia": 120} e acesse chaves dentro ou fora da função.',
+                "Exiba o resultado com print(...) no terminal.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Maior estrito (>) em empates",
+                    "titulo": "História • Cena 2: Consultando Fichas Com Limpeza",
                     "paragrafos": [
-                        "Com > estrito, valores iguais não substituem quem já estava registrado.",
+                        "As fichas da cidade têm vários campos e uma função pode formatar ou consultar o que o painel precisa.",
+                        "ARIA diz: 'Separar dados em dicionário e lógica em função facilita muito a manutenção.'",
                     ],
-                    "exemplo": 'top = 20\nnome = "A"\nif 20 > top:\n    top = 20\n    nome = "B"\nprint(nome, top)',
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "setor_top": "Setor 1",
-                "maior_carga": 60,
-                "candidata": "Setor 2",
-                "carga_nova": 60,
-            },
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 50,
-            "sucesso": "Regra de desempate aplicada com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if carga_nova > maior_carga:.",
-                "Dentro do if, faz maior_carga = carga_nova e setor_top = candidata.",
-                "Exibe print(setor_top, maior_carga).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'ficha = {"setor": "Zero", "status": "estável"}\ndef exibir_ficha():\n    print(f"Setor {ficha[\'setor\']} -> {ficha[\'status\']}")\n\nexibir_ficha()',
+                },
             ],
         },
     ],

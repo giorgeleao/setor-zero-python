@@ -1,75 +1,103 @@
 # -*- coding: utf-8 -*-
-"""Fase 21 - Limites de Carga e Segurança."""
+"""Fase 21: Listas de Dicionários — Capítulo 21 da reconstrução."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _tem_lista_e_dict(arvore):
+    tem_lista = any(isinstance(no, ast.List) for no in ast.walk(arvore))
+    tem_dict = any(isinstance(no, ast.Dict) for no in ast.walk(arvore))
+    return tem_lista and tem_dict
+
+
+def _tem_for(arvore):
+    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if e else para verificar se carga >= 70."
-    if saida.strip() != "CARGA SEGURA":
-        return "Para carga = 75, a saída esperada é CARGA SEGURA."
+    if not _tem_lista_e_dict(arvore):
+        return "Crie uma lista [...] contendo dicionários {...} para representar os registros."
+    if not saida.strip():
+        return "Exiba os cadastros ou um item deles no terminal usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if e else para verificar se temperatura <= 85."
-    if saida.strip() != "SUPERAQUECIMENTO":
-        return "Para temperatura = 92, a saída deve cair no else e exibir SUPERAQUECIMENTO."
+    if not _tem_lista_e_dict(arvore) or not _tem_for(arvore):
+        return "Combine uma lista de dicionários com um laço 'for' para percorrer cada registro."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if len(linhas) < 2:
+        return "Exiba pelo menos 2 linhas ao percorrer a lista de dicionários."
     return None
 
 
 FASE = {
     "numero": 21,
-    "titulo": "Limites de Carga",
-    "boas_vindas_aria": "Entrando no terceiro bloco! Vamos reforçar os limites de carga e temperatura da cidade.",
+    "titulo": "Listas de Dicionários",
+    "boas_vindas_aria": (
+        "Capítulo 21 — O Registro Geral: Quando cada estação, veículo ou módulo "
+        "tem várias informações, juntar dicionários dentro de uma lista cria um "
+        "cadastro organizado de verdade!"
+    ),
+    "regras_ast": [
+        ["Lista de dicionários", "Use [...] com vários dicionários {...} dentro."],
+        ["Laço for", "Na segunda missão, percorra a lista com for para exibir os itens."],
+        ["Campos livres", "Escolha as chaves e valores de cada registro do seu jeito."],
+    ],
     "missoes": [
         {
-            "titulo": "Limite Mínimo de Carga",
-            "objetivo": 'Com carga = 75, se carga >= 70 exibe "CARGA SEGURA", senão exibe "CARGA BAIXA".',
+            "titulo": "Cadastro de Módulos",
+            "objetivo": "Crie uma lista contendo dicionários de módulos e exiba no terminal com print(...).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 110,
+            "sucesso": (
+                "Cadastro de módulos salvo! A central agora tem uma estrutura "
+                "organizada com vários campos por item. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie modulos = [{"nome": "Solar", "ativo": True}, {"nome": "Água", "ativo": True}].',
+                "Exiba o resultado com print(modulos) ou print(modulos[0]).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Condição mínima",
+                    "titulo": "História • Cena 1: Estruturando o Livro da Cidade",
                     "paragrafos": [
-                        "Usar >= garante que o valor exato do limite (70) também seja aceito como seguro.",
+                        "Guardar apenas nomes soltos já não basta: cada módulo do Setor Zero tem nome, capacidade ou status.",
+                        "ARIA explica: 'Colocar um dicionário para cada item dentro de uma lista é o formato de muitos dados reais.'",
                     ],
-                    "exemplo": 'bateria = 70\nif bateria >= 70:\n    print("OK")\nelse:\n    print("BAIXA")',
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "carga": 75},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 30,
-            "sucesso": "Limite de carga verificado! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if carga >= 70: com dois-pontos.",
-                'Dentro do if, exibe "CARGA SEGURA"; no else, exibe "CARGA BAIXA".',
-                "Confere a indentação de 4 espaços em ambos os blocos.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'equipes = [{"setor": "Norte", "vagas": 3}, {"setor": "Sul", "vagas": 2}]\nprint(equipes[0])',
+                },
             ],
         },
         {
-            "titulo": "Alerta Térmico",
-            "objetivo": 'Com temperatura = 92, se temperatura <= 85 exibe "NORMAL", senão exibe "SUPERAQUECIMENTO".',
+            "titulo": "Listando Cada Ficha com for",
+            "objetivo": "Percorra uma lista de dicionários com 'for' e exiba pelo menos 2 linhas no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 115,
+            "sucesso": (
+                "Leitura em lote concluída! O laço percorreu cada dicionário e "
+                "exibiu os dados na tela. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie uma lista de dicionários e use for item in lista: para ler cada um.',
+                'Dentro do for, acesse campos como item["nome"] e exiba com print(...).',
+            ],
             "secoes": [
                 {
-                    "titulo": "Limite máximo",
+                    "titulo": "História • Cena 2: Boletim de Todas as Unidades",
                     "paragrafos": [
-                        "Quando testamos <= 85 como condição normal, qualquer valor acima de 85 entra no else.",
+                        "A central quer imprimir um resumo para cada unidade cadastrada sem repetir código.",
+                        "ARIA orienta: 'A cada volta do for, a variável do laço aponta para um dicionário diferente.'",
                     ],
-                    "exemplo": 'temp = 90\nif temp <= 85:\n    print("NORMAL")\nelse:\n    print("ALTA")',
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "temperatura": 92},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 30,
-            "sucesso": "Alerta térmico calibrado! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if temperatura <= 85: com dois-pontos.",
-                'No else:, escreve print("SUPERAQUECIMENTO").',
-                "Verifica as letras maiúsculas da palavra SUPERAQUECIMENTO.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'rotas = [{"codigo": "R1", "status": "ok"}, {"codigo": "R2", "status": "ok"}]\nfor r in rotas:\n    print(f"Rota {r[\'codigo\']}: {r[\'status\']}")',
+                },
             ],
         },
     ],

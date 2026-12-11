@@ -1,91 +1,102 @@
 # -*- coding: utf-8 -*-
-"""Fase 35 - Contagem por Código de Setor."""
+"""Fase 35: Resumo de Turno e Expansão da Rede — Capítulo 35 da reconstrução."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _tem_logica_estruturada(arvore):
+    return any(isinstance(no, (ast.For, ast.While, ast.If, ast.FunctionDef)) for no in ast.walk(arvore))
+
+
+def _tem_colecao_ou_variavel(arvore):
+    return any(isinstance(no, (ast.List, ast.Dict, ast.Assign)) for no in ast.walk(arvore))
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if / elif / else para somar no contador do código correspondente."
-    if env.get("cod1") != 1 or env.get("cod2") != 2 or env.get("outros") != 0:
-        return "Com codigo = 2, cod2 deve subir para 2."
-    if saida.strip() != "1 2 0":
-        return "Exibe cod1, cod2 e outros com print(cod1, cod2, outros)."
+    if not _tem_logica_estruturada(arvore):
+        return "Use 'if', 'for', 'while' ou 'def' para estruturar o resumo do turno."
+    if not saida.strip():
+        return "Exiba o resumo no terminal usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if / elif / else para contabilizar o código."
-    if env.get("cod1") != 2 or env.get("cod2") != 1 or env.get("outros") != 1:
-        return "Com codigo = 9, outros deve ir para 1 mantendo cod1 = 2 e cod2 = 1."
-    if saida.strip() != "2 1 1":
-        return "Exibe cod1, cod2 e outros com print(cod1, cod2, outros)."
+    if not _tem_logica_estruturada(arvore) or not _tem_colecao_ou_variavel(arvore):
+        return "Combine variáveis/coleções com 'if', 'for', 'while' ou 'def' para encerrar a Fase 35."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if len(linhas) < 2:
+        return "Exiba pelo menos 2 linhas de resumo para concluir o Bloco 7."
     return None
 
 
 FASE = {
     "numero": 35,
-    "titulo": "Códigos de Rede",
-    "boas_vindas_aria": "Cada código identifica um tipo de ocorrência na rede. Vamos separar os totais com clareza.",
+    "titulo": "Resumo de Turno e Expansão da Rede",
+    "boas_vindas_aria": (
+        "Capítulo 35 — Setenta por Cento do Primeiro Setor: Chegamos à Fase 35! "
+        "Vamos consolidar múltiplas faixas, filtros, acumuladores e funções em "
+        "resumos claros da cidade."
+    ),
+    "regras_ast": [
+        ["Lógica em ação", "Use if, for, while ou def com variáveis ou coleções."],
+        ["Resumo visível", "Exiba a saída no terminal usando print(...)."],
+        ["Estilo autoral", "Monte sua história, seus dados e seus textos do seu jeito."],
+    ],
     "missoes": [
         {
-            "titulo": "Código 1 e Código 2",
-            "objetivo": "Com cod1 = 1, cod2 = 1, outros = 0 e codigo = 2: soma 1 em cod1 se codigo == 1, elif codigo == 2 soma 1 em cod2, else soma 1 em outros; exibe print(cod1, cod2, outros).",
+            "titulo": "Relatório de Turno da Rede",
+            "objetivo": "Estruture uma rotina com 'if', 'for', 'while' ou 'def' e exiba o relatório com print(...).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 170,
+            "sucesso": (
+                "Relatório de turno registrado! O Setor Zero avançou com "
+                "organização e clareza. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie uma lista ou variável e use for, if ou def para gerar o resumo.',
+                "Exiba com print(...) (pode usar f-strings).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Contadores por código",
+                    "titulo": "História • Cena 1: Consolidando o Turno",
                     "paragrafos": [
-                        "Cada código numérico incrementa apenas a sua respectiva variável.",
+                        "Ao fim do turno, a central reúne os sinais da rede para avaliar o avanço do setor.",
+                        "ARIA diz: 'Com poucos blocos bem organizados, você consegue montar relatórios claros.'",
                     ],
-                    "exemplo": "a = 0\nb = 0\no = 0\nc = 2\nif c == 1:\n    a += 1\nelif c == 2:\n    b += 1\nelse:\n    o += 1",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "cod1": 1,
-                "cod2": 1,
-                "outros": 0,
-                "codigo": 2,
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Código de rede apurado! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if codigo == 1:, elif codigo == 2: e else:.",
-                "Soma += 1 no contador correspondente a cada caso.",
-                "Exibe print(cod1, cod2, outros) ao final.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'etapas_ok = ["Energia", "Sensores", "Rotas"]\nfor item in etapas_ok:\n    print(f"Confirmado: {item}")',
+                },
             ],
         },
         {
-            "titulo": "Encaminhando para Outros",
-            "objetivo": "Com cod1 = 2, cod2 = 1, outros = 0 e codigo = 9: soma 1 em cod1 se codigo == 1, elif codigo == 2 soma 1 em cod2, else soma 1 em outros; exibe print(cod1, cod2, outros).",
+            "titulo": "Encerramento do Bloco 7",
+            "objetivo": "Crie uma solução exibindo pelo menos 2 linhas no terminal para fechar a Fase 35.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 190,
+            "sucesso": (
+                "Bloco 7 concluído! Você chegou à Fase 35 com múltiplas faixas, "
+                "filtros em cadastros, acumuladores condicionais e funções com "
+                "retorno. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Use variáveis/coleções junto com if, for, while ou def e gere pelo menos 2 linhas com print(...).",
+                "Conte o progresso do Setor Zero com as suas próprias palavras.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Tratando códigos fora de 1 e 2",
+                    "titulo": "História • Cena 2: Marco da Fase 35",
                     "paragrafos": [
-                        "Quando o código não é 1 nem 2, o bloco else: assume e soma em outros.",
+                        "A Fase 35 consolida mais uma etapa firme da reconstrução e aproxima o Setor Zero da fase 40.",
+                        "ARIA comemora: 'Cada fase concluída reforça sua confiança para programar além do jogo.'",
                     ],
-                    "exemplo": "c = 5\nif c == 1:\n    pass\nelif c == 2:\n    pass\nelse:\n    outros += 1",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "cod1": 2,
-                "cod2": 1,
-                "outros": 0,
-                "codigo": 9,
-            },
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Ocorrências classificadas no painel! Energia atual: {energia}.",
-            "dicas": [
-                "Testa codigo == 1 e codigo == 2 antes do else:.",
-                "No else:, faz outros += 1.",
-                "Mostra os três valores com print(cod1, cod2, outros).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'def balanco_35():\n    marco = 35\n    print(f"Fase {marco} concluída no Setor Zero")\n    print("Rede estável e pronta para o próximo bloco")\n\nbalanco_35()',
+                },
             ],
         },
     ],

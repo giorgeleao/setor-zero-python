@@ -1,79 +1,99 @@
 # -*- coding: utf-8 -*-
-"""Fase 25 - Itens Válidos e Descartados."""
+"""Fase 25: Despacho e Fila da Cidade — Capítulo 25 da reconstrução."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _tem_estrutura_combinada(arvore):
+    tem_colecao = any(isinstance(no, (ast.List, ast.Dict)) for no in ast.walk(arvore))
+    tem_fluxo = any(isinstance(no, (ast.For, ast.While, ast.If, ast.FunctionDef)) for no in ast.walk(arvore))
+    return tem_colecao and tem_fluxo
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if e else para contar pacotes válidos e descartados."
-    if env.get("validos") != 4 or env.get("descartados") != 1:
-        return "Com peso = 12 (entre 5 e 20), validos deve ir para 4 e descartados ficar em 1."
-    if saida.strip() != "4 1":
-        return "Exibe validos e descartados com print(validos, descartados)."
+    if not _tem_estrutura_combinada(arvore):
+        return "Combine uma estrutura de dados (lista ou dicionário) com controle de fluxo (for, while, if ou def)."
+    if not saida.strip():
+        return "Exiba o despacho ou o estado da fila no terminal usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if para somar apenas quando sinal > 0."
-    if env.get("soma_sinais") != 95:
-        return "Com soma_sinais = 70 e sinal = 25, soma_sinais deve chegar a 95."
-    if saida.strip() != "95":
-        return "Exibe soma_sinais com print(soma_sinais)."
+    if not _tem_estrutura_combinada(arvore):
+        return "Use uma lista ou dicionário junto com for, while, if ou def para fechar o despacho do Bloco 5."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if len(linhas) < 2:
+        return "Exiba pelo menos 2 linhas de relatório para concluir o capítulo."
     return None
 
 
 FASE = {
     "numero": 25,
-    "titulo": "Triagem de Dados",
-    "boas_vindas_aria": "Separar sinais válidos de ruídos mantém os relatórios da cidade limpos e confiáveis.",
+    "titulo": "Despacho e Fila da Cidade",
+    "boas_vindas_aria": (
+        "Capítulo 25 — Metade do Primeiro Setor: Chegamos à Fase 25! Agora "
+        "vamos coordenar filas e despachos combinando dados estruturados com "
+        "lógica para manter a cidade em movimento."
+    ),
+    "regras_ast": [
+        ["Dados + controle", "Combine lista ou dicionário com for, while, if ou def."],
+        ["Saída clara", "Mostre o andamento ou resumo do despacho com print(...)."],
+        ["Estilo próprio", "Monte a fila, as regras e os textos do seu jeito."],
+    ],
     "missoes": [
         {
-            "titulo": "Contagem de Pacotes",
-            "objetivo": "Com validos = 3, descartados = 1 e peso = 12: se peso >= 5 and peso <= 20 soma 1 em validos, senão soma 1 em descartados; exibe validos, descartados.",
+            "titulo": "Despacho da Fila de Chamados",
+            "objetivo": "Combine uma lista ou dicionário com for, while, if ou def para atender chamados e exibir.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 130,
+            "sucesso": (
+                "Chamados despachados! A central processou a fila com clareza e "
+                "autonomia. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie chamados = ["Luz", "Água", "Rede"] e percorra com for c in chamados: exibindo cada atendimento.',
+                "Você também pode usar if dentro do laço para destacar algum chamado específico.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Triagem por intervalo",
+                    "titulo": "História • Cena 1: A Fila de Atendimento",
                     "paragrafos": [
-                        "Apenas pacotes dentro da faixa aceitável aumentam o contador de válidos.",
+                        "Vários chamados chegaram ao painel central e precisam ser atendidos de forma organizada.",
+                        "ARIA explica: 'Estruturar os dados e aplicar uma regra de fluxo transforma uma lista em ação.'",
                     ],
-                    "exemplo": "ok = 0\nbad = 0\np = 10\nif p >= 5 and p <= 20:\n    ok += 1\nelse:\n    bad += 1\nprint(ok, bad)",
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "validos": 3, "descartados": 1, "peso": 12},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Triagem de pacotes concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if peso >= 5 and peso <= 20: com validos += 1.",
-                "No else:, escreve descartados += 1.",
-                "Mostra ambos com print(validos, descartados).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'pedidos = ["P1", "P2"]\nfor p in pedidos:\n    print(f"Atendendo {p}")',
+                },
             ],
         },
         {
-            "titulo": "Soma de Sinais Positivos",
-            "objetivo": "Com soma_sinais = 70 e sinal = 25: se sinal > 0 soma sinal em soma_sinais; exibe soma_sinais.",
+            "titulo": "Balanço da Metade do Setor 01",
+            "objetivo": "Crie uma solução combinando dados e lógica que exiba pelo menos 2 linhas no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 150,
+            "sucesso": (
+                "Bloco 5 concluído! Você alcançou a Fase 25 com cadastros, "
+                "buscas, tratamento de texto, ciclos e despachos. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Combine uma lista ou dicionário com for/if/def e gere pelo menos 2 linhas com print(...).",
+                "Conte o avanço da cidade do seu jeito para encerrar o bloco.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Soma condicional",
+                    "titulo": "História • Cena 2: Marco da Fase 25",
                     "paragrafos": [
-                        "Somar apenas quando a condição passa impede que leituras inválidas alterem o total.",
+                        "A metade do primeiro bloco de 50 fases foi alcançada. Os sistemas do Setor Zero estão cada vez mais integrados.",
+                        "ARIA comemora: 'Você está construindo base sólida para criar programas reais em Python.'",
                     ],
-                    "exemplo": "tot = 20\nv = 15\nif v > 0:\n    tot += v\nprint(tot)",
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "soma_sinais": 70, "sinal": 25},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Sinais positivos somados! Energia atual: {energia}.",
-            "dicas": [
-                "Escreve if sinal > 0: e dentro soma_sinais += sinal.",
-                "Fora do if, chama print(soma_sinais).",
-                "Confere o nome da variável soma_sinais.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'def fechar_turno():\n    resumo = {"setor": "Zero", "marco": 25}\n    print(f"Setor {resumo[\'setor\']} — marco {resumo[\'marco\']}")\n    print("Turno encerrado com sucesso")\n\nfechar_turno()',
+                },
             ],
         },
     ],

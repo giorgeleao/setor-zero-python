@@ -1,98 +1,114 @@
 # -*- coding: utf-8 -*-
-"""Fase 33 - Repetição com Sentinela de Parada."""
+"""Fase 33: Acumuladores Condicionais — Capítulo 33 da reconstrução."""
 import ast
 
 
-def _tem_while(arvore):
-    return any(isinstance(no, ast.While) for no in ast.walk(arvore))
+def _tem_for(arvore):
+    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
+
+
+def _tem_if(arvore):
+    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+
+
+def _tem_acumulador(arvore):
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.AugAssign) and isinstance(no.op, ast.Add):
+            return True
+        if isinstance(no, ast.Assign) and len(no.targets) == 1 and isinstance(no.targets[0], ast.Name):
+            if isinstance(no.value, ast.BinOp) and isinstance(no.value.op, ast.Add):
+                return True
+    return False
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_while(arvore):
-        return "Usa while para repetir enquanto valor != -1."
-    if env.get("soma") != 35 or env.get("qtd") != 2:
-        return "As leituras válidas antes de -1 somam 35 em 2 itens (soma = 35, qtd = 2)."
-    if saida.strip() != "35 2":
-        return "Exibe soma e qtd com print(soma, qtd)."
+    if not _tem_for(arvore) or not _tem_if(arvore):
+        return "Use 'for' e 'if' para somar apenas os valores que atendem à condição."
+    if not _tem_acumulador(arvore):
+        return "Acumule a soma usando += (ou var = var + ...) dentro do bloco."
+    if not saida.strip():
+        return "Exiba o total acumulado usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_while(arvore):
-        return "Usa while para ler até encontrar -1."
-    if env.get("total") != 50:
-        return "Com leituras [20, 30, -1], o total válido antes de -1 deve ser 50."
-    if saida.strip() != "50":
-        return "Exibe total com print(total)."
+    if not _tem_for(arvore) or not _tem_if(arvore):
+        return "Use 'for' e 'if' para acumular um subtotal ou total condicional."
+    if not _tem_acumulador(arvore):
+        return "Atualize a variável acumuladora com += ou soma."
+    if not saida.strip():
+        return "Exiba o valor acumulado no terminal com print(...)."
     return None
 
 
 FASE = {
     "numero": 33,
-    "titulo": "Parada por Sentinela",
-    "boas_vindas_aria": "Muitos sensores enviam uma sequência de números e usam -1 para avisar que terminaram.",
+    "titulo": "Acumuladores Condicionais",
+    "boas_vindas_aria": (
+        "Capítulo 33 — Somando Só o Que Importa: Às vezes não queremos somar "
+        "tudo de uma vez, mas apenas os valores que passam por uma regra. Vamos "
+        "juntar 'for', 'if' e acumulador!"
+    ),
+    "regras_ast": [
+        ["for + if + acumulador", "Some valores apenas quando a condição do if for atendida."],
+        ["Inicialização prévia", "Crie a variável acumuladora (ex.: total = 0) antes do laço."],
+        ["Saída com print(...)", "Mostre o resultado final fora do laço."],
+    ],
     "missoes": [
         {
-            "titulo": "Soma e Contagem até -1",
-            "objetivo": "Com soma = 0, qtd = 0 e a fila simulada leituras = [15, 20, -1] (usa proxima_leitura() para pegar o próximo item), soma os valores diferentes de -1, conta quantos são e exibe print(soma, qtd).",
+            "titulo": "Soma Condicional de Cargas",
+            "objetivo": "Use 'for', 'if' e um acumulador (+=) para somar valores que atendam à regra e exiba com print.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 160,
+            "sucesso": (
+                "Soma condicional concluída! A central contabilizou apenas o que "
+                "cumpriu o critério definido. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Comece com total_filtrado = 0 antes do laço for.",
+                "Dentro do if, faça total_filtrado += item e, fora do for, use print(total_filtrado).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Laço enquanto diferente de -1",
+                    "titulo": "História • Cena 1: Somando Apenas Leituras Válidas",
                     "paragrafos": [
-                        "Enquanto o valor lido for diferente de -1 (!= -1), adicionamos ao total e aumentamos o contador.",
-                        "Aqui, proxima_leitura() devolve o próximo número da sequência até chegar em -1.",
+                        "Um lote tem várias leituras, mas só as acima do limite devem entrar no total de energia útil.",
+                        "ARIA explica: 'Colocar o acumulador dentro do if faz ele somar seletivamente.'",
                     ],
-                    "exemplo": "tot = 0\nval = proxima_leitura()\nwhile val != -1:\n    tot += val\n    val = proxima_leitura()",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "soma": 0,
-                "qtd": 0,
-                "_fila": [15, 20, -1],
-                "proxima_leitura": lambda _s={"i": 0, "f": [15, 20, -1]}: (
-                    _s["f"][_s["i"]]
-                    if _s["i"] < len(_s["f"]) and not _s.update({"i": _s["i"] + 1})
-                    else -1
-                ),
-            },
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Leitura encerrada corretamente no -1! Energia atual: {energia}.",
-            "dicas": [
-                "Chama valor = proxima_leitura() antes do while e também no final de cada volta dentro do while.",
-                "Dentro do while valor != -1:, faz soma += valor e qtd += 1.",
-                "Fora do while, exibe print(soma, qtd).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": "valores = [10, 50, 20, 70]\ntotal_util = 0\nfor v in valores:\n    if v >= 50:\n        total_util += v\nprint(total_util)",
+                },
             ],
         },
         {
-            "titulo": "Total até o Sinal de Fim",
-            "objetivo": "Com total = 0 e proxima_leitura() fornecendo [20, 30, -1], acumula os valores diferentes de -1 em total e exibe print(total).",
+            "titulo": "Balanço Seletivo do Setor",
+            "objetivo": "Use 'for', 'if' e acumulador para calcular outro total condicional e exiba no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 165,
+            "sucesso": (
+                "Balanço seletivo salvo! O painel registrou o total calculado "
+                "com precisão. Energia atual: {energia}."
+            ),
+            "dicas": [
+                "Escolha uma lista e uma condição com if, acumulando em uma variável numérica.",
+                "Exiba o total final com print(...) (pode usar f-string).",
+            ],
             "secoes": [
                 {
-                    "titulo": "Atualizando a leitura a cada volta",
+                    "titulo": "História • Cena 2: Fechando o Subtotal do Turno",
                     "paragrafos": [
-                        "Se não pedirmos a próxima leitura dentro do while, o laço repete o mesmo valor.",
+                        "A central precisa somar os aportes de um grupo específico para fechar o balanço do turno.",
+                        "ARIA diz: 'Esse padrão é essencial em relatórios, filtros e automações.'",
                     ],
-                    "exemplo": "s = 0\nx = proxima_leitura()\nwhile x != -1:\n    s += x\n    x = proxima_leitura()\nprint(s)",
-                }
-            ],
-            "inicial": lambda ctx: {
-                "energia": ctx["energia"],
-                "total": 0,
-                "proxima_leitura": lambda _s={"i": 0, "f": [20, 30, -1]}: (
-                    _s["f"][_s["i"]]
-                    if _s["i"] < len(_s["f"]) and not _s.update({"i": _s["i"] + 1})
-                    else -1
-                ),
-            },
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Total acumulado até a parada! Energia atual: {energia}.",
-            "dicas": [
-                "Lê valor = proxima_leitura() antes do while valor != -1:.",
-                "Dentro do while, soma total += valor e lê valor = proxima_leitura().",
-                "Fora do while, exibe print(total).",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'aportes = [15, 35, 25, 40]\nsubtotal = 0\nfor a in aportes:\n    if a > 20:\n        subtotal += a\nprint(f"Subtotal selecionado: {subtotal}")',
+                },
             ],
         },
     ],

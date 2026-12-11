@@ -1,77 +1,97 @@
 # -*- coding: utf-8 -*-
-"""Fase 24 - Três Opções de Escolha."""
+"""Fase 24: Contagem Regressiva e Controle de Ciclos — Capítulo 24 da reconstrução."""
 import ast
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _tem_laco(arvore):
+    return any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if / elif / else para somar no contador correspondente."
-    if env.get("c1") != 1 or env.get("c2") != 2 or env.get("c3") != 1:
-        return "Com escolha = 2, c2 deve ir para 2 mantendo c1 = 1 e c3 = 1."
-    if saida.strip() != "1 2 1":
-        return "Exibe c1, c2 e c3 com print(c1, c2, c3)."
+    if not _tem_laco(arvore):
+        return "Use um laço ('while' ou 'for') para executar a contagem regressiva."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if len(linhas) < 2:
+        return "Exiba pelo menos 2 linhas durante a contagem para acompanhar os passos."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Usa if / elif / else para identificar a rota."
-    if saida.strip() != "ROTA LESTE":
-        return "Com rota = 3, a saída deve ser ROTA LESTE."
+    if not _tem_laco(arvore):
+        return "Use um laço ('while' ou 'for') para controlar as rodadas do ciclo."
+    if not saida.strip():
+        return "Exiba mensagens ou contadores do ciclo no terminal usando print(...)."
     return None
 
 
 FASE = {
     "numero": 24,
-    "titulo": "Rotas e Escolhas",
-    "boas_vindas_aria": "Quando há três caminhos possíveis, if, elif e else organizam cada resposta sem confusão.",
+    "titulo": "Contagem Regressiva e Controle de Ciclos",
+    "boas_vindas_aria": (
+        "Capítulo 24 — Preparando a Ignição: Antes de ativar grandes sistemas "
+        "da cidade, precisamos de contagens regressivas e ciclos bem controlados "
+        "para que tudo entre em sincronia!"
+    ),
+    "regras_ast": [
+        ["Laço for ou while", "Use um laço de repetição para conduzir os passos do ciclo."],
+        ["Condição ou intervalo claro", "Garanta que o ciclo avance e termine sem travar."],
+        ["Mensagens livres", "Crie suas próprias falas de contagem e ativação."],
+    ],
     "missoes": [
         {
-            "titulo": "Três Contadores",
-            "objetivo": "Com c1 = 1, c2 = 1, c3 = 1 e escolha = 2: soma 1 em c1 se escolha == 1, elif escolha == 2 soma 1 em c2, else soma 1 em c3; exibe c1, c2, c3.",
+            "titulo": "Contagem Regressiva da Turbina",
+            "objetivo": "Use 'while' ou 'for' para fazer uma contagem regressiva e exibir os passos com print(...).",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m1,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 125,
+            "sucesso": (
+                "Contagem concluída! A turbina entrou no ciclo programado com "
+                "segurança. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Com while: comece com contagem = 3, use while contagem > 0:, exiba e faça contagem -= 1.',
+                "Com for: você também pode usar range(3, 0, -1) para contar de 3 até 1.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Encadeando if, elif e else",
+                    "titulo": "História • Cena 1: Sequência de Partida",
                     "paragrafos": [
-                        "Apenas o bloco cuja condição for verdadeira será executado.",
+                        "A turbina principal exige uma contagem regressiva antes de abrir o fluxo de energia.",
+                        "ARIA acompanha: 'Em contagem regressiva, o valor diminui até chegar ao ponto de parada.'",
                     ],
-                    "exemplo": "a = 0\nb = 0\nc = 0\nop = 1\nif op == 1:\n    a += 1\nelif op == 2:\n    b += 1\nelse:\n    c += 1\nprint(a, b, c)",
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "c1": 1, "c2": 1, "c3": 1, "escolha": 2},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Contadores das três opções atualizados! Energia atual: {energia}.",
-            "dicas": [
-                "Usa if escolha == 1: para c1 += 1.",
-                "Usa elif escolha == 2: para c2 += 1 e else: para c3 += 1.",
-                "Exibe print(c1, c2, c3) ao final.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'tempo = 3\nwhile tempo > 0:\n    print(f"Faltam {tempo}")\n    tempo -= 1',
+                },
             ],
         },
         {
-            "titulo": "Direção da Rota",
-            "objetivo": 'Com rota = 3: se rota == 1 exibe "ROTA NORTE", elif rota == 2 exibe "ROTA SUL", else exibe "ROTA LESTE".',
+            "titulo": "Ciclo de Tentativas de Sincronia",
+            "objetivo": "Use 'while' ou 'for' para simular tentativas de sincronia e exiba o resultado no terminal.",
+            "inicial": lambda ctx: {},
+            "verificar": _verificar_m2,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 130,
+            "sucesso": (
+                "Sincronia estabelecida! Os ciclos rodaram de forma previsível e "
+                "limpa. Energia atual: {energia}."
+            ),
+            "dicas": [
+                'Crie tentativa = 1 e use while tentativa <= 3: exibindo o progresso e somando tentativa += 1.',
+                "Você pode encerrar com uma mensagem final fora do laço.",
+            ],
             "secoes": [
                 {
-                    "titulo": "Mensagens por código",
+                    "titulo": "História • Cena 2: Alinhando os Relógios da Rede",
                     "paragrafos": [
-                        "Cada código numérico corresponde a uma direção diferente.",
+                        "Os relógios internos dos setores precisam alinhar seus pulsos antes de encerrar o turno.",
+                        "ARIA diz: 'Controlar o número de ciclos evita repetições desnecessárias.'",
                     ],
-                    "exemplo": 'r = 2\nif r == 1:\n    print("A")\nelif r == 2:\n    print("B")\nelse:\n    print("C")',
-                }
-            ],
-            "inicial": lambda ctx: {"energia": ctx["energia"], "rota": 3},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini["energia"] + 40,
-            "sucesso": "Rota definida no sistema viário! Energia atual: {energia}.",
-            "dicas": [
-                'Testa rota == 1 e rota == 2 com if e elif.',
-                'No else:, exibe "ROTA LESTE".',
-                "Confere a escrita exata de ROTA LESTE.",
+                },
+                {
+                    "titulo": "Exemplo sem spoiler",
+                    "exemplo": 'ciclo = 1\nwhile ciclo <= 2:\n    print(f"Alinhando pulso {ciclo}")\n    ciclo += 1\nprint("Relógios alinhados")',
+                },
             ],
         },
     ],
