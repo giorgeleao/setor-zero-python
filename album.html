@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Setor Zero — Álbum de Setores & Conquistas</title>
+<title>Setor Zero — Álbum de Cidades Finalizadas</title>
 <style>
 :root{
   --fundo:#070a14;
@@ -12,6 +12,7 @@
   --ciano:#25e2ff;
   --ouro:#f4b740;
   --verde:#4ce89a;
+  --rosa:#ff2bd6;
   --texto:#eef4ff;
   --suave:#9cb0cf;
 }
@@ -20,9 +21,9 @@ html,body{
   min-height:100%;
   margin:0;
   background:
-    radial-gradient(circle at 20% 10%,rgba(37,226,255,.09),transparent 42%),
-    radial-gradient(circle at 80% 15%,rgba(244,183,64,.09),transparent 40%),
-    linear-gradient(180deg,#070b16 0%,#090f1e 55%,#060912 100%);
+    radial-gradient(circle at 20% 10%,color-mix(in srgb, var(--ciano) 12%, transparent),transparent 42%),
+    radial-gradient(circle at 80% 15%,color-mix(in srgb, var(--ouro) 12%, transparent),transparent 40%),
+    linear-gradient(180deg,var(--fundo) 0%,var(--painel) 58%,var(--fundo) 100%);
   color:var(--texto);
   font-family:"Segoe UI",Arial,sans-serif;
 }
@@ -35,7 +36,6 @@ html,body{
   gap:14px;
 }
 
-/* Cabeçalho */
 .topo{
   display:flex;
   align-items:center;
@@ -43,7 +43,7 @@ html,body{
   gap:14px;
   flex-wrap:wrap;
   padding-bottom:10px;
-  border-bottom:1px solid #1b2944;
+  border-bottom:1px solid var(--borda);
 }
 .marca h1{
   margin:0;
@@ -65,9 +65,9 @@ html,body{
   flex-wrap:wrap;
 }
 .btn{
-  background:#121b30;
+  background:var(--painel);
   color:var(--texto);
-  border:1px solid #2b426b;
+  border:1px solid var(--borda);
   border-radius:8px;
   padding:7px 12px;
   font-size:.78rem;
@@ -93,8 +93,8 @@ html,body{
   display:inline-flex;
   align-items:center;
   gap:7px;
-  background:#121b30;
-  border:1px solid #2b426b;
+  background:var(--painel);
+  border:1px solid var(--borda);
   border-radius:8px;
   padding:6px 10px;
   font-size:.76rem;
@@ -103,10 +103,9 @@ html,body{
 .vol_box input[type="range"]{width:84px;accent-color:var(--ciano);cursor:pointer}
 .vol_box b{color:var(--texto);min-width:34px;text-align:right}
 
-/* Banner do Álbum */
 .banner_album{
-  background:linear-gradient(180deg,#11192e 0%,#0b1222 100%);
-  border:1.5px solid rgba(244,183,64,.45);
+  background:linear-gradient(180deg,var(--painel) 0%,var(--fundo) 100%);
+  border:1.5px solid color-mix(in srgb, var(--ouro) 55%, transparent);
   border-radius:14px;
   padding:14px 18px;
   display:flex;
@@ -119,9 +118,6 @@ html,body{
   margin:0;
   font-size:1.1rem;
   color:var(--ouro);
-  display:flex;
-  align-items:center;
-  gap:8px;
 }
 .banner_esq p{
   margin:4px 0 0;
@@ -144,7 +140,6 @@ html,body{
   font-weight:800;
 }
 
-/* Faixa de celebração ao conquistar carta */
 .banner_parabens{
   background:linear-gradient(90deg,rgba(76,232,154,.16),rgba(244,183,64,.18),rgba(37,226,255,.16));
   border:1.5px solid var(--verde);
@@ -161,29 +156,27 @@ html,body{
 .banner_parabens strong{color:var(--verde);font-size:.95rem;display:block}
 .banner_parabens span{color:var(--texto);font-size:.84rem}
 
-/* Grade de figurinhas / cartas */
 .grade_cartas{
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
   gap:14px;
 }
 .carta{
-  background:linear-gradient(180deg,#0f172a 0%,#0a101d 100%);
-  border:1.5px solid #20314e;
+  background:linear-gradient(180deg,var(--painel) 0%,var(--fundo) 100%);
+  border:1.5px solid var(--borda);
   border-radius:14px;
   padding:12px;
   display:flex;
   flex-direction:column;
   justify-content:space-between;
   gap:10px;
-  min-height:224px;
+  min-height:232px;
   transition:transform .16s,border-color .16s,box-shadow .16s;
 }
-.carta:hover{transform:translateY(-2px);border-color:#35507d}
+.carta:hover{transform:translateY(-2px);border-color:var(--ciano)}
 .carta.conquistada{
   border-color:var(--ouro);
   box-shadow:0 0 22px rgba(244,183,64,.22);
-  background:linear-gradient(180deg,#162038 0%,#0e1628 100%);
 }
 .carta_topo{
   display:flex;
@@ -197,9 +190,9 @@ html,body{
   letter-spacing:1px;
   padding:3px 9px;
   border-radius:999px;
-  border:1px solid rgba(37,226,255,.45);
+  border:1px solid color-mix(in srgb, var(--ciano) 55%, transparent);
   color:var(--ciano);
-  background:rgba(37,226,255,.08);
+  background:color-mix(in srgb, var(--ciano) 10%, transparent);
 }
 .carta.conquistada .tag_setor{
   border-color:var(--ouro);
@@ -213,10 +206,10 @@ html,body{
 }
 
 .moldura_figurinha{
-  height:92px;
+  height:96px;
   border-radius:10px;
-  border:1.5px dashed #2b3f63;
-  background:#080d18;
+  border:1.5px dashed var(--borda);
+  background:var(--fundo);
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -253,8 +246,8 @@ html,body{
   font-weight:800;
   letter-spacing:1.2px;
   color:var(--suave);
-  background:#121b30;
-  border:1px solid #283b5c;
+  background:var(--painel);
+  border:1px solid var(--borda);
   border-radius:999px;
   padding:2px 9px;
 }
@@ -266,12 +259,12 @@ html,body{
 
 .carta_info h3{
   margin:0;
-  font-size:.92rem;
+  font-size:.9rem;
   color:var(--texto);
 }
 .carta_info p{
   margin:4px 0 0;
-  font-size:.75rem;
+  font-size:.74rem;
   line-height:1.35;
   color:var(--suave);
 }
@@ -281,7 +274,7 @@ html,body{
   justify-content:space-between;
   gap:6px;
   padding-top:6px;
-  border-top:1px solid #18253d;
+  border-top:1px solid var(--borda);
   font-size:.73rem;
 }
 .prog_txt{color:var(--suave);font-weight:600}
@@ -313,7 +306,7 @@ html,body{
   <header class="topo">
     <div class="marca">
       <h1>SETOR ZERO</h1>
-      <span>EXPANSÃO A CADA 50 FASES • PYTHON DO ZERO</span>
+      <span>FIGURINHA DE CADA CICLO = CIDADE FINALIZADA (A CADA 50 FASES)</span>
     </div>
     <div class="acoes">
       <button id="btn_musica" class="btn" type="button">Música: Ligada</button>
@@ -330,18 +323,18 @@ html,body{
 
   <section class="banner_album">
     <div class="banner_esq">
-      <h2>Álbum de Setores & Conquistas</h2>
-      <p>Cada 50 fases concluídas libera o registro visual do setor correspondente na rede.</p>
+      <h2>Álbum de Cidades Finalizadas</h2>
+      <p>Ao concluir todas as 50 fases de um ciclo (50, 100, 150... até 500+), você conquista a figurinha daquela cidade finalizada e avança para uma cidade com nova identidade visual.</p>
     </div>
     <div class="banner_dir">
-      <span id="contador_setores" class="pilula_contador">Setores desbloqueados: 0 de 10</span>
+      <span id="contador_setores" class="pilula_contador">Cidades finalizadas: 0 de 10</span>
       <a id="btn_voltar_trilha" class="btn voltar" href="/trilha">← Voltar para a Trilha</a>
     </div>
   </section>
 
   <section id="banner_parabens" class="banner_parabens oculto" role="status">
     <div>
-      <strong id="parabens_titulo">PARABÉNS! NOVA CARTA DESBLOQUEADA!</strong>
+      <strong id="parabens_titulo">PARABÉNS! NOVA FIGURINHA DE CIDADE CONQUISTADA!</strong>
       <span id="parabens_texto"></span>
     </div>
     <button id="btn_fechar_parabens" class="btn" type="button">Continuar explorando</button>
@@ -365,7 +358,6 @@ let audioCtx = null;
 let timerMusicaAlbum = null;
 let passoAlbum = 0;
 
-/* Música exclusiva do Álbum: tema galáctico de galeria/troféus */
 const ACORDES_ALBUM = [
   [130.81, 261.63, 329.63, 392.00, 493.88],
   [146.83, 293.66, 349.23, 440.00, 523.25],
@@ -427,16 +419,11 @@ function atualizarMusicaAlbum(){
   }, {once: false, passive: true});
 });
 
-/* Música animada de comemoração ao conquistar figurinha */
 function tocarMusicaComemoracao(){
   if(volumeGeral <= 0) return;
   const notas = [
-    [523.25, 0.14, 0.00],
-    [659.25, 0.14, 0.12],
-    [783.99, 0.14, 0.24],
-    [1046.50, 0.28, 0.36],
-    [880.00, 0.14, 0.66],
-    [1046.50, 0.45, 0.80]
+    [523.25, 0.14, 0.00], [659.25, 0.14, 0.12], [783.99, 0.14, 0.24],
+    [1046.50, 0.28, 0.36], [880.00, 0.14, 0.66], [1046.50, 0.45, 0.80]
   ];
   notas.forEach(([f, d, a]) => {
     tocarNota(f, d, "triangle", 0.055, a);
@@ -444,11 +431,7 @@ function tocarMusicaComemoracao(){
   });
 }
 
-function somClique(){
-  if(!efeitosAtivos || volumeGeral <= 0) return;
-  tocarNota(659.25, 0.08, "sine", 0.04, 0);
-}
-
+function somClique(){ if(efeitosAtivos && volumeGeral > 0) tocarNota(659.25, 0.08, "sine", 0.04, 0); }
 function somVoltar(){
   if(!efeitosAtivos || volumeGeral <= 0) return;
   tocarNota(523.25, 0.09, "triangle", 0.04, 0);
@@ -470,60 +453,65 @@ function atualizarControlesAudio(){
 }
 
 $("btn_musica").onclick = () => {
-  musicaAtiva = !musicaAtiva;
-  salvarAudio();
-  atualizarControlesAudio();
-  atualizarMusicaAlbum();
+  musicaAtiva = !musicaAtiva; salvarAudio(); atualizarControlesAudio(); atualizarMusicaAlbum();
   if(musicaAtiva) somClique();
 };
 $("btn_efeitos").onclick = () => {
-  efeitosAtivos = !efeitosAtivos;
-  salvarAudio();
-  atualizarControlesAudio();
+  efeitosAtivos = !efeitosAtivos; salvarAudio(); atualizarControlesAudio();
   if(efeitosAtivos) somClique();
 };
 $("ctrl_vol").addEventListener("input", e => {
   volumeGeral = Math.max(0, Math.min(100, Number(e.target.value) || 0)) / 100;
-  salvarAudio();
-  atualizarControlesAudio();
-  atualizarMusicaAlbum();
+  salvarAudio(); atualizarControlesAudio(); atualizarMusicaAlbum();
 });
 $("btn_tocar_fanfarra").onclick = tocarMusicaComemoracao;
 $("btn_voltar_trilha").onclick = somVoltar;
 atualizarControlesAudio();
 
-/* Ilustração miniatura da cidade concluída dentro da figurinha */
-function desenharMiniCidade(canvas, numeroSetor){
+function aplicarPaletaCiclo(ciclo){
+  if(!ciclo || !ciclo.paleta) return;
+  const r = document.documentElement.style;
+  Object.entries(ciclo.paleta).forEach(([k, v]) => r.setProperty("--" + k, v));
+}
+
+function desenharMiniCidade(canvas, carta){
   const c = canvas.getContext("2d");
   const w = canvas.width, h = canvas.height;
-  const paletas = [
-    ["#0c1d36", "#25e2ff", "#ff4fd8"],
-    ["#0d2630", "#4ce89a", "#25e2ff"],
-    ["#241630", "#f4b740", "#ff6be0"],
-    ["#0f2924", "#5dff9b", "#ffd36b"]
-  ];
-  const pal = paletas[(numeroSetor - 1) % paletas.length];
+  const pal = carta.paleta || {};
+  const corFundo = pal.fundo || "#0c1d36";
+  const corDestaque = pal.ciano || "#25e2ff";
+  const corSecundaria = pal.ouro || "#f4b740";
+  const corLuz = pal.verde || "#4ce89a";
+
   const g = c.createLinearGradient(0, 0, 0, h);
-  g.addColorStop(0, pal[0]);
-  g.addColorStop(1, "#060913");
+  g.addColorStop(0, corFundo);
+  g.addColorStop(1, "#050811");
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
 
+  // Horizonte e skyline da cidade finalizada
+  c.strokeStyle = corDestaque;
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(0, h - 10);
+  c.lineTo(w, h - 10);
+  c.stroke();
+
   for(let i = 0; i < 9; i++){
-    const bw = 18 + (i % 3) * 6;
-    const bh = 28 + ((i * 17 + numeroSetor * 11) % 44);
-    const bx = 10 + i * 26;
-    const by = h - bh - 6;
-    c.fillStyle = i % 2 === 0 ? "#162647" : "#1d3159";
+    const bw = 18 + (i % 3) * 5;
+    const bh = 28 + ((i * 17 + (carta.numero || 1) * 11) % 42);
+    const bx = 8 + i * 26;
+    const by = h - bh - 10;
+    c.fillStyle = pal.painel || "#162647";
     c.fillRect(bx, by, bw, bh);
-    c.strokeStyle = pal[1];
+    c.strokeStyle = i % 3 === 0 ? corSecundaria : corDestaque;
     c.lineWidth = 1;
     c.strokeRect(bx, by, bw, bh);
 
-    c.fillStyle = i % 2 === 0 ? pal[1] : pal[2];
-    for(let wy = by + 5; wy < h - 12; wy += 7){
+    c.fillStyle = i % 2 === 0 ? corDestaque : corLuz;
+    for(let wy = by + 5; wy < h - 15; wy += 7){
       c.fillRect(bx + 4, wy, 3, 3);
-      if(bw > 20) c.fillRect(bx + 11, wy, 3, 3);
+      if(bw > 19) c.fillRect(bx + 11, wy, 3, 3);
     }
   }
 }
@@ -540,11 +528,12 @@ async function chamar(rota, corpo){
 }
 
 function renderizarAlbum(d){
+  aplicarPaletaCiclo(d.ciclo_atual);
   const album = d.album || {total_setores: 10, desbloqueadas_qtd: 0, cartas: []};
-  $("contador_setores").textContent = `Setores desbloqueados: ${album.desbloqueadas_qtd} de ${album.total_setores}`;
+  $("contador_setores").textContent = `Cidades finalizadas: ${album.desbloqueadas_qtd} de ${album.total_setores}`;
 
   if(album.celebracao_pendente){
-    $("parabens_titulo").textContent = `PARABÉNS! ${album.celebracao_pendente.codigo} CONQUISTADO!`;
+    $("parabens_titulo").textContent = `PARABÉNS! ${album.celebracao_pendente.codigo} FINALIZADO!`;
     $("parabens_texto").textContent = album.celebracao_pendente.mensagem;
     $("banner_parabens").classList.remove("oculto");
     tocarMusicaComemoracao();
@@ -579,15 +568,15 @@ function renderizarAlbum(d){
       const cv = document.createElement("canvas");
       cv.className = "canvas_carta";
       cv.width = 240;
-      cv.height = 92;
-      desenharMiniCidade(cv, carta.numero);
+      cv.height = 96;
+      desenharMiniCidade(cv, carta);
       moldura.appendChild(cv);
     }else{
       const cad = document.createElement("div");
       cad.className = "cadeado";
       const selo = document.createElement("span");
       selo.className = "selo_aberto";
-      selo.textContent = "EM ABERTO";
+      selo.textContent = "CIDADE INCOMPLETA";
       moldura.append(cad, selo);
     }
 
@@ -606,7 +595,7 @@ function renderizarAlbum(d){
     prog.textContent = `${carta.fases_concluidas_setor} / ${carta.total_fases_setor} fases`;
     const faltam = document.createElement("span");
     faltam.className = "selo_faltam";
-    faltam.textContent = carta.desbloqueada ? "Conquistada" : `Faltam ${carta.fases_faltando}`;
+    faltam.textContent = carta.desbloqueada ? "Figurinha Conquistada" : `Faltam ${carta.fases_faltando}`;
     rodape.append(prog, faltam);
 
     card.append(topo, moldura, info, rodape);

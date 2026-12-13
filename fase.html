@@ -13,6 +13,7 @@
   --rosa:#ff2bd6;
   --verde:#5dff9b;
   --ambar:#ffb23f;
+  --ouro:#f4b740;
   --texto:#f2f0ff;
   --texto-suave:#c9c5eb;
 }
@@ -39,7 +40,7 @@ html,body{
 #mapa{
   position:relative;
   min-height:0;
-  background:#05030d;
+  background:var(--fundo);
 }
 #cidade{
   position:absolute;
@@ -52,26 +53,32 @@ html,body{
   position:absolute;
   top:10px;
   left:10px;
-  width:244px;
-  background:#14102be8;
+  width:254px;
+  background:color-mix(in srgb, var(--painel) 92%, black);
   border:1px solid var(--ciano);
   border-radius:8px;
   padding:8px 10px;
   font-size:.82rem;
-  box-shadow:0 0 12px #19f0ff44;
+  box-shadow:0 0 12px color-mix(in srgb, var(--ciano) 28%, transparent);
   z-index:2;
 }
 .hud .titulo{
   color:var(--ciano);
   font-weight:700;
-  letter-spacing:1.8px;
+  letter-spacing:1.6px;
   margin-bottom:2px;
 }
 .hud .sub_setor{
   font-size:.71rem;
-  color:#ff8ae8;
-  letter-spacing:.8px;
+  color:var(--ouro);
+  letter-spacing:.6px;
+  margin-bottom:3px;
+}
+.hud .sub_logica{
+  font-size:.7rem;
+  color:var(--verde);
   margin-bottom:5px;
+  line-height:1.25;
 }
 .linha{
   display:flex;
@@ -81,7 +88,7 @@ html,body{
 .linha b{color:var(--ciano)}
 .barra{
   height:6px;
-  background:#05030d;
+  background:var(--fundo);
   border:1px solid var(--borda);
   margin:3px 0 5px;
 }
@@ -95,7 +102,7 @@ html,body{
   display:flex;
   flex-wrap:wrap;
   gap:4px;
-  max-height:66px;
+  max-height:62px;
   overflow-y:auto;
 }
 #lista span{
@@ -120,7 +127,7 @@ html,body{
   z-index:2;
 }
 .chip_nav{
-  background:#14102be8;
+  background:color-mix(in srgb, var(--painel) 92%, black);
   border:1px solid var(--rosa);
   color:#ff8ae8;
   border-radius:8px;
@@ -131,18 +138,17 @@ html,body{
   text-decoration:none;
 }
 .chip_nav.album_chip{
-  border-color:var(--ambar);
-  color:#ffd584;
+  border-color:var(--ouro);
+  color:var(--ouro);
 }
 
-/* Barra da ARIA */
 #aria{
   height:152px;
   display:flex;
   align-items:flex-end;
   gap:16px;
   padding:8px 16px;
-  background:#0e0b22;
+  background:var(--painel);
   border-top:2px solid var(--borda);
   position:relative;
   z-index:15;
@@ -152,9 +158,9 @@ html,body{
   height:112px;
   flex:none;
   border-radius:10px;
-  border:1px solid #3f318c;
-  background:#090617;
-  box-shadow:0 0 14px #19f0ff22;
+  border:1px solid var(--borda);
+  background:var(--fundo);
+  box-shadow:0 0 14px color-mix(in srgb, var(--ciano) 18%, transparent);
   animation:flutua 3s ease-in-out infinite;
 }
 #avatar.fala{animation:fala .35s ease-in-out 4}
@@ -178,7 +184,7 @@ html,body{
 #balao{
   max-height:128px;
   overflow:auto;
-  background:#1d1640;
+  background:var(--fundo);
   border:2px solid var(--ciano);
   border-radius:10px;
   padding:10px 14px;
@@ -187,14 +193,13 @@ html,body{
   color:var(--texto);
 }
 #balao b{
-  color:#ff8ae8;
+  color:var(--ouro);
   display:block;
   font-size:.75rem;
   letter-spacing:1px;
   margin-bottom:2px;
 }
 
-/* Lateral direita */
 #lateral{
   display:flex;
   flex-direction:column;
@@ -215,7 +220,7 @@ html,body{
 .lateral_topo h2{
   margin:0;
   font-size:.8rem;
-  color:#ff8ae8;
+  color:var(--ouro);
   text-transform:uppercase;
   letter-spacing:1px;
 }
@@ -229,15 +234,15 @@ html,body{
   max-height:48vh;
   overflow-y:auto;
   padding:10px 12px;
-  background:#191338;
+  background:var(--fundo);
   border-bottom:2px solid var(--ciano);
 }
 #painel_info.oculto{display:none}
 #painel_info h3{margin:0 0 6px;color:var(--ciano);font-size:.95rem}
-#painel_info h4{margin:10px 0 3px;color:#ff8ae8;font-size:.77rem;text-transform:uppercase;letter-spacing:1px}
+#painel_info h4{margin:10px 0 3px;color:var(--ouro);font-size:.77rem;text-transform:uppercase;letter-spacing:1px}
 #painel_info p{margin:3px 0;font-size:.83rem;line-height:1.42;color:var(--texto)}
 #painel_info p.destaque_missao{
-  background:#0e0b22;
+  background:var(--painel);
   border-left:3px solid var(--verde);
   padding:6px 8px;
   border-radius:4px;
@@ -249,11 +254,11 @@ html,body{
 #painel_info dd{margin:0 0 0 10px;font-size:.8rem;line-height:1.36;color:var(--texto-suave)}
 #painel_info pre{
   margin:5px 0;
-  background:#05040d;
-  border:1px solid #3c2f87;
+  background:var(--fundo);
+  border:1px solid var(--borda);
   border-radius:6px;
   padding:7px 9px;
-  color:#9df7ff;
+  color:var(--ciano);
   font:12.5px Consolas,monospace;
   white-space:pre-wrap;
 }
@@ -277,7 +282,7 @@ html,body{
   line-height:1.38;
   white-space:pre-wrap;
   border-left:4px solid var(--ciano);
-  background:#1d1640;
+  background:var(--fundo);
   color:var(--texto);
 }
 .msg b{
@@ -287,7 +292,7 @@ html,body{
   margin-bottom:3px;
   color:var(--ciano);
 }
-.msg.voce{border-color:#8a87d6;font-family:Consolas,monospace;background:#0e0b22;color:#e4e2ff}
+.msg.voce{border-color:#8a87d6;font-family:Consolas,monospace;color:#e4e2ff}
 .msg.voce b{color:#b6b3ff}
 .msg.saida{border-color:var(--verde);font-family:Consolas,monospace;background:#0d3023;color:#e7fff3}
 .msg.saida b{color:var(--verde)}
@@ -298,19 +303,18 @@ html,body{
 .msg.erro{border:2px solid #ff4d6d;background:#421224;color:#ffe6eb}
 .msg.erro b{color:#ff9eb0}
 
-/* Terminal */
 #editor{
   flex:none;
   padding:8px 10px 10px;
   border-top:2px solid var(--borda);
-  background:#090716;
+  background:var(--fundo);
 }
 .terminal_barra{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  background:#14102b;
-  border:1px solid #2e2368;
+  background:var(--painel);
+  border:1px solid var(--borda);
   border-bottom:0;
   border-radius:8px 8px 0 0;
   padding:5px 10px;
@@ -321,18 +325,18 @@ html,body{
 .terminal_pontos i:nth-child(2){background:#ffbd2e}
 .terminal_pontos i:nth-child(3){background:#27c93f}
 .terminal_titulo{font:700 11px Consolas,monospace;color:var(--ciano);letter-spacing:1px}
-.terminal_atalho{font:11px Consolas,monospace;color:#9a96c9}
+.terminal_atalho{font:11px Consolas,monospace;color:var(--texto-suave)}
 .terminal_corpo{
   display:flex;
   background:#04030b;
   border:1px solid var(--ciano);
   border-radius:0 0 8px 8px;
-  box-shadow:inset 0 0 14px #19f0ff14;
+  box-shadow:inset 0 0 14px color-mix(in srgb, var(--ciano) 12%, transparent);
 }
 .terminal_prompt{
   padding:7px 0 7px 9px;
   font:700 13.5px/1.4 Consolas,monospace;
-  color:#ff8ae8;
+  color:var(--ouro);
   user-select:none;
   white-space:pre;
 }
@@ -376,12 +380,11 @@ html,body{
   text-decoration:none;
 }
 .btn.mini{padding:4px 8px;font-size:.7rem}
-.btn.sec{background:#191338;color:var(--ciano);border:1px solid var(--ciano)}
+.btn.sec{background:var(--painel);color:var(--ciano);border:1px solid var(--ciano)}
 .btn.aviso{background:#2b1022;color:#ff8ae8;border:1px solid #ff5cd6}
 .btn.verde_btn{background:var(--verde);color:#04180d}
 .btn:disabled{opacity:.42;cursor:default}
 
-/* Card central da ARIA ao concluir fase */
 #conclusao_fase{
   position:fixed;
   inset:0 0 152px 0;
@@ -394,13 +397,13 @@ html,body{
 }
 #conclusao_fase.oculto{display:none}
 .cartao_conclusao{
-  background:linear-gradient(180deg,#19133b 0%,#110d2b 100%);
+  background:linear-gradient(180deg,var(--painel) 0%,var(--fundo) 100%);
   border:2px solid var(--verde);
   border-radius:16px;
   max-width:480px;
   width:100%;
   padding:22px 24px;
-  box-shadow:0 0 32px #5dff9b3d,0 0 24px #19f0ff26;
+  box-shadow:0 0 32px #5dff9b3d,0 0 24px color-mix(in srgb, var(--ciano) 20%, transparent);
   text-align:center;
 }
 .aria_conclusao_palco{
@@ -415,14 +418,13 @@ html,body{
   height:136px;
   border-radius:12px;
   border:2px solid var(--ciano);
-  background:#090617;
-  box-shadow:0 0 18px #19f0ff44;
+  background:var(--fundo);
 }
 .aria_conclusao_nome{
   font-size:.75rem;
   font-weight:800;
   letter-spacing:2px;
-  color:#ff8ae8;
+  color:var(--ouro);
   text-transform:uppercase;
 }
 .cartao_conclusao h3{margin:0 0 8px;color:var(--verde);font-size:1.15rem;letter-spacing:1px}
@@ -436,8 +438,9 @@ html,body{
     <div id="mapa">
       <canvas id="cidade" aria-label="Mapa isométrico da cidade"></canvas>
       <div class="hud">
-        <div id="hud_titulo" class="titulo">SETOR 0</div>
-        <div id="hud_setor" class="sub_setor">SETOR 01 • Setor Zero</div>
+        <div id="hud_titulo" class="titulo">CIDADE 01 • FASES 1–50</div>
+        <div id="hud_setor" class="sub_setor">SETOR 01 — Setor Zero</div>
+        <div id="hud_logica" class="sub_logica">Lógica: Fundamentos em Python</div>
         <div class="linha"><span>Nível</span><b id="nivel">1</b></div>
         <div class="linha"><span>Energia</span><b id="energia">0</b></div>
         <div class="barra"><div id="barra"></div></div>
@@ -531,7 +534,6 @@ function ajustarCanvasCidade(){
 }
 window.addEventListener("resize", ajustarCanvasCidade);
 
-/* ---------- Música exclusiva da tela de Fase + Efeitos sonoros ---------- */
 let musicaAtiva = localStorage.getItem("setor_zero_musica") !== "0";
 let efeitosAtivos = localStorage.getItem("setor_zero_efeitos") !== "0";
 let volumeGeral = (() => {
@@ -586,12 +588,9 @@ function tocarCompassoMusicaFase(){
   const baixo1 = LINHA_BAIXO_FASE[(passoMusicaFase * 2) % LINHA_BAIXO_FASE.length];
   const baixo2 = LINHA_BAIXO_FASE[(passoMusicaFase * 2 + 1) % LINHA_BAIXO_FASE.length];
   const arp = ARPEJO_FASE[idx];
-
   tocarTom(baixo1, baixo1, 0.55, "triangle", 0.022, 0.00, true);
   tocarTom(baixo2, baixo2, 0.55, "triangle", 0.022, 0.64, true);
-  arp.forEach((nota, i) => {
-    tocarTom(nota, nota, 0.26, "sine", 0.015, i * 0.32, true);
-  });
+  arp.forEach((nota, i) => { tocarTom(nota, nota, 0.26, "sine", 0.015, i * 0.32, true); });
   passoMusicaFase++;
 }
 
@@ -660,8 +659,7 @@ $("musica_btn").onclick = () => {
   if(musicaAtiva && volumeGeral === 0) volumeGeral = 0.70;
   localStorage.setItem("setor_zero_musica", musicaAtiva ? "1" : "0");
   localStorage.setItem("setor_zero_volume", String(Math.round(volumeGeral * 100)));
-  atualizarBotoesAudio();
-  atualizarMusicaFase();
+  atualizarBotoesAudio(); atualizarMusicaFase();
   if(efeitosAtivos) som.clique();
 };
 
@@ -675,7 +673,12 @@ $("som_btn").onclick = () => {
 };
 atualizarBotoesAudio();
 
-/* ---------- Cidade isométrica evoluindo a cada missão até a Fase 50 ---------- */
+function aplicarPaletaCiclo(ciclo){
+  if(!ciclo || !ciclo.paleta) return;
+  const r = document.documentElement.style;
+  Object.entries(ciclo.paleta).forEach(([k, v]) => r.setProperty("--" + k, v));
+}
+
 const MAPA = [
   "gggrrggg",
   "gggrrggg",
@@ -714,56 +717,40 @@ const TEMAS_SETOR = [
       {top:"#7a3b64",esq:"#522542",dir:"#36172b",luz:"#ff7ad9"},
       {top:"#63548c",esq:"#40355e",dir:"#29223d",luz:"#ffe082"}
     ]
+  },
+  {
+    topos:{g:["#453219","#523c1e"],p:["#384520","#425226"],r:["#473c28","#544730"]},
+    lados:{g:["#2b1e0e","#1c1308"],p:["#222b12","#161c0b"],r:["#2e2517","#1f190f"]},
+    pred:[
+      {top:"#9e6b22",esq:"#694614",dir:"#472f0d",luz:"#ffe066"},
+      {top:"#477a5c",esq:"#2d523c",dir:"#1d3627",luz:"#7dffb3"},
+      {top:"#3b6b8c",esq:"#24465e",dir:"#162d3d",luz:"#66d9ff"}
+    ]
   }
 ];
 
 let setorVisualIdx = 0;
-function temaAtual(){
-  return TEMAS_SETOR[setorVisualIdx % TEMAS_SETOR.length];
-}
-
+function temaAtual(){ return TEMAS_SETOR[setorVisualIdx % TEMAS_SETOR.length]; }
 const CONTORNO = "#070512";
 
 const ESTRUTURAS_MAPA = [
-  {gx:2,gy:2,tipo:"poste",req:1},
-  {gx:5,gy:2,tipo:"poste",req:1},
-  {gx:0,gy:0,tipo:"arvore",req:2},
-  {gx:2,gy:5,tipo:"poste",req:2},
-  {gx:1,gy:5,tipo:"painel",req:3},
-  {gx:5,gy:5,tipo:"poste",req:3},
-  {gx:1,gy:6,tipo:"painel",req:4},
-  {gx:7,gy:0,tipo:"arvore",req:4},
-  {gx:6,gy:1,tipo:"predio",h:26,estilo:0,req:5},
-  {gx:0,gy:7,tipo:"arvore",req:6},
-  {gx:1,gy:1,tipo:"predio",h:32,estilo:1,req:7},
-  {gx:6,gy:6,tipo:"predio",h:24,estilo:2,req:8},
-  {gx:7,gy:7,tipo:"arvore",req:9},
-  {gx:1,gy:2,tipo:"predio",h:22,estilo:0,req:10},
-  {gx:6,gy:2,tipo:"predio",h:30,estilo:1,req:12},
-  {gx:2,gy:6,tipo:"predio",h:26,estilo:2,req:14},
-  {gx:5,gy:6,tipo:"predio",h:22,estilo:0,req:16},
-  {gx:2,gy:1,tipo:"predio",h:38,estilo:1,req:18},
-  {gx:5,gy:1,tipo:"predio",h:32,estilo:2,req:20},
-  {gx:3,gy:3,tipo:"torre_central",req:24}
+  {gx:2,gy:2,tipo:"poste",req:1}, {gx:5,gy:2,tipo:"poste",req:1},
+  {gx:0,gy:0,tipo:"arvore",req:2}, {gx:2,gy:5,tipo:"poste",req:2},
+  {gx:1,gy:5,tipo:"painel",req:3}, {gx:5,gy:5,tipo:"poste",req:3},
+  {gx:1,gy:6,tipo:"painel",req:4}, {gx:7,gy:0,tipo:"arvore",req:4},
+  {gx:6,gy:1,tipo:"predio",h:26,estilo:0,req:5}, {gx:0,gy:7,tipo:"arvore",req:6},
+  {gx:1,gy:1,tipo:"predio",h:32,estilo:1,req:7}, {gx:6,gy:6,tipo:"predio",h:24,estilo:2,req:8},
+  {gx:7,gy:7,tipo:"arvore",req:9}, {gx:1,gy:2,tipo:"predio",h:22,estilo:0,req:10},
+  {gx:6,gy:2,tipo:"predio",h:30,estilo:1,req:12}, {gx:2,gy:6,tipo:"predio",h:26,estilo:2,req:14},
+  {gx:5,gy:6,tipo:"predio",h:22,estilo:0,req:16}, {gx:2,gy:1,tipo:"predio",h:38,estilo:1,req:18},
+  {gx:5,gy:1,tipo:"predio",h:32,estilo:2,req:20}, {gx:3,gy:3,tipo:"torre_central",req:24}
 ];
 
 const NOMES_ESTRUTURAS_PROGRESSO = [
-  "Postes Norte",
-  "Arborização Central",
-  "Painel Solar A",
-  "Painel Solar B",
-  "Módulo Residencial 1",
-  "Jardim Sul",
-  "Torre de Controle",
-  "Bloco Comercial",
-  "Parque Botânico",
-  "Estação de Dados",
-  "Subestação Leste",
-  "Centro Tecnológico",
-  "Avenida Neon",
-  "Complexo Solar",
-  "Cidadela Norte",
-  "Núcleo Metropolitano"
+  "Postes Norte", "Arborização Central", "Painel Solar A", "Painel Solar B",
+  "Módulo Residencial 1", "Jardim Sul", "Torre de Controle", "Bloco Comercial",
+  "Parque Botânico", "Estação de Dados", "Subestação Leste", "Centro Tecnológico",
+  "Avenida Neon", "Complexo Solar", "Cidadela Norte", "Núcleo Metropolitano"
 ];
 
 const FAIXAS = ["#06040f","#080514","#0b071c","#0e0924","#110c2d","#150f36","#191240","#1d154a"];
@@ -787,52 +774,28 @@ function R(x, y, w, h, c){ ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
 
 function tracoLosango(cx, cy, hw, hh){
   ctx.beginPath();
-  ctx.moveTo(cx, cy - hh);
-  ctx.lineTo(cx + hw, cy);
-  ctx.lineTo(cx, cy + hh);
-  ctx.lineTo(cx - hw, cy);
+  ctx.moveTo(cx, cy - hh); ctx.lineTo(cx + hw, cy);
+  ctx.lineTo(cx, cy + hh); ctx.lineTo(cx - hw, cy);
   ctx.closePath();
 }
-function diamante(cx, cy, hw, hh, c){
-  tracoLosango(cx, cy, hw, hh);
-  ctx.fillStyle = c;
-  ctx.fill();
-}
+function diamante(cx, cy, hw, hh, c){ tracoLosango(cx, cy, hw, hh); ctx.fillStyle = c; ctx.fill(); }
 function bloco(cx, cy, hw, hh, h, top, esq, dir){
   const ty = cy - h;
   ctx.beginPath();
-  ctx.moveTo(cx - hw, ty);
-  ctx.lineTo(cx, ty + hh);
-  ctx.lineTo(cx, cy + hh);
-  ctx.lineTo(cx - hw, cy);
-  ctx.closePath();
-  ctx.fillStyle = esq;
-  ctx.fill();
+  ctx.moveTo(cx - hw, ty); ctx.lineTo(cx, ty + hh); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx - hw, cy);
+  ctx.closePath(); ctx.fillStyle = esq; ctx.fill();
 
   ctx.beginPath();
-  ctx.moveTo(cx, ty + hh);
-  ctx.lineTo(cx + hw, ty);
-  ctx.lineTo(cx + hw, cy);
-  ctx.lineTo(cx, cy + hh);
-  ctx.closePath();
-  ctx.fillStyle = dir;
-  ctx.fill();
+  ctx.moveTo(cx, ty + hh); ctx.lineTo(cx + hw, ty); ctx.lineTo(cx + hw, cy); ctx.lineTo(cx, cy + hh);
+  ctx.closePath(); ctx.fillStyle = dir; ctx.fill();
 
   diamante(cx, ty, hw, hh, top);
 
-  ctx.strokeStyle = CONTORNO;
-  ctx.lineWidth = 0.95;
-  tracoLosango(cx, ty, hw, hh);
-  ctx.stroke();
-
+  ctx.strokeStyle = CONTORNO; ctx.lineWidth = 0.95;
+  tracoLosango(cx, ty, hw, hh); ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(cx - hw, ty);
-  ctx.lineTo(cx - hw, cy);
-  ctx.lineTo(cx, cy + hh);
-  ctx.lineTo(cx + hw, cy);
-  ctx.lineTo(cx + hw, ty);
-  ctx.moveTo(cx, ty + hh);
-  ctx.lineTo(cx, cy + hh);
+  ctx.moveTo(cx - hw, ty); ctx.lineTo(cx - hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx + hw, cy); ctx.lineTo(cx + hw, ty);
+  ctx.moveTo(cx, ty + hh); ctx.lineTo(cx, cy + hh);
   ctx.stroke();
 }
 
@@ -843,33 +806,17 @@ function desenharBaseSubterranea(t){
   const cxFrente = OX, cyFrente = OY + 2 * N * HH - GT;
 
   ctx.beginPath();
-  ctx.moveTo(cxEsq, cyEsq);
-  ctx.lineTo(cxFrente, cyFrente);
-  ctx.lineTo(cxFrente, cyFrente + prof);
-  ctx.lineTo(cxEsq, cyEsq + prof);
-  ctx.closePath();
-  ctx.fillStyle = "#151936";
-  ctx.fill();
+  ctx.moveTo(cxEsq, cyEsq); ctx.lineTo(cxFrente, cyFrente); ctx.lineTo(cxFrente, cyFrente + prof); ctx.lineTo(cxEsq, cyEsq + prof);
+  ctx.closePath(); ctx.fillStyle = "#151936"; ctx.fill();
 
   ctx.beginPath();
-  ctx.moveTo(cxFrente, cyFrente);
-  ctx.lineTo(cxDir, cyDir);
-  ctx.lineTo(cxDir, cyDir + prof);
-  ctx.lineTo(cxFrente, cyFrente + prof);
-  ctx.closePath();
-  ctx.fillStyle = "#0d1026";
-  ctx.fill();
+  ctx.moveTo(cxFrente, cyFrente); ctx.lineTo(cxDir, cyDir); ctx.lineTo(cxDir, cyDir + prof); ctx.lineTo(cxFrente, cyFrente + prof);
+  ctx.closePath(); ctx.fillStyle = "#0d1026"; ctx.fill();
 
-  ctx.strokeStyle = CONTORNO;
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = CONTORNO; ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(cxEsq, cyEsq);
-  ctx.lineTo(cxEsq, cyEsq + prof);
-  ctx.lineTo(cxFrente, cyFrente + prof);
-  ctx.lineTo(cxDir, cyDir + prof);
-  ctx.lineTo(cxDir, cyDir);
-  ctx.moveTo(cxFrente, cyFrente);
-  ctx.lineTo(cxFrente, cyFrente + prof);
+  ctx.moveTo(cxEsq, cyEsq); ctx.lineTo(cxEsq, cyEsq + prof); ctx.lineTo(cxFrente, cyFrente + prof); ctx.lineTo(cxDir, cyDir + prof); ctx.lineTo(cxDir, cyDir);
+  ctx.moveTo(cxFrente, cyFrente); ctx.lineTo(cxFrente, cyFrente + prof);
   ctx.stroke();
 
   const pulso = 0.45 + 0.35 * Math.sin(t * 2.4);
@@ -877,14 +824,9 @@ function desenharBaseSubterranea(t){
   ctx.strokeStyle = "rgba(43,232,255," + (0.35 + pulso * 0.4) + ")";
   ctx.lineWidth = 0.85;
   ctx.beginPath();
-  ctx.moveTo(cxEsq + 14, cyEsq + 8);
-  ctx.lineTo(cxEsq + 32, cyEsq + 16);
-  ctx.lineTo(cxEsq + 32, cyEsq + 21);
-  ctx.moveTo(cxEsq + 62, cyEsq + 28);
-  ctx.lineTo(cxEsq + 84, cyEsq + 38);
-  ctx.moveTo(cxFrente + 26, cyFrente + 11);
-  ctx.lineTo(cxFrente + 54, cyFrente - 2);
-  ctx.lineTo(cxFrente + 54, cyFrente + 4);
+  ctx.moveTo(cxEsq + 14, cyEsq + 8); ctx.lineTo(cxEsq + 32, cyEsq + 16); ctx.lineTo(cxEsq + 32, cyEsq + 21);
+  ctx.moveTo(cxEsq + 62, cyEsq + 28); ctx.lineTo(cxEsq + 84, cyEsq + 38);
+  ctx.moveTo(cxFrente + 26, cyFrente + 11); ctx.lineTo(cxFrente + 54, cyFrente - 2); ctx.lineTo(cxFrente + 54, cyFrente + 4);
   ctx.stroke();
   ctx.restore();
 }
@@ -897,7 +839,6 @@ function fundo(t){
   grad.addColorStop(1, "rgba(6,4,15,0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
-
   ESTRELAS.forEach(([x, y, f]) => {
     ctx.globalAlpha = 0.22 + 0.48 * Math.abs(Math.sin(t * f + x));
     R(x, y, 1.1, 1.1, "#e6f5ff");
@@ -912,18 +853,8 @@ function tile(gx, gy, cx, cy){
   if(tp === "r"){
     ctx.strokeStyle = luz > 0.15 ? "rgba(235,242,255,0.55)" : "rgba(150,155,195,0.25)";
     ctx.lineWidth = 0.65;
-    if(gx === 3 || gx === 4){
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - GT - 2);
-      ctx.lineTo(cx, cy - GT + 2);
-      ctx.stroke();
-    }
-    if(gy === 3){
-      ctx.beginPath();
-      ctx.moveTo(cx - 4, cy - GT);
-      ctx.lineTo(cx + 4, cy - GT);
-      ctx.stroke();
-    }
+    if(gx === 3 || gx === 4){ ctx.beginPath(); ctx.moveTo(cx, cy - GT - 2); ctx.lineTo(cx, cy - GT + 2); ctx.stroke(); }
+    if(gy === 3){ ctx.beginPath(); ctx.moveTo(cx - 4, cy - GT); ctx.lineTo(cx + 4, cy - GT); ctx.stroke(); }
   }
 }
 
@@ -931,33 +862,26 @@ function desenharCarro(cx, cy, cor, horizontal){
   R(cx - 3.2, cy - 2.2, 6.4, 2.8, "rgba(0,0,0,0.35)");
   R(cx - 3, cy - 3.5, 6, 2.4, cor);
   R(cx - 1.8, cy - 4.7, 3.6, 1.5, "#9beeff");
-  ctx.strokeStyle = CONTORNO;
-  ctx.lineWidth = 0.6;
+  ctx.strokeStyle = CONTORNO; ctx.lineWidth = 0.6;
   ctx.strokeRect(cx - 3, cy - 3.5, 6, 2.4);
-  if(horizontal){ R(cx + 2.4, cy - 2.8, 1, 1, "#fff3a1"); }
-  else{ R(cx - 3.4, cy - 2.8, 1, 1, "#ff4d88"); }
+  if(horizontal) R(cx + 2.4, cy - 2.8, 1, 1, "#fff3a1");
+  else R(cx - 3.4, cy - 2.8, 1, 1, "#ff4d88");
 }
 
 function desenharPredio(cx, cy, h, estilo){
-  const lista = temaAtual().pred;
-  const pal = lista[estilo % lista.length];
+  const pal = temaAtual().pred[estilo % temaAtual().pred.length];
   const hw = 10.5, hh = 5.25;
   bloco(cx, cy, hw, hh, h, S(pal.top), S(pal.esq), S(pal.dir));
-
   const ty = cy - h;
   for(let y = ty + 4; y < cy - 2; y += 5.2){
     for(let k = 0; k < 2; k++){
       const dx = 3.2 + k * 4.2;
       const o = dx * hh / hw;
-      const xEsq = cx - hw + dx;
-      const yEsq = ty + o + y - ty;
       if(((Math.round(y) + k + estilo) % 3) !== 0){
-        R(xEsq, yEsq, 2.1, 2.3, luz > 0.12 ? pal.luz : "#5b4b99");
+        R(cx - hw + dx, ty + o + y - ty, 2.1, 2.3, luz > 0.12 ? pal.luz : "#5b4b99");
       }
-      const xDir = cx + dx;
-      const yDir = ty + hh - o + y - ty;
       if(((Math.round(y) + k * 2 + estilo) % 4) !== 0){
-        R(xDir, yDir, 2.1, 2.3, luz > 0.12 ? "#4be8ff" : "#425285");
+        R(cx + dx, ty + hh - o + y - ty, 2.1, 2.3, luz > 0.12 ? "#4be8ff" : "#425285");
       }
     }
   }
@@ -969,31 +893,12 @@ function desenharTorreCentral(cx, cy, t){
   const b = cy - GT;
   bloco(cx, b, 13, 6.5, 24, S("#463996"), S("#271e5c"), S("#191240"));
   bloco(cx, b - 24, 9.5, 4.75, 26, S("#5646b8"), S("#312575"), S("#201752"));
-  ctx.beginPath();
-  ctx.moveTo(cx - 6.5, b - 50);
-  ctx.lineTo(cx, b - 68);
-  ctx.lineTo(cx + 6.5, b - 50);
-  ctx.closePath();
-  ctx.fillStyle = "#2be8ff";
-  ctx.fill();
-  ctx.strokeStyle = CONTORNO;
-  ctx.lineWidth = 0.9;
-  ctx.stroke();
-
-  R(cx - 0.5, b - 77, 1, 9, "#9cf6ff");
-  R(cx - 0.6, b - 50, 1.2, 50, "#38e8ff");
-  for(let y = b - 44; y < b - 4; y += 6){
-    R(cx - 7, y, 2, 2, "#ff6be0");
-    R(cx + 5, y, 2, 2, "#38e8ff");
-  }
-  const pulso = 0.14 + 0.08 * Math.sin(t * 3);
-  ctx.save();
-  ctx.globalAlpha = pulso;
-  ctx.fillStyle = "#2be8ff";
-  ctx.beginPath();
-  ctx.arc(cx, b - 56, 18, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
+  ctx.beginPath(); ctx.moveTo(cx - 6.5, b - 50); ctx.lineTo(cx, b - 68); ctx.lineTo(cx + 6.5, b - 50); ctx.closePath();
+  ctx.fillStyle = "#2be8ff"; ctx.fill(); ctx.strokeStyle = CONTORNO; ctx.lineWidth = 0.9; ctx.stroke();
+  R(cx - 0.5, b - 77, 1, 9, "#9cf6ff"); R(cx - 0.6, b - 50, 1.2, 50, "#38e8ff");
+  for(let y = b - 44; y < b - 4; y += 6){ R(cx - 7, y, 2, 2, "#ff6be0"); R(cx + 5, y, 2, 2, "#38e8ff"); }
+  ctx.save(); ctx.globalAlpha = 0.14 + 0.08 * Math.sin(t * 3); ctx.fillStyle = "#2be8ff";
+  ctx.beginPath(); ctx.arc(cx, b - 56, 18, 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 
 function desenharEntidade(item, cx, cy, t){
@@ -1001,24 +906,17 @@ function desenharEntidade(item, cx, cy, t){
   const b = cy - GT;
   const recemConstruida = item.req === nivelCidade && t < destaqueAte;
   if(recemConstruida){
-    const halo = 0.35 + 0.25 * Math.sin(t * 10);
     ctx.save();
-    ctx.strokeStyle = "rgba(93,255,155," + (halo + 0.35) + ")";
+    ctx.strokeStyle = "rgba(93,255,155," + (0.7 + 0.25 * Math.sin(t * 10)) + ")";
     ctx.lineWidth = 1.2;
-    tracoLosango(cx, b, HW * 0.85, HH * 0.85);
-    ctx.stroke();
+    tracoLosango(cx, b, HW * 0.85, HH * 0.85); ctx.stroke();
     ctx.restore();
   }
   if(item.tipo === "poste"){
     R(cx - 0.4, b - 13, 0.8, 13, "#9da6d6");
     R(cx - 1.5, b - 14.5, 3, 1.8, "#ff6be0");
-    ctx.save();
-    ctx.globalAlpha = recemConstruida ? 0.45 : 0.20;
-    ctx.fillStyle = "#ff6be0";
-    ctx.beginPath();
-    ctx.arc(cx, b - 13.5, recemConstruida ? 9.5 : 6.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    ctx.save(); ctx.globalAlpha = recemConstruida ? 0.45 : 0.20; ctx.fillStyle = "#ff6be0";
+    ctx.beginPath(); ctx.arc(cx, b - 13.5, recemConstruida ? 9.5 : 6.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }else if(item.tipo === "painel"){
     bloco(cx, b, 10.5, 5.25, 3.5, S("#1a75b8"), S("#0e4169"), S("#092b47"));
     R(cx - 6.5, b - 3.5, 13, 1, "#4ceeff");
@@ -1027,14 +925,9 @@ function desenharEntidade(item, cx, cy, t){
   }else if(item.tipo === "torre_central"){
     desenharTorreCentral(cx, b, t);
   }else if(item.tipo === "arvore"){
-    R(cx - 0.5, b - 4, 1, 4, "#594330");
-    ctx.fillStyle = "#28b87a";
-    ctx.beginPath();
-    ctx.arc(cx, b - 6.5, 3.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = CONTORNO;
-    ctx.lineWidth = 0.7;
-    ctx.stroke();
+    R(cx - 0.5, b - 4, 1, 4, "#594330"); ctx.fillStyle = "#28b87a";
+    ctx.beginPath(); ctx.arc(cx, b - 6.5, 3.8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = CONTORNO; ctx.lineWidth = 0.7; ctx.stroke();
   }
 }
 
@@ -1042,31 +935,23 @@ function cena(t){
   ajustarCanvasCidade();
   fundo(t);
   desenharBaseSubterranea(t);
-
   const entidadesPorCelula = {};
   if(nivelCidade > 0){
-    ESTRUTURAS_MAPA.forEach(item => {
-      if(nivelCidade >= item.req) entidadesPorCelula[item.gx * 10 + item.gy] = item;
-    });
+    ESTRUTURAS_MAPA.forEach(item => { if(nivelCidade >= item.req) entidadesPorCelula[item.gx * 10 + item.gy] = item; });
   }
-
   for(let d = 0; d <= 2 * N - 2; d++){
     for(let gx = 0; gx < N; gx++){
       const gy = d - gx;
       if(gy < 0 || gy >= N) continue;
-      const cx = OX + (gx - gy) * HW;
-      const cy = OY + (gx + gy) * HH;
+      const cx = OX + (gx - gy) * HW, cy = OY + (gx + gy) * HH;
       tile(gx, gy, cx, cy);
-
       if(nivelCidade >= 2 && gy === 3 && (gx === 1 || gx === 4 || gx === 6)){
-        const desloc = ((t * 16 + gx * 18) % 24) - 12;
-        desenharCarro(cx + desloc, cy - GT + 1, gx === 4 ? "#ffb838" : "#ff5ec4", true);
+        desenharCarro(cx + (((t * 16 + gx * 18) % 24) - 12), cy - GT + 1, gx === 4 ? "#ffb838" : "#ff5ec4", true);
       }
       if(nivelCidade >= 4 && gx === 3 && (gy === 2 || gy === 5)){
         const desloc = ((t * 14 + gy * 19) % 20) - 10;
         desenharCarro(cx + desloc * 0.7, cy - GT + desloc * 0.35, "#42e8ff", false);
       }
-
       const ent = entidadesPorCelula[gx * 10 + gy];
       if(ent) desenharEntidade(ent, cx, cy, t);
     }
@@ -1086,146 +971,71 @@ function quadro(ms){
 }
 requestAnimationFrame(quadro);
 
-/* ---------- Retrato da ARIA ---------- */
 function desenharRetratoAria(canvasEl){
   const c = canvasEl.getContext("2d");
   const w = canvasEl.width, h = canvasEl.height;
   c.clearRect(0, 0, w, h);
-
   const bg = c.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0, "#09061a");
-  bg.addColorStop(0.55, "#170f38");
-  bg.addColorStop(1, "#0a071c");
-  c.fillStyle = bg;
-  c.fillRect(0, 0, w, h);
-
-  c.fillStyle = "#b5165a";
-  c.beginPath();
-  c.roundRect(30, 18, 68, 58, 24);
-  c.fill();
-
-  c.fillStyle = "#18123d";
-  c.strokeStyle = "#2be8ff";
-  c.lineWidth = 1.8;
-  c.beginPath();
-  c.moveTo(22, 156);
-  c.lineTo(28, 104);
-  c.lineTo(48, 92);
-  c.lineTo(80, 92);
-  c.lineTo(100, 104);
-  c.lineTo(106, 156);
-  c.closePath();
-  c.fill();
-  c.stroke();
-
-  c.fillStyle = "#f3c59c";
-  c.strokeStyle = "#120d26";
-  c.lineWidth = 1.5;
-  c.beginPath();
-  c.roundRect(41, 34, 46, 50, 20);
-  c.fill();
-  c.stroke();
-
-  c.strokeStyle = "#a8385a";
-  c.lineWidth = 2;
-  c.beginPath();
-  c.arc(64, 71, 7, 0.18 * Math.PI, 0.82 * Math.PI);
-  c.stroke();
-
-  c.fillStyle = "rgba(43,232,255,0.24)";
-  c.strokeStyle = "#2be8ff";
-  c.lineWidth = 2;
-  c.beginPath();
-  c.roundRect(44, 51, 40, 16, 6);
-  c.fill();
-  c.stroke();
-
-  c.fillStyle = "#0d1b36";
-  c.fillRect(50, 56, 7, 5);
-  c.fillRect(71, 56, 7, 5);
-  c.fillStyle = "#ffffff";
-  c.fillRect(51, 57, 2.5, 2.5);
-  c.fillRect(72, 57, 2.5, 2.5);
-
+  bg.addColorStop(0, "#09061a"); bg.addColorStop(0.55, "#170f38"); bg.addColorStop(1, "#0a071c");
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  c.fillStyle = "#b5165a"; c.beginPath(); c.roundRect(30, 18, 68, 58, 24); c.fill();
+  c.fillStyle = "#18123d"; c.strokeStyle = "#2be8ff"; c.lineWidth = 1.8;
+  c.beginPath(); c.moveTo(22, 156); c.lineTo(28, 104); c.lineTo(48, 92); c.lineTo(80, 92); c.lineTo(100, 104); c.lineTo(106, 156); c.closePath();
+  c.fill(); c.stroke();
+  c.fillStyle = "#f3c59c"; c.strokeStyle = "#120d26"; c.lineWidth = 1.5;
+  c.beginPath(); c.roundRect(41, 34, 46, 50, 20); c.fill(); c.stroke();
+  c.strokeStyle = "#a8385a"; c.lineWidth = 2;
+  c.beginPath(); c.arc(64, 71, 7, 0.18 * Math.PI, 0.82 * Math.PI); c.stroke();
+  c.fillStyle = "rgba(43,232,255,0.24)"; c.strokeStyle = "#2be8ff"; c.lineWidth = 2;
+  c.beginPath(); c.roundRect(44, 51, 40, 16, 6); c.fill(); c.stroke();
+  c.fillStyle = "#0d1b36"; c.fillRect(50, 56, 7, 5); c.fillRect(71, 56, 7, 5);
+  c.fillStyle = "#ffffff"; c.fillRect(51, 57, 2.5, 2.5); c.fillRect(72, 57, 2.5, 2.5);
   c.fillStyle = "#ff38d6";
-  c.beginPath();
-  c.moveTo(38, 44);
-  c.quadraticCurveTo(56, 14, 88, 42);
-  c.quadraticCurveTo(74, 34, 58, 36);
-  c.quadraticCurveTo(46, 38, 38, 44);
-  c.closePath();
-  c.fill();
+  c.beginPath(); c.moveTo(38, 44); c.quadraticCurveTo(56, 14, 88, 42); c.quadraticCurveTo(74, 34, 58, 36); c.quadraticCurveTo(46, 38, 38, 44); c.closePath(); c.fill();
 }
-
 desenharRetratoAria($("avatar"));
 desenharRetratoAria($("avatar_conclusao"));
 
-/* ---------- Lógica da missão e navegação ---------- */
 let dados = null, trava = false, aoFecharPainel = null, proximaFasePendente = null;
 
 function limparHistorico(){ $("historico").textContent = ""; }
-
 function msg(tipo, texto, titulo){
-  const d = document.createElement("div");
-  d.className = "msg " + tipo;
-  if(titulo){
-    const b = document.createElement("b");
-    b.textContent = titulo;
-    d.appendChild(b);
-  }
+  const d = document.createElement("div"); d.className = "msg " + tipo;
+  if(titulo){ const b = document.createElement("b"); b.textContent = titulo; d.appendChild(b); }
   d.appendChild(document.createTextNode(texto));
-  const h = $("historico");
-  h.appendChild(d);
-  h.scrollTop = h.scrollHeight;
+  const h = $("historico"); h.appendChild(d); h.scrollTop = h.scrollHeight;
 }
-
 function aria(texto, registrar){
   $("balao_texto").textContent = texto;
-  const a = $("avatar");
-  a.classList.remove("fala");
-  void a.offsetWidth;
-  a.classList.add("fala");
+  const a = $("avatar"); a.classList.remove("fala"); void a.offsetWidth; a.classList.add("fala");
   if(registrar !== false) msg("aria", texto, "ARIA");
 }
-
 function fecharPainelInfo(){
   $("painel_info").classList.add("oculto");
-  const cb = aoFecharPainel;
-  aoFecharPainel = null;
+  const cb = aoFecharPainel; aoFecharPainel = null;
   if(cb) cb();
 }
-
 function abrirPainelInfo(conf, rotulo, aoFechar){
-  const box = $("painel_info_conteudo");
-  box.textContent = "";
-  const h = document.createElement("h3");
-  h.textContent = conf.titulo;
-  box.appendChild(h);
+  const box = $("painel_info_conteudo"); box.textContent = "";
+  const h = document.createElement("h3"); h.textContent = conf.titulo; box.appendChild(h);
   (conf.secoes || []).forEach(s => {
     const sec = document.createElement("section");
-    const t = document.createElement("h4");
-    t.textContent = s.titulo;
-    sec.appendChild(t);
+    const t = document.createElement("h4"); t.textContent = s.titulo; sec.appendChild(t);
     (s.paragrafos || []).forEach((x, idx) => {
       const p = document.createElement("p");
       if(s.destaque && idx === s.paragrafos.length - 1) p.className = "destaque_missao";
-      p.textContent = x;
-      sec.appendChild(p);
+      p.textContent = x; sec.appendChild(p);
     });
     if(s.itens){
       const dl = document.createElement("dl");
       s.itens.forEach(([a, b]) => {
         const dt = document.createElement("dt"), dd = document.createElement("dd");
-        dt.textContent = a;
-        dd.textContent = b;
-        dl.append(dt, dd);
+        dt.textContent = a; dd.textContent = b; dl.append(dt, dd);
       });
       sec.appendChild(dl);
     }
     if(s.exemplo){
-      const pre = document.createElement("pre");
-      pre.textContent = s.exemplo;
-      sec.appendChild(pre);
+      const pre = document.createElement("pre"); pre.textContent = s.exemplo; sec.appendChild(pre);
     }
     box.appendChild(sec);
   });
@@ -1234,7 +1044,6 @@ function abrirPainelInfo(conf, rotulo, aoFechar){
   $("painel_info").classList.remove("oculto");
   $("painel_info").scrollTop = 0;
 }
-
 $("painel_info_ok").onclick = () => { som.clique(); fecharPainelInfo(); };
 
 function abrirCardConclusaoFase(numFase, proxNum){
@@ -1242,16 +1051,13 @@ function abrirCardConclusaoFase(numFase, proxNum){
   desenharRetratoAria($("avatar_conclusao"));
   $("conclusao_titulo").textContent = "PARABÉNS! FASE " + numFase + " CONCLUÍDA";
   $("conclusao_texto").textContent = proxNum
-    ? "Você concluiu todas as missões da Fase " + numFase + " e a cidade evoluiu! Quer ir para a Fase " + proxNum + " ou para a trilha?"
-    : "Você concluiu todas as missões da Fase " + numFase + "! Quer ir para a trilha de fases?";
+    ? "Você concluiu a Fase " + numFase + " e avançou na lógica em Python! Quer ir para a Fase " + proxNum + " ou para a trilha?"
+    : "Você concluiu a Fase " + numFase + "! Quer ir para a trilha de fases?";
   $("btn_proxima_fase").style.display = proxNum ? "inline-block" : "none";
   $("conclusao_fase").classList.remove("oculto");
   som.faseConcluida();
 }
-
-function fecharCardConclusaoFase(){
-  $("conclusao_fase").classList.add("oculto");
-}
+function fecharCardConclusaoFase(){ $("conclusao_fase").classList.add("oculto"); }
 
 $("btn_proxima_fase").onclick = async () => {
   som.clique();
@@ -1260,16 +1066,12 @@ $("btn_proxima_fase").onclick = async () => {
   if(!destino){ window.location.href = "/trilha"; return; }
   try{
     const d = await chamar("/api/selecionar_fase", {fase: destino});
-    dados.estado = d.estado;
-    dados.missao = d.missao;
-    dados.album = d.album;
+    dados = {...dados, ...d};
     limparHistorico();
     desenhar(d.estado);
     controles();
     if(d.missao) briefing(true);
-  }catch(e){
-    msg("erro", e.message, "Erro de comunicação");
-  }
+  }catch(e){ msg("erro", e.message, "Erro de comunicação"); }
 };
 
 function calcularProgressoNoSetor(e){
@@ -1284,11 +1086,8 @@ function calcularProgressoNoSetor(e){
   for(let n = inicio; n <= fim; n++){
     const reg = progPorFase[String(n)];
     const mc = reg && typeof reg.missoes_concluidas === "number" ? reg.missoes_concluidas : 0;
-    if(concluidasSet.has(n)){
-      missoesConcluidasNoSetor += Math.max(1, mc);
-    }else{
-      missoesConcluidasNoSetor += mc;
-    }
+    if(concluidasSet.has(n)) missoesConcluidasNoSetor += Math.max(1, mc);
+    else missoesConcluidasNoSetor += mc;
   }
   return {idxSetor, missoesConcluidasNoSetor};
 }
@@ -1298,10 +1097,7 @@ function desenhar(e){
   const faseSel = e.fase_selecionada || 1;
   setorVisualIdx = Math.floor((faseSel - 1) / 50);
 
-  const novoNivelCidade = missoesConcluidasNoSetor === 0
-    ? 0
-    : Math.min(24, missoesConcluidasNoSetor);
-
+  const novoNivelCidade = missoesConcluidasNoSetor === 0 ? 0 : Math.min(24, missoesConcluidasNoSetor);
   if(novoNivelCidade > nivelCidadeAnterior){
     destaqueAte = (performance.now() / 1000) + 4.5;
     som.construir();
@@ -1313,14 +1109,11 @@ function desenhar(e){
   $("energia").textContent = e.energia;
   $("barra").style.width = Math.min(100, Math.max(0, (missoesConcluidasNoSetor / 100) * 100)) + "%";
 
-  const qtdEstruturas = missoesConcluidasNoSetor === 0
-    ? 0
-    : Math.min(NOMES_ESTRUTURAS_PROGRESSO.length, missoesConcluidasNoSetor);
+  const qtdEstruturas = missoesConcluidasNoSetor === 0 ? 0 : Math.min(NOMES_ESTRUTURAS_PROGRESSO.length, missoesConcluidasNoSetor);
   const listaEstruturas = NOMES_ESTRUTURAS_PROGRESSO.slice(0, qtdEstruturas);
   $("qtd").textContent = String(listaEstruturas.length);
 
-  const l = $("lista");
-  l.textContent = "";
+  const l = $("lista"); l.textContent = "";
   const agoraSeg = performance.now() / 1000;
   listaEstruturas.forEach((nome, idx) => {
     const s = document.createElement("span");
@@ -1329,22 +1122,26 @@ function desenhar(e){
     l.appendChild(s);
   });
 
-  if(missoesConcluidasNoSetor >= 65) $("hud_titulo").textContent = "METRÓPOLE ZERO";
-  else if(missoesConcluidasNoSetor >= 25) $("hud_titulo").textContent = "CIDADE ZERO";
-  else $("hud_titulo").textContent = "SETOR 0";
+  const ciclo = dados && dados.ciclo_atual;
+  if(ciclo){
+    $("hud_titulo").textContent = `${ciclo.nome.toUpperCase()} (${ciclo.fase_inicio}–${ciclo.fase_fim})`;
+    $("hud_setor").textContent = `${ciclo.codigo} • Figurinha ao concluir o ciclo`;
+  }
 }
 
 function controles(){
   const m = dados && dados.missao;
   const album = (dados && dados.album) || {desbloqueadas_qtd: 0, total_setores: 10};
+  const ciclo = dados && dados.ciclo_atual;
+  aplicarPaletaCiclo(ciclo);
   const disponivel = Boolean(m && m.disponivel !== false);
   $("enviar").disabled = !disponivel || trava;
   $("codigo").disabled = !disponivel;
   $("historia").disabled = !m;
   $("chip").textContent = "Trilha de Fases • Fase " + (dados.estado.fase_selecionada || 1);
   $("chip_album").textContent = `Álbum (${album.desbloqueadas_qtd}/${album.total_setores})`;
-  if(m && m.setor){
-    $("hud_setor").textContent = `${m.setor.codigo} • ${m.setor.nome}`;
+  if(m && m.conceito_logica){
+    $("hud_logica").textContent = "Lógica: " + m.conceito_logica;
   }
 }
 
@@ -1389,11 +1186,8 @@ async function iniciar(){
     desenhar(d.estado);
     controles();
     atualizarMusicaFase();
-    if(d.missao){
-      briefing(true);
-    }else{
-      aria("Esta fase já foi concluída! Você pode refazê-la clicando em Reiniciar fase ou voltar à trilha.");
-    }
+    if(d.missao) briefing(true);
+    else aria("Esta fase já foi concluída! Você pode refazê-la clicando em Reiniciar fase ou voltar à trilha.");
   }catch(e){
     msg("erro", e.message, "Erro de comunicação");
     som.erro();
@@ -1415,9 +1209,7 @@ async function enviar(){
   som.enviar();
   try{
     const d = await chamar("/api/enviar", {codigo: c});
-    dados.estado = d.estado;
-    dados.missao = d.missao;
-    dados.album = d.album;
+    dados = {...dados, ...d};
     if(d.saida) msg("saida", d.saida, "Saída do programa");
     if(d.ok){
       desenhar(d.estado);
@@ -1431,7 +1223,6 @@ async function enviar(){
         setTimeout(() => { window.location.href = "/album"; }, 1100);
         return;
       }
-
       if(d.fase_concluida){
         abrirCardConclusaoFase(d.fase_concluida_numero || d.estado.fase_selecionada, d.proxima_fase_numero);
       }else{
@@ -1461,10 +1252,7 @@ $("btn_ir_trilha").onclick = () => { som.navegar(); };
 
 $("codigo").addEventListener("input", () => $("terminal_caixa").classList.remove("erro"));
 $("codigo").addEventListener("keydown", e => {
-  if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){
-    e.preventDefault();
-    enviar();
-  }
+  if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); enviar(); }
 });
 $("historia").onclick = () => { som.painel(); briefing(false); };
 $("intro").onclick = () => { som.painel(); introducao(false); };
@@ -1474,19 +1262,14 @@ $("reiniciar_fase").onclick = async () => {
   if(!confirm("Reiniciar apenas a fase atual? As melhorias e outras fases serão mantidas.")) return;
   try{
     const d = await chamar("/api/reiniciar_fase", {});
-    dados.estado = d.estado;
-    dados.missao = d.missao;
-    dados.album = d.album;
+    dados = {...dados, ...d};
     $("codigo").value = "";
     limparHistorico();
     desenhar(d.estado);
     controles();
     msg("aria", d.mensagem, "ARIA");
     briefing(true);
-  }catch(e){
-    som.erro();
-    msg("erro", e.message, "Erro de comunicação");
-  }
+  }catch(e){ som.erro(); msg("erro", e.message, "Erro de comunicação"); }
 };
 
 $("reiniciar_jogo").onclick = async () => {
@@ -1495,18 +1278,12 @@ $("reiniciar_jogo").onclick = async () => {
   try{
     await chamar("/api/reiniciar_jogo", {});
     window.location.href = "/trilha";
-  }catch(e){
-    som.erro();
-    msg("erro", e.message, "Erro de comunicação");
-  }
+  }catch(e){ som.erro(); msg("erro", e.message, "Erro de comunicação"); }
 };
 
 document.addEventListener("keydown", e => {
-  if(e.key === "Escape" && !$("conclusao_fase").classList.contains("oculto")){
-    fecharCardConclusaoFase();
-  }else if(e.key === "Escape" && !$("painel_info").classList.contains("oculto")){
-    fecharPainelInfo();
-  }
+  if(e.key === "Escape" && !$("conclusao_fase").classList.contains("oculto")) fecharCardConclusaoFase();
+  else if(e.key === "Escape" && !$("painel_info").classList.contains("oculto")) fecharPainelInfo();
 });
 
 iniciar();
