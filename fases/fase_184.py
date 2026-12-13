@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 184 — Cidade 06 | Conceito: guardar expressão com and em variável booleana."""
+"""Fase 184 — Cidade 04 | Conceito: guardar expressão com and em variável booleana."""
 import ast
 
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 176 — Cidade 06 | Conceito: acumular com += 4 em laço while até teto."""
+"""Fase 176 — Cidade 04 | Conceito: acumular com += 4 em laço while até teto."""
 import ast
 
 

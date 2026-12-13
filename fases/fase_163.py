@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 163 — Cidade 05 | Conceito: condição com or no laço while."""
+"""Fase 163 — Cidade 04 | Conceito: condição com or no laço while."""
 import ast
 
 

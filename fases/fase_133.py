@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 133 — Cidade 04 | Conceito: multiplicação e divisão combinadas para escala."""
+"""Fase 133 — Cidade 03 | Conceito: multiplicação e divisão combinadas para escala."""
 import ast
 
 

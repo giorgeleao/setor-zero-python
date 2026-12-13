@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 135 — Cidade 04 | Conceito: contagem de passos em laço for com += 1."""
+"""Fase 135 — Cidade 03 | Conceito: contagem de passos em laço for com += 1."""
 import ast
 
 
@@ -53,7 +53,7 @@ FASE = {
             "inicial": _inicial,
             "verificar": _verificar,
             "energia_final": _energia_final,
-            "sucesso": "Etapas contadas na Cidade 04! Energia atual: {energia}.",
+            "sucesso": "Etapas contadas na Cidade 03! Energia atual: {energia}.",
             "dicas": [
                 "Comece com contagem_setor4 = 0.",
                 "Use for i in range(4): e dentro faça contagem_setor4 += 1.",

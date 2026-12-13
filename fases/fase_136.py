@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 136 — Cidade 04 | Conceito: laço while com decremento até limite mínimo."""
+"""Fase 136 — Cidade 03 | Conceito: laço while com decremento até limite mínimo."""
 import ast
 
 

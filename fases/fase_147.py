@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 147 — Cidade 04 | Conceito: função com return calculando média."""
+"""Fase 147 — Cidade 03 | Conceito: função com return calculando média."""
 import ast
 
 

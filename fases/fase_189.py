@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 189 — Cidade 06 | Conceito: if / elif / else dentro de laço for."""
+"""Fase 189 — Cidade 04 | Conceito: if / elif / else dentro de laço for."""
 import ast
 
 

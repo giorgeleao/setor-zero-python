@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 187 — Cidade 06 | Conceito: usar not em if/else para escolher caminho."""
+"""Fase 187 — Cidade 04 | Conceito: usar not em if/else para escolher caminho."""
 import ast
 
 

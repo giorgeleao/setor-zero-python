@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 154 — Cidade 05 | Conceito: guardar expressão com or em variável."""
+"""Fase 154 — Cidade 04 | Conceito: guardar expressão com or em variável."""
 import ast
 
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 165 — Cidade 05 | Conceito: contagem regressiva de 1 em 1 em laço while."""
+"""Fase 165 — Cidade 04 | Conceito: contagem regressiva de 1 em 1 em laço while."""
 import ast
 
 

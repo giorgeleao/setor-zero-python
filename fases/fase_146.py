@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 146 — Cidade 04 | Conceito: combinar not e and em expressão lógica."""
+"""Fase 146 — Cidade 03 | Conceito: combinar not e and em expressão lógica."""
 import ast
 
 

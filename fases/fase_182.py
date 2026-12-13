@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 182 — Cidade 06 | Conceito: igualdade (==) em if/else definindo valor numérico."""
+"""Fase 182 — Cidade 04 | Conceito: igualdade (==) em if/else definindo valor numérico."""
 import ast
 
 

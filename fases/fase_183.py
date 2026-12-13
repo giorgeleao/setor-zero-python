@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 183 — Cidade 06 | Conceito: laço while acumulando até superar limite."""
+"""Fase 183 — Cidade 04 | Conceito: laço while acumulando até superar limite."""
 import ast
 
 
@@ -23,7 +23,7 @@ def _energia_final(env, ini, saida):
 
 FASE = {
     "numero": 183,
-    "titulo": "Acumulador em while na Cidade 06",
+    "titulo": "Acumulador em while na Cidade 04",
     "conceito_logica": "Repetição while acumulando valor até patamar >= 24",
     "boas_vindas_aria": "Na Fase 183 você usa um laço while para elevar fluxo_while6 até pelo menos 24.",
     "missoes": [

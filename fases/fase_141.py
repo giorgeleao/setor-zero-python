@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 141 — Cidade 04 | Conceito: média aritmética simples entre dois valores."""
+"""Fase 141 — Cidade 03 | Conceito: média aritmética simples entre dois valores."""
 import ast
 
 
@@ -26,7 +26,7 @@ FASE = {
     "numero": 141,
     "titulo": "Média de Dois Sinais",
     "conceito_logica": "Cálculo de média aritmética simples com soma e divisão",
-    "boas_vindas_aria": "Na Fase 141 você calcula a média entre duas leituras da Cidade 04.",
+    "boas_vindas_aria": "Na Fase 141 você calcula a média entre duas leituras da Cidade 03.",
     "missoes": [
         {
             "titulo": "Calcular media_sinal >= 15",

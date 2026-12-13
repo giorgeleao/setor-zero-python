@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 192 — Cidade 06 | Conceito: status textual com >= em if/else."""
+"""Fase 192 — Cidade 04 | Conceito: status textual com >= em if/else."""
 import ast
 
 

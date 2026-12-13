@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 137 — Cidade 04 | Conceito: condição com or dentro de if."""
+"""Fase 137 — Cidade 03 | Conceito: condição com or dentro de if."""
 import ast
 
 

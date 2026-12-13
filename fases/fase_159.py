@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 159 — Cidade 05 | Conceito: condição composta com and dentro de if."""
+"""Fase 159 — Cidade 04 | Conceito: condição composta com and dentro de if."""
 import ast
 
 

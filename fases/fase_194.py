@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 194 — Cidade 06 | Conceito: duas comparações combinadas com or."""
+"""Fase 194 — Cidade 04 | Conceito: duas comparações combinadas com or."""
 import ast
 
 

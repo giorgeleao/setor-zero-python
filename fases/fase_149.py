@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 149 — Cidade 04 | Conceito: atualizar contador e acumulador no mesmo laço for."""
+"""Fase 149 — Cidade 03 | Conceito: atualizar contador e acumulador no mesmo laço for."""
 import ast
 
 

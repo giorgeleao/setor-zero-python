@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 169 — Cidade 05 | Conceito: média ponderada simples com pesos."""
+"""Fase 169 — Cidade 04 | Conceito: média ponderada simples com pesos."""
 import ast
 
 

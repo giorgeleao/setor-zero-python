@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 167 — Cidade 05 | Conceito: função com return e decisão if interna."""
+"""Fase 167 — Cidade 04 | Conceito: função com return e decisão if interna."""
 import ast
 
 

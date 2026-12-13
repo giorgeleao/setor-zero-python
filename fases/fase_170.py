@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 170 — Cidade 05 | Conceito: encerrar Cidade 05 unindo def/return, laço, if e print."""
+"""Fase 170 — Cidade 04 | Conceito: encerrar Cidade 04 unindo def/return, laço, if e print."""
 import ast
 
 
@@ -46,18 +46,18 @@ def _energia_final(env, ini, saida):
 
 FASE = {
     "numero": 170,
-    "titulo": "Encerramento da Cidade 05",
+    "titulo": "Encerramento da Cidade 04",
     "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 170 você encerra a Cidade 05 reunindo função com return, repetição, decisão e print().",
+    "boas_vindas_aria": "Na Fase 170 você encerra a Cidade 04 reunindo função com return, repetição, decisão e print().",
     "missoes": [
         {
             "titulo": "Consolidar nucleo_setor5_final >= 30",
             "objetivo": "Use def + return, laço, if e print() com nucleo_setor5_final >= 30.",
             "secoes": [
                 {
-                    "titulo": "Novo conceito: Fechamento da Cidade 05",
+                    "titulo": "Novo conceito: Fechamento da Cidade 04",
                     "paragrafos": [
-                        "Encerrar a Cidade 05 unindo função com retorno, repetição, decisão e print() consolida o ciclo.",
+                        "Encerrar a Cidade 04 unindo função com retorno, repetição, decisão e print() consolida o ciclo.",
                         "Confira se nucleo_setor5_final atinge >= 30 e imprime uma saída clara.",
                     ],
                 },
@@ -76,7 +76,7 @@ FASE = {
             "inicial": _inicial,
             "verificar": _verificar,
             "energia_final": _energia_final,
-            "sucesso": "Cidade 05 encerrada com sucesso! Energia atual: {energia}.",
+            "sucesso": "Cidade 04 encerrada com sucesso! Energia atual: {energia}.",
             "dicas": [
                 "Defina nucleo_setor5_final = 0, use for i in range(6): e if i >= 0: nucleo_setor5_final += 5.",
                 "Crie uma função com def e return, chame-a e use print(nucleo_setor5_final).",

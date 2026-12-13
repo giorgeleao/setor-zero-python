@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 186 — Cidade 06 | Conceito: expressão aritmética combinando +, - e *."""
+"""Fase 186 — Cidade 04 | Conceito: expressão aritmética combinando +, - e *."""
 import ast
 
 

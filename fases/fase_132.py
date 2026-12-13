@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 132 — Cidade 04 | Conceito: atualização com operador -=."""
+"""Fase 132 — Cidade 03 | Conceito: atualização com operador -=."""
 import ast
 
 

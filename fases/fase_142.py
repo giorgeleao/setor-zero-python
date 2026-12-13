@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 142 — Cidade 04 | Conceito: encadeamento com if / elif / else."""
+"""Fase 142 — Cidade 03 | Conceito: encadeamento com if / elif / else."""
 import ast
 
 

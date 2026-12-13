@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 164 — Cidade 05 | Conceito: acumular o dobro de cada passo em laço for."""
+"""Fase 164 — Cidade 04 | Conceito: acumular o dobro de cada passo em laço for."""
 import ast
 
 

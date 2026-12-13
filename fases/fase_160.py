@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 160 — Cidade 05 | Conceito: consolidar bloco 151–160 com função, laço, if e print."""
+"""Fase 160 — Cidade 04 | Conceito: consolidar bloco 151–160 com função, laço, if e print."""
 import ast
 
 
@@ -46,16 +46,16 @@ def _energia_final(env, ini, saida):
 
 FASE = {
     "numero": 160,
-    "titulo": "Síntese da Cidade 05 I",
+    "titulo": "Síntese da Cidade 04 I",
     "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 160 você consolida o bloco unindo função com return, repetição, decisão e print() na Cidade 05.",
+    "boas_vindas_aria": "Na Fase 160 você consolida o bloco unindo função com return, repetição, decisão e print() na Cidade 04.",
     "missoes": [
         {
             "titulo": "Consolidar energia_setor5 >= 30",
             "objetivo": "Use def + return, laço, if e print() para alcançar energia_setor5 >= 30.",
             "secoes": [
                 {
-                    "titulo": "Novo conceito: Integração na Cidade 05",
+                    "titulo": "Novo conceito: Integração na Cidade 04",
                     "paragrafos": [
                         "Reunir função com retorno, laço, decisão e print() mantém a estrutura limpa mesmo com regras mais variadas.",
                         "Confira o valor final de energia_setor5 e a saída exibida.",

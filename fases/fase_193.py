@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 193 — Cidade 06 | Conceito: laço while reduzindo até zero."""
+"""Fase 193 — Cidade 04 | Conceito: laço while reduzindo até zero."""
 import ast
 
 

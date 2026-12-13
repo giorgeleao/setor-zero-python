@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 173 — Cidade 06 | Conceito: definir estado textual com > em if/else."""
+"""Fase 173 — Cidade 04 | Conceito: definir estado textual com > em if/else."""
 import ast
 
 

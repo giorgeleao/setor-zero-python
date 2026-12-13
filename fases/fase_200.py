@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 200 — Cidade 06 | Conceito: encerrar Cidade 06 (fase 200) unindo def/return, laço, if e print."""
+"""Fase 200 — Cidade 04 | Conceito: encerrar Cidade 04 (fase 200) unindo def/return, laço, if e print."""
 import ast
 
 
@@ -46,9 +46,9 @@ def _energia_final(env, ini, saida):
 
 FASE = {
     "numero": 200,
-    "titulo": "Encerramento da Cidade 06 (Fase 200)",
+    "titulo": "Encerramento da Cidade 04 (Fase 200)",
     "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Fase 200! Você encerra a Cidade 06 integrando função com return, repetição, decisão e print().",
+    "boas_vindas_aria": "Fase 200! Você encerra a Cidade 04 integrando função com return, repetição, decisão e print().",
     "missoes": [
         {
             "titulo": "Consolidar nucleo_setor6_final >= 30 na Fase 200",
@@ -76,7 +76,7 @@ FASE = {
             "inicial": _inicial,
             "verificar": _verificar,
             "energia_final": _energia_final,
-            "sucesso": "Fase 200 e Cidade 06 concluídas! Energia atual: {energia}.",
+            "sucesso": "Fase 200 e Cidade 04 concluídas! Energia atual: {energia}.",
             "dicas": [
                 "Defina nucleo_setor6_final = 0, use for i in range(6): e if i >= 0: nucleo_setor6_final += 5.",
                 "Crie uma função com def e return, chame-a e use print(nucleo_setor6_final).",

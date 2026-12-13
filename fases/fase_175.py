@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 175 — Cidade 06 | Conceito: acumular multiplicação do índice em laço for."""
+"""Fase 175 — Cidade 04 | Conceito: acumular multiplicação do índice em laço for."""
 import ast
 
 

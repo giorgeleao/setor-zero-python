@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 155 — Cidade 05 | Conceito: somar números ímpares em laço for."""
+"""Fase 155 — Cidade 04 | Conceito: somar números ímpares em laço for."""
 import ast
 
 

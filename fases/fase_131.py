@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 131 — Cidade 04 | Conceito: variáveis iniciais e atribuição em novo setor."""
+"""Fase 131 — Cidade 03 | Conceito: variáveis iniciais e atribuição em novo setor."""
 import ast
 
 
@@ -27,9 +27,9 @@ def _energia_final(env, ini, saida):
 
 FASE = {
     "numero": 131,
-    "titulo": "Pulso Inicial da Cidade 04",
+    "titulo": "Pulso Inicial da Cidade 03",
     "conceito_logica": "Variáveis e atribuição de estado inicial em nova etapa",
-    "boas_vindas_aria": "Bem-vindo à Cidade 04! Na Fase 131 você registra pulso_setor4 para inaugurar a nova etapa.",
+    "boas_vindas_aria": "Bem-vindo à Cidade 03! Na Fase 131 você registra pulso_setor4 para inaugurar a nova etapa.",
     "missoes": [
         {
             "titulo": "Registrar pulso_setor4 >= 20",
@@ -57,7 +57,7 @@ FASE = {
             "inicial": _inicial,
             "verificar": _verificar,
             "energia_final": _energia_final,
-            "sucesso": "Cidade 04 iniciada! Energia atual: {energia}.",
+            "sucesso": "Cidade 03 iniciada! Energia atual: {energia}.",
             "dicas": [
                 "Use pulso_setor4 = 25.",
                 "Mantenha como número inteiro (sem aspas).",

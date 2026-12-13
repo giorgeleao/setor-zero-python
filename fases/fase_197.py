@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 197 — Cidade 06 | Conceito: função com return usando divisão (/)."""
+"""Fase 197 — Cidade 04 | Conceito: função com return usando divisão (/)."""
 import ast
 
 

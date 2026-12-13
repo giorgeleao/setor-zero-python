@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 152 — Cidade 05 | Conceito: divisão inteira (//) para blocos inteiros."""
+"""Fase 152 — Cidade 04 | Conceito: divisão inteira (//) para blocos inteiros."""
 import ast
 
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 190 — Cidade 06 | Conceito: consolidar bloco 181–190 com função, laço, if e print."""
+"""Fase 190 — Cidade 04 | Conceito: consolidar bloco 181–190 com função, laço, if e print."""
 import ast
 
 
@@ -46,9 +46,9 @@ def _energia_final(env, ini, saida):
 
 FASE = {
     "numero": 190,
-    "titulo": "Síntese da Cidade 06 II",
+    "titulo": "Síntese da Cidade 04 II",
     "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 190 você consolida o bloco unindo função com return, repetição, decisão e print() na Cidade 06.",
+    "boas_vindas_aria": "Na Fase 190 você consolida o bloco unindo função com return, repetição, decisão e print() na Cidade 04.",
     "missoes": [
         {
             "titulo": "Consolidar energia_setor6_b >= 30",

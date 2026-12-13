@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 191 — Cidade 06 | Conceito: acumular de 2 em 2 em laço for."""
+"""Fase 191 — Cidade 04 | Conceito: acumular de 2 em 2 em laço for."""
 import ast
 
 

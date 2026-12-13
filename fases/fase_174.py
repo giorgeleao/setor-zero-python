@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 174 — Cidade 06 | Conceito: guardar comparação com != em variável booleana."""
+"""Fase 174 — Cidade 04 | Conceito: guardar comparação com != em variável booleana."""
 import ast
 
 

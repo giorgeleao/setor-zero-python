@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 171 — Cidade 06 | Conceito: variáveis iniciais e atribuição na Cidade 06."""
+"""Fase 171 — Cidade 04 | Conceito: variáveis iniciais e atribuição na Cidade 04."""
 import ast
 
 
@@ -27,18 +27,18 @@ def _energia_final(env, ini, saida):
 
 FASE = {
     "numero": 171,
-    "titulo": "Pulso Inicial da Cidade 06",
-    "conceito_logica": "Variáveis e atribuição de estado inicial na Cidade 06",
-    "boas_vindas_aria": "Bem-vindo à Cidade 06! Na Fase 171 você registra pulso_setor6 para abrir a nova etapa.",
+    "titulo": "Pulso Inicial da Cidade 04",
+    "conceito_logica": "Variáveis e atribuição de estado inicial na Cidade 04",
+    "boas_vindas_aria": "Bem-vindo à Cidade 04! Na Fase 171 você registra pulso_setor6 para abrir a nova etapa.",
     "missoes": [
         {
             "titulo": "Registrar pulso_setor6 >= 20",
             "objetivo": "Defina pulso_setor6 como número inteiro >= 20.",
             "secoes": [
                 {
-                    "titulo": "Novo conceito: Estado inicial da Cidade 06",
+                    "titulo": "Novo conceito: Estado inicial da Cidade 04",
                     "paragrafos": [
-                        "Ao começar a Cidade 06, definimos pulso_setor6 com um valor inteiro claro para representar o sinal inicial.",
+                        "Ao começar a Cidade 04, definimos pulso_setor6 com um valor inteiro claro para representar o sinal inicial.",
                         "Manter variáveis organizadas ajuda na leitura do programa.",
                     ],
                 },
@@ -57,7 +57,7 @@ FASE = {
             "inicial": _inicial,
             "verificar": _verificar,
             "energia_final": _energia_final,
-            "sucesso": "Cidade 06 iniciada! Energia atual: {energia}.",
+            "sucesso": "Cidade 04 iniciada! Energia atual: {energia}.",
             "dicas": [
                 "Use pulso_setor6 = 25.",
                 "Mantenha como inteiro (sem aspas).",

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 196 — Cidade 06 | Conceito: calcular diferença entre valores com if e -."""
+"""Fase 196 — Cidade 04 | Conceito: calcular diferença entre valores com if e -."""
 import ast
 
 

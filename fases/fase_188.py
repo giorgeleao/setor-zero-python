@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 188 — Cidade 06 | Conceito: função com return usando variável externa."""
+"""Fase 188 — Cidade 04 | Conceito: função com return usando variável externa."""
 import ast
 
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 153 — Cidade 05 | Conceito: detectar divergência com != dentro de if."""
+"""Fase 153 — Cidade 04 | Conceito: detectar divergência com != dentro de if."""
 import ast
 
 
@@ -58,7 +58,7 @@ FASE = {
             "inicial": _inicial,
             "verificar": _verificar,
             "energia_final": _energia_final,
-            "sucesso": "Divergência identificada na Cidade 05! Energia atual: {energia}.",
+            "sucesso": "Divergência identificada na Cidade 04! Energia atual: {energia}.",
             "dicas": [
                 "Crie leitura_a = 10 e leitura_b = 12.",
                 "Use if leitura_a != leitura_b: divergente = True.",

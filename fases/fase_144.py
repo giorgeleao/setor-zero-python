@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 144 — Cidade 04 | Conceito: somar números pares em faixa com range()."""
+"""Fase 144 — Cidade 03 | Conceito: somar números pares em faixa com range()."""
 import ast
 
 

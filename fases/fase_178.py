@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 178 — Cidade 06 | Conceito: função com return combinando subtração e soma."""
+"""Fase 178 — Cidade 04 | Conceito: função com return combinando subtração e soma."""
 import ast
 
 

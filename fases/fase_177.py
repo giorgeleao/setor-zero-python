@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 177 — Cidade 06 | Conceito: subtração entre valores na Cidade 06."""
+"""Fase 177 — Cidade 04 | Conceito: subtração entre valores na Cidade 04."""
 import ast
 
 
@@ -23,7 +23,7 @@ def _energia_final(env, ini, saida):
 
 FASE = {
     "numero": 177,
-    "titulo": "Diferença de Sinais na Cidade 06",
+    "titulo": "Diferença de Sinais na Cidade 04",
     "conceito_logica": "Subtração numérica para medir diferença entre leituras",
     "boas_vindas_aria": "Na Fase 177 você calcula diferenca_setor6 usando subtração (-) entre duas leituras.",
     "missoes": [
@@ -53,7 +53,7 @@ FASE = {
             "inicial": _inicial,
             "verificar": _verificar,
             "energia_final": _energia_final,
-            "sucesso": "Diferença na Cidade 06 calculada! Energia atual: {energia}.",
+            "sucesso": "Diferença na Cidade 04 calculada! Energia atual: {energia}.",
             "dicas": [
                 "Crie leitura_alta = 42 e leitura_baixa = 25.",
                 "Calcule diferenca_setor6 = leitura_alta - leitura_baixa.",

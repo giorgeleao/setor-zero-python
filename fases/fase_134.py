@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 134 — Cidade 04 | Conceito: not aplicado a comparação entre parênteses."""
+"""Fase 134 — Cidade 03 | Conceito: not aplicado a comparação entre parênteses."""
 import ast
 
 

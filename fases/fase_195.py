@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 195 — Cidade 06 | Conceito: contar múltiplos de 4 com % 4 == 0 em for."""
+"""Fase 195 — Cidade 04 | Conceito: contar múltiplos de 4 com % 4 == 0 em for."""
 import ast
 
 

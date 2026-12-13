@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 145 — Cidade 04 | Conceito: testar valor estritamente positivo (> 0) com if/else."""
+"""Fase 145 — Cidade 03 | Conceito: testar valor estritamente positivo (> 0) com if/else."""
 import ast
 
 

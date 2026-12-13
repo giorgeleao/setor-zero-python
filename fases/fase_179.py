@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 179 — Cidade 06 | Conceito: classificação em três faixas com if / elif / else."""
+"""Fase 179 — Cidade 04 | Conceito: classificação em três faixas com if / elif / else."""
 import ast
 
 
@@ -29,7 +29,7 @@ def _energia_final(env, ini, saida):
 FASE = {
     "numero": 179,
     "titulo": "Classificação em Três Faixas",
-    "conceito_logica": "Decisão encadeada com if / elif / else na Cidade 06",
+    "conceito_logica": "Decisão encadeada com if / elif / else na Cidade 04",
     "boas_vindas_aria": "Na Fase 179 você classifica o sinal em três faixas usando if, elif e else.",
     "missoes": [
         {

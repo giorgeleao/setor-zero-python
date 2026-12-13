@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 198 — Cidade 06 | Conceito: acumular valores >= limite em laço for."""
+"""Fase 198 — Cidade 04 | Conceito: acumular valores >= limite em laço for."""
 import ast
 
 

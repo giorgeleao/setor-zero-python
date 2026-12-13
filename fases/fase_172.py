@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 172 — Cidade 06 | Conceito: calcular resto da divisão com operador %."""
+"""Fase 172 — Cidade 04 | Conceito: calcular resto da divisão com operador %."""
 import ast
 
 

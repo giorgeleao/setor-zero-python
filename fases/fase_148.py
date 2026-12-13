@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 148 — Cidade 04 | Conceito: contar múltiplos com % == 0 em laço for."""
+"""Fase 148 — Cidade 03 | Conceito: contar múltiplos com % == 0 em laço for."""
 import ast
 
 

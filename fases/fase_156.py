@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 156 — Cidade 05 | Conceito: contar passos em laço while até limite."""
+"""Fase 156 — Cidade 04 | Conceito: contar passos em laço while até limite."""
 import ast
 
 

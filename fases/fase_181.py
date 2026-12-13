@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 181 — Cidade 06 | Conceito: somar sequência em saltos de 2 com range()."""
+"""Fase 181 — Cidade 04 | Conceito: somar sequência em saltos de 2 com range()."""
 import ast
 
 

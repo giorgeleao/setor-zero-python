@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 199 — Cidade 06 | Conceito: variável booleana com not para confirmar ausência de falha."""
+"""Fase 199 — Cidade 04 | Conceito: variável booleana com not para confirmar ausência de falha."""
 import ast
 
 
@@ -25,7 +25,7 @@ FASE = {
     "numero": 199,
     "titulo": "Confirmação Sem Falha com not",
     "conceito_logica": "Uso de not sobre variável booleana para confirmar ausência de falha",
-    "boas_vindas_aria": "Na Fase 199 você usa not para confirmar sem_falha_setor6 antes de fechar a Cidade 06.",
+    "boas_vindas_aria": "Na Fase 199 você usa not para confirmar sem_falha_setor6 antes de fechar a Cidade 04.",
     "missoes": [
         {
             "titulo": "Definir sem_falha_setor6 = True usando not",
