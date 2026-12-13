@@ -42,66 +42,124 @@ CATALOGO_ESTRUTURAS = [
     "Núcleo Metropolitano",
 ]
 
+PALETAS_CIDADE_500 = [
+    {
+        "fundo": "#070a14",
+        "painel": "#0e1424",
+        "borda": "#213252",
+        "ciano": "#25e2ff",
+        "ouro": "#f4b740",
+        "verde": "#4ce89a",
+        "rosa": "#ff2bd6",
+    },
+    {
+        "fundo": "#061214",
+        "painel": "#0c2024",
+        "borda": "#1b444d",
+        "ciano": "#2ef2d0",
+        "ouro": "#ffd166",
+        "verde": "#70f89a",
+        "rosa": "#ff5ca8",
+    },
+    {
+        "fundo": "#12091c",
+        "painel": "#1e102e",
+        "borda": "#3c205c",
+        "ciano": "#c084fc",
+        "ouro": "#fbbf24",
+        "verde": "#34d399",
+        "rosa": "#f472b6",
+    },
+    {
+        "fundo": "#140d07",
+        "painel": "#24170c",
+        "borda": "#4d3119",
+        "ciano": "#38bdf8",
+        "ouro": "#facc15",
+        "verde": "#4ade80",
+        "rosa": "#fb7185",
+    },
+    {
+        "fundo": "#07101f",
+        "painel": "#0e1d36",
+        "borda": "#1e3a66",
+        "ciano": "#60a5fa",
+        "ouro": "#f59e0b",
+        "verde": "#2dd4bf",
+        "rosa": "#e879f9",
+    },
+]
+
 CATALOGO_SETORES_BASE = [
     {
         "codigo": "SETOR 01",
-        "nome": "Setor Zero",
-        "resumo": "Variáveis, tipos, entrada/saída, condicionais e laços.",
+        "nome": "Cidade 01 — Setor Zero",
+        "figurinha_titulo": "Figurinha: Cidade 01 Finalizada",
+        "resumo": "Figurinha da Cidade 01 concluída ao fechar as fases 1–50. Cada fase traz um novo conceito de lógica em Python.",
         "tema": "neon_classico",
     },
     {
         "codigo": "SETOR 02",
-        "nome": "Porto das Matrizes",
-        "resumo": "Listas, tabelas, consultas e organização de dados.",
-        "tema": "porto_ciano",
+        "nome": "Cidade 02 — Malha Conectada",
+        "figurinha_titulo": "Figurinha: Cidade 02 Finalizada",
+        "resumo": "Figurinha da Cidade 02 concluída ao fechar as fases 51–100. Nova identidade visual e lógica inédita a cada fase.",
+        "tema": "malha_esmeralda",
     },
     {
         "codigo": "SETOR 03",
-        "nome": "Vale dos Relés",
-        "resumo": "Automação de fluxos, funções e validação de regras.",
-        "tema": "vale_ambar",
+        "nome": "Cidade 03 — Núcleo Violeta",
+        "figurinha_titulo": "Figurinha: Cidade 03 Finalizada",
+        "resumo": "Figurinha da Cidade 03 concluída ao fechar as fases 101–150. Automação, estruturas e lógica progressiva.",
+        "tema": "nucleo_violeta",
     },
     {
         "codigo": "SETOR 04",
-        "nome": "Cúpula dos Sensores",
-        "resumo": "Leitura de sinais, faixas de tolerância e filtros.",
-        "tema": "cupula_verde",
+        "nome": "Cidade 04 — Horizonte Solar",
+        "figurinha_titulo": "Figurinha: Cidade 04 Finalizada",
+        "resumo": "Figurinha da Cidade 04 concluída ao fechar as fases 151–200. Nova cidade com cores próprias e novos padrões.",
+        "tema": "horizonte_solar",
     },
     {
         "codigo": "SETOR 05",
-        "nome": "Ponte dos Canais",
-        "resumo": "Manipulação de strings, formatos e comunicação.",
-        "tema": "ponte_violeta",
+        "nome": "Cidade 05 — Porto de Dados",
+        "figurinha_titulo": "Figurinha: Cidade 05 Finalizada",
+        "resumo": "Figurinha da Cidade 05 concluída ao fechar as fases 201–250. Organização de dados e lógica passo a passo.",
+        "tema": "porto_safira",
     },
     {
         "codigo": "SETOR 06",
-        "nome": "Núcleo de Rotas",
-        "resumo": "Estruturas aninhadas, busca e tomada de decisão.",
-        "tema": "rotas_rubi",
+        "nome": "Cidade 06 — Torre de Controle",
+        "figurinha_titulo": "Figurinha: Cidade 06 Finalizada",
+        "resumo": "Figurinha da Cidade 06 concluída ao fechar as fases 251–300. Regras, decisões e novos recursos em Python.",
+        "tema": "torre_controle",
     },
     {
         "codigo": "SETOR 07",
-        "nome": "Usina de Fluxos",
-        "resumo": "Acumuladores, métricas e processamento contínuo.",
-        "tema": "usina_ouro",
+        "nome": "Cidade 07 — Distrito de Luz",
+        "figurinha_titulo": "Figurinha: Cidade 07 Finalizada",
+        "resumo": "Figurinha da Cidade 07 concluída ao fechar as fases 301–350. Fluxos, métricas e raciocínio lógico.",
+        "tema": "distrito_luz",
     },
     {
         "codigo": "SETOR 08",
-        "nome": "Observatório Lógico",
-        "resumo": "Diagnóstico de falhas, testes e padrões de código.",
-        "tema": "observatorio_azul",
+        "nome": "Cidade 08 — Cidadela Digital",
+        "figurinha_titulo": "Figurinha: Cidade 08 Finalizada",
+        "resumo": "Figurinha da Cidade 08 concluída ao fechar as fases 351–400. Padrões de código e resolução de problemas.",
+        "tema": "cidadela_digital",
     },
     {
         "codigo": "SETOR 09",
-        "nome": "Cidadela dos Módulos",
-        "resumo": "Reutilização de funções, organização e clareza.",
-        "tema": "cidadela_esmeralda",
+        "nome": "Cidade 09 — Fronteira Alta",
+        "figurinha_titulo": "Figurinha: Cidade 09 Finalizada",
+        "resumo": "Figurinha da Cidade 09 concluída ao fechar as fases 401–450. Composição lógica e desafios crescentes.",
+        "tema": "fronteira_alta",
     },
     {
         "codigo": "SETOR 10",
-        "nome": "Horizonte Metropolitano",
-        "resumo": "Integração completa de lógica e expansão da rede.",
-        "tema": "horizonte_magenta",
+        "nome": "Cidade 10 — Metrópole Final",
+        "figurinha_titulo": "Figurinha: Cidade 10 Finalizada",
+        "resumo": "Figurinha da Cidade 10 concluída ao fechar as fases 451–500. Consolidação do ciclo das 500 fases.",
+        "tema": "metropole_final",
     },
 ]
 
@@ -110,9 +168,12 @@ TENTATIVAS = {"chave": "", "quantidade": 0}
 
 
 def construir_catalogo_setores(total_fases_planejadas):
-    """Gera setores de 50 fases (começando em 500 fases / 10 setores e expansível)."""
+    """Gera cidades/setores de 50 fases (1 a 500+ e expansível além de 500)."""
     total_fases = max(META_FASES_INICIAL, int(total_fases_planejadas or 0))
-    qtd_setores = max(len(CATALOGO_SETORES_BASE), (total_fases + TAMANHO_BLOCO_SETOR - 1) // TAMANHO_BLOCO_SETOR)
+    qtd_setores = max(
+        len(CATALOGO_SETORES_BASE),
+        (total_fases + TAMANHO_BLOCO_SETOR - 1) // TAMANHO_BLOCO_SETOR,
+    )
     setores = []
     for idx in range(qtd_setores):
         inicio = idx * TAMANHO_BLOCO_SETOR + 1
@@ -121,26 +182,32 @@ def construir_catalogo_setores(total_fases_planejadas):
             base = CATALOGO_SETORES_BASE[idx]
             codigo = base["codigo"]
             nome = base["nome"]
+            figurinha_titulo = base["figurinha_titulo"]
             resumo = base["resumo"]
             tema = base["tema"]
         else:
             num_setor = idx + 1
             codigo = f"SETOR {num_setor:02d}"
-            nome = f"Expansão {num_setor}"
-            resumo = "Novos desafios de lógica e automação no Setor Zero."
-            tema = "expansao_neon"
+            nome = f"Cidade {num_setor:02d} — Expansão {num_setor}"
+            figurinha_titulo = f"Figurinha: Cidade {num_setor:02d} Finalizada"
+            resumo = f"Figurinha da Cidade {num_setor:02d} concluída ao fechar as fases {inicio}–{fim}."
+            tema = "expansao_500_mais"
+
+        paleta = PALETAS_CIDADE_500[idx % len(PALETAS_CIDADE_500)]
         setores.append({
             "indice": idx,
             "numero": idx + 1,
             "codigo": codigo,
             "nome": nome,
+            "figurinha_titulo": figurinha_titulo,
             "resumo": resumo,
             "tema": tema,
+            "paleta": paleta,
             "fase_inicio": inicio,
             "fase_fim": fim,
             "total_fases_setor": TAMANHO_BLOCO_SETOR,
-            "carta_id": f"carta_setor_{idx + 1:02d}",
-            "imagem_carta": f"/assets/cartas/setor_{idx + 1:02d}.png",
+            "carta_id": f"figurinha_cidade_{idx + 1:02d}",
+            "imagem_carta": f"/assets/figurinhas/cidade_{idx + 1:02d}.png",
         })
     return setores
 
@@ -169,10 +236,15 @@ def carregar_fases():
         fase = dict(fase_raw)
         fase["numero"] = int(fase.get("numero", idx_arq))
         fase["titulo"] = str(fase.get("titulo", f"Fase {fase['numero']}"))
+        fase["conceito_logica"] = str(
+            fase.get("conceito_logica")
+            or fase.get("topico_python")
+            or f"Novo passo de lógica em Python — Fase {fase['numero']}"
+        )
         fase["boas_vindas_aria"] = str(
             fase.get(
                 "boas_vindas_aria",
-                "Bem-vindo ao Setor Zero! Tudo o que você construir fica na cidade enquanto ela cresce rumo a uma metrópole.",
+                "Bem-vindo ao Setor Zero! A cada 50 fases a cidade muda de cara e cada fase apresenta um conceito novo de lógica em Python.",
             )
         )
         fases_carregadas.append(fase)
@@ -182,10 +254,6 @@ def carregar_fases():
 
 FASES = carregar_fases()
 SETORES = construir_catalogo_setores(max(META_FASES_INICIAL, len(FASES)))
-
-
-def _total_missoes_geral():
-    return sum(len(f["missoes"]) for f in FASES)
 
 
 def _proximo_numero_fase(num_atual):
@@ -285,17 +353,13 @@ def _normalizar_estado(estado):
     else:
         sel = sel_raw
 
-    cartas_raw = estado.get("cartas_desbloqueadas", [])
-    cartas_set = {
-        int(c) for c in cartas_raw
-        if isinstance(c, int) and not isinstance(c, bool) and 1 <= c <= len(SETORES)
-    }
+    # Figurinha de cada ciclo = cidade finalizada ao concluir todas as 50 fases daquele ciclo
     concluidas_set = set(concluidas)
-    for setor in SETORES:
-        fases_do_setor = set(range(setor["fase_inicio"], setor["fase_fim"] + 1))
-        if fases_do_setor.issubset(concluidas_set):
-            cartas_set.add(setor["numero"])
-    cartas_ordenadas = sorted(cartas_set)
+    cartas_concluidas = {
+        setor["numero"]
+        for setor in SETORES
+        if set(range(setor["fase_inicio"], setor["fase_fim"] + 1)).issubset(concluidas_set)
+    }
 
     mc_total = max(0, int(estado.get("missoes_concluidas", 0)))
     melhorias = estado.get("melhorias_totais", mc_total)
@@ -312,7 +376,7 @@ def _normalizar_estado(estado):
     estado["melhorias_totais"] = melhorias
     estado["nivel"] = melhorias + 1
     estado["estruturas"] = CATALOGO_ESTRUTURAS[:qtd_estr]
-    estado["cartas_desbloqueadas"] = cartas_ordenadas
+    estado["cartas_desbloqueadas"] = sorted(cartas_concluidas)
     if estado.get("celebracao_pendente") is not None and not isinstance(estado.get("celebracao_pendente"), dict):
         estado["celebracao_pendente"] = None
     return estado
@@ -613,11 +677,11 @@ INTRODUCAO = {
             ],
         },
         {
-            "titulo": "Trilha de fases, álbum, cidade e reinício",
+            "titulo": "Cidades a cada 50 fases, figurinhas e lógica fase a fase",
             "itens": [
-                ["Trilha de fases", "Ao concluir uma fase, a próxima é desbloqueada automaticamente na trilha."],
-                ["Álbum de setores", "A cada 50 fases concluídas, a cidade se torna uma carta colecionável no álbum e abre um novo setor."],
-                ["Evolução da cidade", "As estruturas e a energia construídas ficam na cidade e crescem até formar uma metrópole."],
+                ["Nova cidade a cada 50 fases", "A cada bloco de 50 fases (1–50, 51–100, 101–150... até 500+), a cidade muda de identidade visual e cores."],
+                ["Figurinha da cidade finalizada", "Ao concluir todas as 50 fases de um ciclo, você conquista a figurinha representando aquela cidade finalizada no álbum."],
+                ["Conceito novo a cada fase", "Cada fase apresenta um novo passo ou conceito de lógica em Python para você construir e evoluir."],
                 ["Reiniciar fase", "Recomeça apenas a fase atual e zera as dicas dela, mantendo as melhorias já conquistadas."],
                 ["Reiniciar jogo", "Apaga todo o progresso guardado e volta o Setor Zero do início."],
             ],
@@ -668,6 +732,7 @@ def dados_missao(estado):
         return {
             "fase_numero": num_sel,
             "fase_titulo": f"Fase {num_sel} (Em construção)",
+            "conceito_logica": f"Novo conceito de lógica em Python — Fase {num_sel}",
             "setor": setor,
             "disponivel": False,
             "numero": 1,
@@ -712,6 +777,7 @@ def dados_missao(estado):
         {
             "fase_numero": f_num,
             "fase_titulo": fase["titulo"],
+            "conceito_logica": fase.get("conceito_logica"),
             "setor": setor,
             "disponivel": True,
             "numero": m_idx + 1,
@@ -739,11 +805,13 @@ def resumo_trilha(estado):
         setor = _setor_da_fase(num)
         concluida = num in concluidas_set
         desbloqueada = num <= desbloq_limite or concluida
-        titulo = modulo["titulo"] if modulo else f"Desafio do {setor['nome']} #{num}"
-        boas_vindas = modulo["boas_vindas_aria"] if modulo else f"Etapa {num} no {setor['codigo']} — {setor['nome']}."
+        titulo = modulo["titulo"] if modulo else f"Desafio {num} — Nova lógica em Python"
+        conceito = modulo["conceito_logica"] if modulo else f"Conceito novo de lógica em Python (#{num})"
+        boas_vindas = modulo["boas_vindas_aria"] if modulo else f"Etapa {num} em {setor['nome']} — {conceito}."
         itens.append({
             "numero": num,
             "titulo": titulo,
+            "conceito_logica": conceito,
             "setor_numero": setor["numero"],
             "setor_codigo": setor["codigo"],
             "setor_nome": setor["nome"],
@@ -758,19 +826,19 @@ def resumo_trilha(estado):
 
 def resumo_album(estado):
     concluidas_set = set(estado.get("fases_concluidas", []))
-    cartas_set = set(estado.get("cartas_desbloqueadas", []))
     cartas = []
     for setor in SETORES:
         fases_setor = list(range(setor["fase_inicio"], setor["fase_fim"] + 1))
         feitas_no_setor = sum(1 for n in fases_setor if n in concluidas_set)
         faltam = max(0, len(fases_setor) - feitas_no_setor)
-        desbloqueada = setor["numero"] in cartas_set or feitas_no_setor >= len(fases_setor)
+        # Figurinha de cada ciclo = cidade finalizada ao concluir todas as 50 fases do ciclo
+        desbloqueada = feitas_no_setor >= len(fases_setor)
         cartas.append({
             **setor,
             "fases_concluidas_setor": feitas_no_setor,
             "fases_faltando": faltam,
             "desbloqueada": desbloqueada,
-            "status": "CONQUISTADA" if desbloqueada else "EM ABERTO",
+            "status": "CIDADE FINALIZADA" if desbloqueada else "EM ANDAMENTO",
         })
     return {
         "total_setores": len(cartas),
@@ -781,8 +849,11 @@ def resumo_album(estado):
 
 
 def resposta_estado(estado, **extra):
+    fase_ref = estado.get("fase_selecionada", 1)
+    ciclo_atual = _setor_da_fase(fase_ref)
     return {
         "estado": estado,
+        "ciclo_atual": ciclo_atual,
         "missao": dados_missao(estado),
         "trilha": resumo_trilha(estado),
         "album": resumo_album(estado),
@@ -868,7 +939,10 @@ def enviar_codigo(codigo):
                         "setor_numero": setor["numero"],
                         "codigo": setor["codigo"],
                         "nome": setor["nome"],
-                        "mensagem": f"Parabéns! Você concluiu {setor['fase_fim']} fases e conquistou a carta {setor['codigo']} — {setor['nome']} no Álbum!",
+                        "mensagem": (
+                            f"Parabéns! Você finalizou as fases {setor['fase_inicio']}–{setor['fase_fim']} "
+                            f"e conquistou a figurinha da {setor['nome']} finalizada no Álbum!"
+                        ),
                     }
 
         total_mc = 0
@@ -1078,7 +1152,7 @@ def rodar():
     servidor = ThreadingHTTPServer((HOST, PORTA), Manipulador)
     print(
         f"Setor Zero rodando em http://localhost:{PORTA} "
-        f"({len(FASES)} fases carregadas | {len(SETORES)} setores / {SETORES[-1]['fase_fim']} fases planejadas)"
+        f"({len(FASES)} fases carregadas | {len(SETORES)} cidades/setores / {SETORES[-1]['fase_fim']} fases planejadas)"
     )
     try:
         servidor.serve_forever()
