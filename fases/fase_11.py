@@ -1,123 +1,114 @@
 # -*- coding: utf-8 -*-
-"""Fase 11: Cadastro de Moradores — Limpar bordas com .strip() no Setor Zero."""
-import ast
+"""Fase 11 — Acessar elementos específicos de uma lista por índice."""
 
 
-def _tem_metodo(arvore, nome_metodo):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Attribute)
-        and no.func.attr == nome_metodo
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "setores": ["Alfa", "Beta", "Gama", "Delta"]}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_metodo(arvore, "strip"):
-        return "Use .strip() para remover espaços extras no começo e no fim de um texto."
-    ficha = env.get("ficha_limpa")
-    if not isinstance(ficha, str) or not ficha or ficha != ficha.strip():
-        return "Guarde o texto sem espaços nas pontas na variável ficha_limpa."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Acesse um item da lista setores (como setores[0]) e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    ficha = env.get("ficha_limpa")
-    if not isinstance(ficha, str) or not ficha or ficha != ficha.strip():
-        return "Defina ficha_limpa usando .strip() antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(ficha_limpa) para mostrar o cadastro limpo na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "setores": ["Alfa", "Beta", "Gama", "Delta"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Exiba pelo menos dois elementos da lista setores usando índices (ex.: setores[0] e setores[-1])."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 11,
-    "titulo": "Cadastro de Moradores",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: Com o rádio operando, o posto de acolhimento "
-        "do Setor Zero começa a cadastrar moradores, mas o teclado deixa espaços extras."
-    ),
-    "regras_ast": [
-        [".strip()", "Remove espaços em branco sobrando nas pontas de um texto."],
-        ["print(...)", "Exibe o texto limpo no console."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Coordenada da Lista",
+    "conceito_logica": "Acessar posições de uma lista com índices [0], [1] e [-1]",
+    "boas_vindas_aria": "Fase 11: em Python, a contagem de listas começa no índice 0.",
     "missoes": [
         {
-            "titulo": "Aparar Espaços da Ficha",
-            "objetivo": "Use .strip() em um texto com espaços nas pontas e guarde em ficha_limpa.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A ficha entrou limpa no sistema e ativou o balcão de atendimento "
-                "do posto comunitário! Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie um texto com espaços nas bordas, como "  morador  ", e chame .strip().',
-                "Salve em ficha_limpa.",
-            ],
+            "titulo": "Ler o primeiro item com índice [0]",
+            "objetivo": "Use print(setores[0]) (ou outro índice válido) para mostrar um item da lista.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: O Posto de Acolhimento",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Os primeiros moradores chegam ao posto do Setor Zero para registrar presença, mas a digitação chega cheia de espaços nas pontas.",
-                        "ARIA comenta: 'O método .strip() apara os espaços extras no início e no fim do texto.'",
+                        "Você aprende que o primeiro item de uma lista fica na posição 0 (setores[0]), e não na posição 1.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Aplique .strip() a um texto e guarde o resultado em ficha_limpa.",
+                        "A lista setores tem quatro pontos de controle: [\"Alfa\", \"Beta\", \"Gama\", \"Delta\"].",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'entrada = "  oficina norte  "\najustado = entrada.strip()\nprint(ajustado)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'rotas = ["Norte", "Sul", "Leste"]\nprint(rotas[0])',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Mostre o primeiro item de setores usando índice e print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Posição inicial lida! Energia atual: {energia}.",
+            "dicas": [
+                "O primeiro elemento fica em setores[0].",
+                "Use colchetes [] após o nome da lista.",
             ],
         },
         {
-            "titulo": "Mostrar Ficha no Console",
-            "objetivo": "Exiba ficha_limpa usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O registro apareceu limpo no painel e acendeu a recepção "
-                "do posto comunitário! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(ficha_limpa) para mostrar o texto no terminal.",
-            ],
+            "titulo": "Comparar início e fim com [-1]",
+            "objetivo": "Use print() para exibir pelo menos dois itens de setores, incluindo o último com [-1].",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Recepção Iluminada",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Com os espaços removidos, o terminal precisa exibir a ficha para confirmar o cadastro.",
-                        "ARIA diz: 'Chame print(ficha_limpa) para concluir a entrada.'",
+                        "Índices negativos contam a partir do final da lista: setores[-1] pega sempre o último elemento.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha ficha_limpa e use print(ficha_limpa) para exibir na tela.",
+                        "O painel precisa conferir tanto a ponta inicial quanto a ponta final da lista setores.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'bruto = "  posto 01  "\nlimpo = bruto.strip()\nprint(limpo)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'rotas = ["Norte", "Sul", "Leste"]\nprint(rotas[0])\nprint(rotas[-1])',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Exiba dois itens de setores em linhas separadas com print(), usando índices como [0] e [-1].",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Extremos da lista verificados! Energia atual: {energia}.",
+            "dicas": [
+                "Use setores[-1] para acessar o último item sem precisar contar o tamanho.",
+                "Chame print() ao menos duas vezes.",
             ],
         },
     ],

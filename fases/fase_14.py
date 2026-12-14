@@ -1,117 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 14: Catracas do Metrô — Fatiar texto com slice [:n] no Setor Zero."""
-import ast
+"""Fase 14 — Comparar valores com ==, !=, >= e <=."""
 
 
-def _tem_slice(arvore):
-    return any(isinstance(no, ast.Slice) for no in ast.walk(arvore))
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo_acesso": 101}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_slice(arvore):
-        return "Use fatiamento com colchetes e dois pontos (como texto[:3]) para recortar parte do texto."
-    prefixo = env.get("codigo_estacao")
-    if not isinstance(prefixo, str) or not prefixo:
-        return "Guarde o trecho recortado na variável codigo_estacao."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Faça uma comparação com == ou != dentro de if e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    prefixo = env.get("codigo_estacao")
-    if not isinstance(prefixo, str) or not prefixo:
-        return "Defina codigo_estacao usando fatiamento [:n] antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(codigo_estacao) para mostrar o trecho lido na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "pressao": 12}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Compare pressao usando >= ou <= dentro de if e exiba com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 14,
-    "titulo": "Catracas do Metrô",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: Os mapas estão atualizados. Agora a catraca "
-        "do metrô leve lê apenas os primeiros caracteres do bilhete com [:n]."
-    ),
-    "regras_ast": [
-        ["Fatiamento [:n]", "Recorta os primeiros n caracteres de um texto (ex.: bilhete[:3])."],
-        ["print(...)", "Exibe o código recortado no terminal."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Calibração de Sensores",
+    "conceito_logica": "Comparar valores com ==, !=, >= e <=",
+    "boas_vindas_aria": "Fase 14: vamos comparar leituras de sensores usando operadores relacionais.",
     "missoes": [
         {
-            "titulo": "Recortar Prefixo do Bilhete",
-            "objetivo": "Use fatiamento [:n] em um texto e guarde o resultado em codigo_estacao.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A catraca leu o prefixo do bilhete e acendeu os sensores "
-                "da plataforma! Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Use colchetes com dois pontos, como texto[:3], e guarde em codigo_estacao.',
-            ],
+            "titulo": "Verificar igualdade com ==",
+            "objetivo": "Use if codigo_acesso == 101: (ou !=) e exiba uma mensagem com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Plataforma do Metrô Leve",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Os bilhetes têm um código inicial que identifica a estação de embarque antes do restante do número.",
-                        "ARIA explica: 'Fatiar um texto com [:3] pega os três primeiros caracteres sem mexer no resto.'",
+                        "Para testar se dois valores são iguais, usamos == (dois sinais de igual). Um único = serve para guardar valor em variável.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use fatiamento [:n] em uma string e salve o trecho em codigo_estacao.",
+                        "O terminal recebeu codigo_acesso = 101 e precisa validar o código.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'bilhete = "MTR-772"\nprefixo = bilhete[:3]\nprint(prefixo)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'canal = 5\nif canal == 5:\n    print("Canal sintonizado")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva um if comparando codigo_acesso com == (ou !=) e mostre com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Código conferido! Energia atual: {energia}.",
+            "dicas": [
+                "Lembre-se: igualdade usa == (dois iguais).",
+                "Coloque : no fim da linha do if e indente o print().",
             ],
         },
         {
-            "titulo": "Exibir Código na Catraca",
-            "objetivo": "Mostre codigo_estacao na tela usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O visor da catraca exibiu o código e liberou o acesso "
-                "ao embarque! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(codigo_estacao) para mostrar o recorte na saída.",
-            ],
+            "titulo": "Checar limites com >= ou <=",
+            "objetivo": "Use if pressao >= 10: (ou <=) e exiba uma mensagem com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Embarque Liberado",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "O prefixo foi recortado; agora o visor da catraca precisa mostrar o código lido.",
-                        "ARIA diz: 'Chame print(codigo_estacao) para concluir a leitura.'",
+                        "Os operadores >= ('maior ou igual a') e <= ('menor ou igual a') incluem o valor exato do limite.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha codigo_estacao e chame print(codigo_estacao) para exibir na tela.",
+                        "A tubulação marca pressao = 12. Vamos verificar se está dentro do limite mínimo de 10.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'passe = "Z01-900"\nparte = passe[:3]\nprint(parte)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'velocidade = 60\nif velocidade <= 60:\n    print("Dentro do limite")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Compare pressao com >= ou <= dentro de um if e exiba com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Limite de pressão avaliado! Energia atual: {energia}.",
+            "dicas": [
+                "Use >= ou <= sem espaço entre os dois símbolos.",
+                "Mostre o resultado usando print().",
             ],
         },
     ],

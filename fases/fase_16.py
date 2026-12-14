@@ -1,113 +1,116 @@
 # -*- coding: utf-8 -*-
-"""Fase 16: Ponte Retrátil — Valor absoluto com abs() no Setor Zero."""
-import ast
+"""Fase 16 — Repetir enquanto uma condição for verdadeira com while."""
 
 
-def _tem_chamada(arvore, nome_func):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == nome_func
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "ciclos": 0}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_chamada(arvore, "abs"):
-        return "Use abs(...) para obter o valor absoluto (sem sinal negativo)."
-    dist = env.get("desnivel_abs")
-    if not isinstance(dist, (int, float)) or isinstance(dist, bool) or dist <= 0:
-        return "Guarde um número positivo (maior que zero) na variável desnivel_abs."
+def _ver_m1(arvore, saida, env, ini):
+    if env.get("ciclos", 0) <= ini.get("ciclos", 0) and not saida.strip():
+        return "Use um laço while aumentando ciclos (ex.: ciclos += 1) e mostre com print()."
+    if not saida.strip():
+        return "Exiba alguma mensagem ou valor com print() dentro ou após o while."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    dist = env.get("desnivel_abs")
-    if not isinstance(dist, (int, float)) or isinstance(dist, bool) or dist <= 0:
-        return "Defina desnivel_abs usando abs(...) antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_chamada(arvore, "print") or not linhas:
-        return "Use print(desnivel_abs) para exibir a distância no console."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "contagem": 3}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Use while com contagem > 0 diminuindo contagem -= 1 e exibindo com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 16,
-    "titulo": "Ponte Retrátil",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: A estufa já está regulada. Agora a ponte "
-        "do canal precisa medir o desnível sem sinal negativo usando abs()."
-    ),
-    "regras_ast": [
-        ["abs(...)", "Retorna o valor absoluto de um número (remove o sinal de menos)."],
-        ["print(...)", "Exibe o valor na tela do terminal."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Contagem Regressiva",
+    "conceito_logica": "Controlar repetições com laço while e atualização da condição",
+    "boas_vindas_aria": "Fase 16: vamos usar while e atualizar a variável para o laço não virar infinito.",
     "missoes": [
         {
-            "titulo": "Calcular Desnível Positivo",
-            "objetivo": "Use abs(...) em um número negativo e guarde o resultado em desnivel_abs.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "O motor leu a distância positiva e alinhou o encaixe da ponte "
-                "sobre o canal! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Passe um número negativo dentro de abs(...), como abs(-12), e guarde em desnivel_abs.",
-            ],
+            "titulo": "Avançar ciclos com while",
+            "objetivo": "Use while ciclos < 3: incrementando ciclos += 1 e exibindo com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Travessia do Canal",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Uma extremidade da ponte está abaixo do nível de referência, marcando um número negativo no sensor.",
-                        "ARIA orienta: 'Para saber apenas o tamanho do ajuste, abs() transforma o valor negativo em positivo.'",
+                        "O laço while repete um bloco enquanto uma condição for verdadeira. É essencial atualizar a variável da condição para o laço terminar.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use abs(...) sobre um número negativo e salve em desnivel_abs.",
+                        "O compressor começa em ciclos = 0 e precisa rodar até atingir 3 ciclos.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "diferenca = -7\nmodulo = abs(diferenca)\nprint(modulo)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "passo = 0\nwhile passo < 3:\n    print(passo)\n    passo += 1",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva um while com ciclos < 3, atualize ciclos += 1 e exiba com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Ciclos executados com while! Energia atual: {energia}.",
+            "dicas": [
+                "Não esqueça ciclos += 1 dentro do while para evitar loop infinito.",
+                "Indente as linhas que pertencem ao while.",
             ],
         },
         {
-            "titulo": "Exibir Ajuste na Ponte",
-            "objetivo": "Mostre desnivel_abs na tela usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "A ponte travou no nível certo e acendeu os balizadores "
-                "da passarela! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(desnivel_abs) para exibir o resultado na saída.",
-            ],
+            "titulo": "Contar até zero com while",
+            "objetivo": "Use while contagem > 0: diminuindo contagem -= 1 e imprimindo com print(contagem).",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Passarela Alinhada",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "O valor positivo está calculado; agora o painel da ponte precisa exibi-lo.",
-                        "ARIA diz: 'Chame print(desnivel_abs) para confirmar o alinhamento.'",
+                        "Em contagens regressivas com while, diminuímos o valor (com -= 1) até a condição ficar falsa.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha desnivel_abs e use print(desnivel_abs) para mostrar na tela.",
+                        "A turbina inicia contagem = 3 antes de liberar a chave principal.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "folga = -4\nvalor_limpo = abs(folga)\nprint(valor_limpo)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use while contagem > 0:, imprima contagem e faça contagem -= 1.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem regressiva concluída! Energia atual: {energia}.",
+            "dicas": [
+                "Dentro do while, chame print(contagem) e depois contagem -= 1.",
+                "Quando contagem chega a 0, contagem > 0 vira False e o laço encerra.",
             ],
         },
     ],

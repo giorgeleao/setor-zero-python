@@ -1,122 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 13: Atualizando Mapas — Trocar trechos com .replace() no Setor Zero."""
-import ast
+"""Fase 13 — Combinar condições com and e or."""
 
 
-def _tem_metodo(arvore, nome_metodo):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Attribute)
-        and no.func.attr == nome_metodo
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "chave_ativa": True, "energia_ok": True}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_metodo(arvore, "replace"):
-        return 'Use .replace("antigo", "novo") para substituir um trecho de texto.'
-    mapa = env.get("mapa_atualizado")
-    if not isinstance(mapa, str) or not mapa.strip():
-        return "Guarde o texto atualizado na variável mapa_atualizado."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use uma condição com and dentro de if e exiba uma mensagem com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    mapa = env.get("mapa_atualizado")
-    if not isinstance(mapa, str) or not mapa.strip():
-        return "Defina mapa_atualizado usando .replace() antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(mapa_atualizado) para mostrar o texto atualizado na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "alarme_manual": False, "sensor_fogo": True}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use uma condição com or dentro de if e exiba uma mensagem com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 13,
-    "titulo": "Atualizando Mapas",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: O filtro de água está ativo. Agora uma "
-        "área antiga foi revitalizada e os mapas precisam atualizar nomes com .replace()."
-    ),
-    "regras_ast": [
-        [".replace(velho, novo)", "Cria um novo texto trocando ocorrências do trecho antigo pelo novo."],
-        ["print(...)", "Exibe o mapa atualizado no console."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Portão de Dupla Trava",
+    "conceito_logica": "Combinar regras booleanas com and e or",
+    "boas_vindas_aria": "Fase 13: vamos exigir duas condições juntas com and ou apenas uma com or.",
     "missoes": [
         {
-            "titulo": "Substituir Nome no Mapa",
-            "objetivo": "Use .replace() em um texto e salve o resultado em mapa_atualizado.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "O nome antigo foi substituído e acendeu os postes do novo "
-                "corredor verde! Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Chame .replace("trecho_velho", "trecho_novo") em uma string e salve em mapa_atualizado.',
-            ],
+            "titulo": "Exigir duas condições com and",
+            "objetivo": "Use if chave_ativa and energia_ok: e exiba uma mensagem com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Novo Corredor Verde",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Um terreno antes abandonado virou área verde e os registros ainda citam o nome antigo.",
-                        "ARIA explica: 'O método .replace() troca uma parte do texto por outra sem apagar o original.'",
+                        "Com o operador and, a condição só é verdadeira quando AMBAS as partes forem verdadeiras.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use .replace() sobre um texto e guarde o resultado em mapa_atualizado.",
+                        "A comporta principal exige chave_ativa e energia_ok para liberar a passagem.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'rota = "setor antigo - pista 1"\nnova_rota = rota.replace("antigo", "novo")\nprint(nova_rota)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'tem_cracha = True\nporta_aberta = True\nif tem_cracha and porta_aberta:\n    print("Acesso permitido")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva if chave_ativa and energia_ok: com print(...) indentado.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Trava dupla verificada! Energia atual: {energia}.",
+            "dicas": [
+                "Use a palavra and entre as duas variáveis.",
+                "Não esqueça os dois-pontos (:) e a indentação do print().",
             ],
         },
         {
-            "titulo": "Exibir Mapa na Tela",
-            "objetivo": "Mostre mapa_atualizado no console usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O mapa atualizado entrou no painel e guiou os pedestres até "
-                "a nova alameda! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(mapa_atualizado) para mostrar o texto no terminal.",
-            ],
+            "titulo": "Disparar alerta com or",
+            "objetivo": "Use if alarme_manual or sensor_fogo: e exiba um aviso com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Placa Atualizada",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A nova descrição do mapa está salva; agora falta exibi-la no painel da cidade.",
-                        "ARIA diz: 'Chame print(mapa_atualizado) para confirmar a atualização.'",
+                        "Com o operador or, a condição é verdadeira se PELO MENOS UMA das partes for verdadeira.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha mapa_atualizado e use print(mapa_atualizado) para exibir na tela.",
+                        "O sistema de emergência dispara se alarme_manual estiver ativo OU sensor_fogo detectar calor.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'texto = "bloco velha torre"\nfinal = texto.replace("velha", "nova")\nprint(final)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'chuva = False\nrega = True\nif chuva or rega:\n    print("Solo umido")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva if alarme_manual or sensor_fogo: e mostre uma mensagem com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Alerta monitorado com or! Energia atual: {energia}.",
+            "dicas": [
+                "Use or entre alarme_manual e sensor_fogo.",
+                "Indente o print() dentro do bloco if.",
             ],
         },
     ],

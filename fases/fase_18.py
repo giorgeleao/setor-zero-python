@@ -1,116 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 18: Comporta Automática — Decisão condicional com if no Setor Zero."""
-import ast
+"""Fase 18 — Criar blocos reutilizáveis com def e return."""
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0)}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Escreva um bloco if para testar uma condição antes de agir."
-    estado = env.get("estado_comporta")
-    if not isinstance(estado, str) or not estado.strip():
-        return "Defina um texto em estado_comporta dentro do bloco do if."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função com def, chame a função e exiba o resultado com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Mantenha o bloco if na solução."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(...) para mostrar o estado da comporta na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0)}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função com parâmetro e return, chame-a e mostre o retorno com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 18,
-    "titulo": "Comporta Automática",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: As turbinas eólicas estão ligadas. Agora "
-        "os canais de irrigação precisam tomar decisões automáticas usando if."
-    ),
-    "regras_ast": [
-        ["if condição:", "Executa as linhas indentadas apenas quando a condição for verdadeira."],
-        ["Indentação", "Use espaços (4 espaços) nas linhas que ficam dentro do if."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Módulo de Função",
+    "conceito_logica": "Organizar lógica reaproveitável com def e return",
+    "boas_vindas_aria": "Fase 18: funções agrupam passos em um bloco com nome para chamar quando quiser.",
     "missoes": [
         {
-            "titulo": "Programar Regra com if",
-            "objetivo": "Use um if com condição e defina estado_comporta quando a regra rodar.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A regra condicional funcionou e abriu a comporta de irrigação "
-                "do jardim! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Lembre-se dos dois pontos (:) no final da linha do if e dos espaços na linha de baixo.",
-            ],
+            "titulo": "Definir e chamar uma função simples",
+            "objetivo": "Crie uma função com def ..., chame-a e exiba uma mensagem com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Canais do Jardim",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Os canteiros do Setor Zero precisam de água apenas quando o nível do reservatório atinge o ponto certo.",
-                        "ARIA explica: 'O comando if testa uma condição e só executa o bloco indentado se ela for verdadeira.'",
+                        "A palavra def cria uma função. Só criar a função não executa o código interno: é preciso chamá-la depois.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Crie uma variável de medição, escreva um if com comparação e salve um texto em estado_comporta.",
+                        "A ARIA quer encapsular a rotina de checagem do setor em uma função.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'chuva = 1\nif chuva == 1:\n    print("Levar guarda-chuva")',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'def avisar():\n    print("Pronto")\n\navisar()',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Defina uma função com def, coloque print() dentro dela e chame a função.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Função executada com sucesso! Energia atual: {energia}.",
+            "dicas": [
+                "Use def nome_funcao(): com dois-pontos e indente o corpo.",
+                "Chame nome_funcao() fora da indentação para rodar.",
             ],
         },
         {
-            "titulo": "Exibir Decisão no Console",
-            "objetivo": "Mostre o resultado no terminal usando print(...) dentro ou após o if.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O painel exibiu o estado da comporta e ligou a irrigação "
-                "automática do setor! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Use print(...) para mostrar o estado na tela quando a condição for atendida.",
-            ],
+            "titulo": "Usar parâmetro e return",
+            "objetivo": "Crie uma função que receba um valor, use return e exiba o retorno com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Irrigação Ativa",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A condição já funciona; agora o painel de controle precisa exibir o aviso na saída.",
-                        "ARIA diz: 'Use print(...) para confirmar o estado da comporta.'",
+                        "Funções podem receber parâmetros entre parênteses e devolver um resultado com return.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha a estrutura com if e exiba uma mensagem com print(...).",
+                        "Agora precisamos de uma função que calcule e devolva um valor para ser exibido na tela.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'chuva = 1\nif chuva == 1:\n    print("Levar guarda-chuva")',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "def triplo(x):\n    return x * 3\n\nprint(triplo(4))",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Defina uma função com parâmetro e return, chame-a e imprima o resultado com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Retorno de função exibido! Energia atual: {energia}.",
+            "dicas": [
+                "Use return dentro da função para devolver o resultado.",
+                "Chame print(sua_funcao(valor)) para ver o valor devolvido.",
             ],
         },
     ],

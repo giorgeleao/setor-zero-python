@@ -1,113 +1,114 @@
 # -*- coding: utf-8 -*-
-"""Fase 15: Estufa Hidropônica — Arredondar valores com round() no Setor Zero."""
-import ast
+"""Fase 15 — Acumular valores dentro de um laço for."""
 
 
-def _tem_chamada(arvore, nome_func):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == nome_func
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "cargas": [10, 20, 30]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_chamada(arvore, "round"):
-        return "Use round(...) para arredondar um número decimal."
-    val = env.get("temp_arredondada")
-    if not isinstance(val, (int, float)) or isinstance(val, bool):
-        return "Guarde o número arredondado na variável temp_arredondada."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some os itens de cargas com um acumulador dentro de for e exiba o total com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    val = env.get("temp_arredondada")
-    if not isinstance(val, (int, float)) or isinstance(val, bool):
-        return "Defina temp_arredondada usando round(...) antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_chamada(arvore, "print") or not linhas:
-        return "Use print(temp_arredondada) para exibir o valor no painel."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "cargas": [10, 20, 30]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Exiba cada valor ou soma parcial durante o laço for usando print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 15,
-    "titulo": "Estufa Hidropônica",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: A catraca do metrô está operando. Agora a "
-        "estufa precisa arredondar leituras decimais de temperatura com round()."
-    ),
-    "regras_ast": [
-        ["round(...)", "Arredonda um número decimal para inteiro ou para o número de casas escolhido."],
-        ["print(...)", "Exibe o valor arredondado no terminal."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Acumulador de Energia",
+    "conceito_logica": "Somar valores ao longo de um laço for usando uma variável acumuladora",
+    "boas_vindas_aria": "Fase 15: vamos usar uma variável acumuladora para somar valores dentro de um for.",
     "missoes": [
         {
-            "titulo": "Arredondar Temperatura",
-            "objetivo": "Use round(...) em um número decimal e guarde em temp_arredondada.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "O controlador arredondou a temperatura e ligou os aspersores "
-                "da estufa! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Chame round(24.68, 1) ou round(24.68) e salve em temp_arredondada.",
-            ],
+            "titulo": "Somar lista cargas com acumulador",
+            "objetivo": "Crie uma variável total = 0, some cada item de cargas com += dentro de for e exiba com print(total).",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Cultivo em Crescimento",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "As mudas da estufa comunitária precisam de clima estável, mas os sensores enviam várias casas decimais.",
-                        "ARIA explica: 'A função round() simplifica números decimais para facilitar a leitura do painel.'",
+                        "Um acumulador começa antes do laço (ex.: total = 0) e recebe cada item com += a cada repetição.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use round(...) sobre um valor decimal e guarde o resultado em temp_arredondada.",
+                        "A lista cargas tem [10, 20, 30]. Precisamos somar todos esses aportes para saber o total.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "umidade = 68.46\najuste = round(umidade, 1)\nprint(ajuste)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "valores = [5, 15]\nsoma = 0\nfor v in valores:\n    soma += v\nprint(soma)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Acumule os elementos de cargas em uma variável e imprima o total com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Soma acumulada com sucesso! Energia atual: {energia}.",
+            "dicas": [
+                "Comece com total = 0 fora do laço for.",
+                "Dentro do for, faça total += item; depois do for, faça print(total).",
             ],
         },
         {
-            "titulo": "Mostrar Temperatura no Visor",
-            "objetivo": "Exiba temp_arredondada na tela usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O visor da estufa mostrou a temperatura limpa e estabilizou "
-                "a ventilação interna! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(temp_arredondada) para exibir no terminal.",
-            ],
+            "titulo": "Acompanhar passos do acumulador",
+            "objetivo": "Dentro de um laço for sobre cargas, exiba valores ou totais com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Clima Equilibrado",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Com a leitura arredondada, o painel precisa mostrar o valor para a equipe agrícola.",
-                        "ARIA diz: 'Chame print(temp_arredondada) para concluir o ajuste.'",
+                        "Colocar print() dentro do laço for ajuda a enxergar como o valor muda a cada passo.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha temp_arredondada e use print(temp_arredondada) para mostrar na tela.",
+                        "O técnico quer acompanhar cada leitura da lista cargas durante a varredura.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "media = 19.84\nvalor = round(media)\nprint(valor)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "nums = [2, 4, 6]\nfor n in nums:\n    print(n * 2)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Percorra cargas com for e chame print() dentro do laço para mostrar os passos.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Varredura passo a passo concluída! Energia atual: {energia}.",
+            "dicas": [
+                "Indente o print() dentro do bloco for.",
+                "Cada repetição de cargas vai gerar uma linha na tela.",
             ],
         },
     ],

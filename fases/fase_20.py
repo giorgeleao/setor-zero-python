@@ -1,126 +1,114 @@
 # -*- coding: utf-8 -*-
-"""Fase 20: Ronda dos Drones — Repetição com for e range() no Setor Zero."""
-import ast
+"""Fase 20 — Consolidar variáveis, condições e repetições em Python."""
 
 
-def _tem_for_range(arvore):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_range = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "range"
-        for no in ast.walk(arvore)
-    )
-    return tem_for and tem_range
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "setor": "Setor Zero", "blocos": 3}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for_range(arvore):
-        return "Use um laço for com range(...) para repetir os passos da ronda."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not linhas:
-        return "Exiba mensagens na tela durante a ronda usando print(...)."
+def _ver_m1(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Combine repetição (for) e exibição (print) para gerar mais de uma linha de saída."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for_range(arvore):
-        return "Mantenha o laço for com range(...) na sua solução."
-    passos = env.get("passos_ronda")
-    if not isinstance(passos, int) or isinstance(passos, bool) or passos < 3:
-        return "Conte os passos na variável passos_ronda até chegar a pelo menos 3."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(passos_ronda) para mostrar o total de passos na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "energia_setor": 120, "meta": 100}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use if / else para comparar energia_setor com meta e exiba o status com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 20,
-    "titulo": "Ronda dos Drones",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: A iluminação noturna está pronta. Agora os "
-        "drones precisam repetir a ronda pelos pontos de vigilância usando for e range()."
-    ),
-    "regras_ast": [
-        ["for ... in range(...):", "Repete o bloco indentado uma quantidade definida de vezes."],
-        ["print(...)", "Exibe o andamento ou o resultado da ronda no console."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Reativação do Setor Zero",
+    "conceito_logica": "Integrar variáveis, laços for e decisões if/else no mesmo script",
+    "boas_vindas_aria": "Fase 20: vamos unir o que aprendemos até aqui para concluir este bloco!",
     "missoes": [
         {
-            "titulo": "Executar Passos da Ronda",
-            "objetivo": "Use for com range(...) e exiba mensagens da ronda usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "Os drones completaram a primeira varredura e acenderam as "
-                "torres de vigilância do perímetro! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva for passo in range(3): com a linha indentada logo abaixo.",
-            ],
+            "titulo": "Inicializar blocos com laço for",
+            "objetivo": "Use um laço for com range(blocos) e exiba o progresso com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Patrulha do Perímetro",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Para manter o Setor Zero seguro durante a noite, os drones precisam inspecionar vários pontos em sequência.",
-                        "ARIA explica: 'Com for e range(), o Python repete o bloco indentado sem você precisar copiar a mesma linha várias vezes.'",
+                        "Você junta variáveis existentes (como setor e blocos) com laços for e mensagens formatadas.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Crie um laço for com range(...) e chame print(...) dentro dele para registrar cada volta.",
+                        "O Setor Zero precisa inicializar blocos = 3 módulos em sequência.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'for volta in range(2):\n    print("Checando posto")',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'zona = "Sul"\nfor i in range(2):\n    print(f"{zona} - passo {i}")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva um laço for com range(blocos) e imprima uma mensagem a cada passo.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Blocos inicializados! Energia atual: {energia}.",
+            "dicas": [
+                "Use for i in range(blocos): e indente o print() dentro dele.",
+                "A variável blocos já vale 3 no ambiente.",
             ],
         },
         {
-            "titulo": "Contabilizar Passos da Ronda",
-            "objetivo": "Conte os passos em passos_ronda (>= 3) dentro do for e exiba com print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 25,
-            "sucesso": (
-                "A ronda de 3+ passos foi concluída e consolidou o avanço "
-                "do Capítulo 2 no Setor Zero! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Comece com passos_ronda = 0 antes do for e some += 1 (ou passos_ronda + 1) dentro do bloco.",
-            ],
+            "titulo": "Validar meta energética com if / else",
+            "objetivo": "Compare energia_setor com meta usando if / else e mostre o status com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Relatório do Perímetro",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Ao fim da patrulha, o sistema precisa somar quantos passos foram executados e mostrar o total no console.",
-                        "ARIA diz: 'Guarde em passos_ronda e chame print(passos_ronda) para fechar o ciclo.'",
+                        "Comparar uma variável de leitura (energia_setor) contra um limite (meta) é a base de sistemas de controle.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use for com range(...) para contar pelo menos 3 passos em passos_ronda e imprima com print(passos_ronda).",
+                        "Com energia_setor = 120 e meta = 100, o painel confirma se o setor atingiu a meta mínima.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "contador = 0\nfor item in range(3):\n    contador += 1\nprint(contador)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'atual = 90\nalvo = 100\nif atual >= alvo:\n    print("Meta batida")\nelse:\n    print("Abaixo da meta")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva if energia_setor >= meta: com print(...) e um else: com outro print(...).",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Setor Zero verificado com sucesso! Energia atual: {energia}.",
+            "dicas": [
+                "Use >= ou > para comparar energia_setor com meta.",
+                "Indente os dois comandos print() dentro do if e do else.",
             ],
         },
     ],

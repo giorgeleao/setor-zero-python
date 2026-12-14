@@ -1,118 +1,114 @@
 # -*- coding: utf-8 -*-
-"""Fase 19: Bateria Noturna — Comparação maior ou igual (>=) no Setor Zero."""
-import ast
+"""Fase 19 — Filtrar elementos de uma lista usando if dentro de for."""
 
 
-def _tem_maior_igual(arvore):
-    return any(
-        isinstance(no, ast.Compare) and any(isinstance(op, ast.GtE) for op in no.ops)
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [15, 80, 42, 95, 20]}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_maior_igual(arvore):
-        return "Use o operador >= para testar se um valor é maior ou igual ao limite."
-    if env.get("meta_ok") is not True:
-        return "Faça a comparação com >= resultar em True na variável meta_ok."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use um for percorrendo leituras e um if dentro dele para exibir valores com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if env.get("meta_ok") is not True:
-        return "Defina meta_ok = True usando >= antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(meta_ok) para mostrar o resultado na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [15, 80, 42, 95, 20]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Exiba pelo menos dois valores filtrados com print() dentro do if no laço for."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 19,
-    "titulo": "Bateria Noturna",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: A comporta de irrigação já funciona. Agora "
-        "o banco de baterias precisa verificar se atingiu a meta mínima com >=."
-    ),
-    "regras_ast": [
-        [">=", "Retorna True quando o valor da esquerda é maior ou igual ao da direita."],
-        ["print(...)", "Exibe o resultado da checagem no console."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Filtro de Leituras",
+    "conceito_logica": "Combinar laço for com condição if para filtrar dados",
+    "boas_vindas_aria": "Fase 19: colocar um if dentro de um for permite filtrar só o que importa.",
     "missoes": [
         {
-            "titulo": "Checar Meta com >=",
-            "objetivo": "Use >= em uma comparação e deixe meta_ok igual a True.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A bateria atingiu o nível mínimo e liberou a iluminação noturna "
-                "da praça! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Use >= (maior ou igual) e salve o resultado em meta_ok.",
-            ],
+            "titulo": "Filtrar leituras acima de 50",
+            "objetivo": "Percorra leituras com for e use if valor > 50: para imprimir com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Preparando a Noite",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Quando o sol baixa no Setor Zero, as baterias precisam ter pelo menos a carga mínima exigida pelo protocolo.",
-                        "ARIA explica: 'O operador >= confere se o valor chegou ao limite ou passou dele.'",
+                        "Você aprende a aninhar blocos: um if dentro de um for testa cada elemento antes de agir.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Crie uma variável com a carga e use >= para deixar meta_ok como True.",
+                        "A lista leituras traz [15, 80, 42, 95, 20]. Queremos destacar apenas leituras acima de 50.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "chuva = 1\nif chuva >= 1:\n    print(\"Levar guarda-chuva\")",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "notas = [4, 9, 6, 8]\nfor n in notas:\n    if n >= 7:\n        print(n)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use for em leituras com um if dentro para mostrar valores maiores que 50 com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Filtro aplicado com sucesso! Energia atual: {energia}.",
+            "dicas": [
+                "O if fica indentado dentro do for, e o print() fica indentado dentro do if.",
+                "Compare cada item de leituras com > 50.",
             ],
         },
         {
-            "titulo": "Mostrar Meta no Console",
-            "objetivo": "Exiba meta_ok na tela usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O painel confirmou meta_ok e acendeu os postes da ronda "
-                "noturna! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(meta_ok) para mostrar True na saída.",
-            ],
+            "titulo": "Formatar itens filtrados com f-string",
+            "objetivo": "Use for e if em leituras para exibir ao menos duas mensagens com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Luz Noturna",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Com a meta confirmada, o painel aguarda o sinal na tela para ativar o modo noturno.",
-                        "ARIA diz: 'Chame print(meta_ok) para concluir a verificação.'",
+                        "Dentro do bloco if do laço, você pode formatar mensagens personalizadas para cada item aprovado.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha meta_ok = True e chame print(meta_ok) para exibir na tela.",
+                        "O centro de controle quer ver uma etiqueta clara para cada leitura que passou no filtro.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "chuva = 1\nif chuva >= 1:\n    print(\"Levar guarda-chuva\")",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'temps = [10, 35, 40]\nfor t in temps:\n    if t >= 30:\n        print(f"Alerta: {t}")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Percorra leituras, filtre com if e exiba mensagens usando print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Mensagens filtradas exibidas! Energia atual: {energia}.",
+            "dicas": [
+                "Há dois valores acima de 50 em leituras (80 e 95), gerando duas linhas.",
+                "Confira os níveis de indentação de for, if e print().",
             ],
         },
     ],

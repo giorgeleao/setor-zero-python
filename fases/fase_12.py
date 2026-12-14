@@ -1,118 +1,116 @@
 # -*- coding: utf-8 -*-
-"""Fase 12: Filtro de Relatórios — Buscar trecho com in no Setor Zero."""
-import ast
+"""Fase 12 — Alterar listas com append() e len()."""
 
 
-def _tem_operador_in(arvore):
-    return any(
-        isinstance(no, ast.Compare) and any(isinstance(op, ast.In) for op in no.ops)
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "fila": ["Sinal A", "Sinal B"]}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_operador_in(arvore):
-        return "Use o operador in para verificar se um trecho aparece dentro de um texto."
-    if "tem_alerta" not in env or not isinstance(env.get("tem_alerta"), bool):
-        return "Guarde o resultado verdadeiro/falso (True ou False) na variável tem_alerta."
+def _ver_m1(arvore, saida, env, ini):
+    fila = env.get("fila", [])
+    if len(fila) <= len(ini.get("fila", [])):
+        return "Adicione um novo item à lista fila usando fila.append(...) e exiba com print()."
+    if not saida.strip():
+        return "Mostre o resultado na tela usando print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if "tem_alerta" not in env or not isinstance(env.get("tem_alerta"), bool):
-        return "Defina tem_alerta usando o operador in antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(tem_alerta) para mostrar o resultado da verificação."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "fila": ["Sinal A", "Sinal B", "Sinal C"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use print(len(fila)) para exibir quantos itens existem na lista fila."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 12,
-    "titulo": "Filtro de Relatórios",
-    "boas_vindas_aria": (
-        "Capítulo 2 — Primeiros Passos: Com o cadastro ativo, os sensores de água "
-        "mandam boletins. Vamos usar o operador in para detectar palavras-chave."
-    ),
-    "regras_ast": [
-        ["in", "Verifica se um texto está contido dentro de outro e retorna True ou False."],
-        ["print(...)", "Exibe o resultado na saída do terminal."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Fila Dinâmica",
+    "conceito_logica": "Adicionar itens com append() e medir listas com len()",
+    "boas_vindas_aria": "Fase 12: vamos fazer listas crescerem com append() e contar itens com len().",
     "missoes": [
         {
-            "titulo": "Detectar Trecho no Boletim",
-            "objetivo": "Use in em uma comparação e guarde o resultado em tem_alerta.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "O filtro varreu o boletim e ativou o painel de monitoramento "
-                "do reservatório! Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Use a forma "trecho" in texto_maior e guarde em tem_alerta.',
-            ],
+            "titulo": "Adicionar sinal com append()",
+            "objetivo": "Use fila.append(...) para incluir um item na lista fila e exiba com print(fila).",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Estação de Água",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Os sensores do reservatório enviam frases longas sobre pressão e vazão a cada minuto.",
-                        "ARIA explica: 'O operador in diz se um pedaço de texto existe dentro de outro, devolvendo True ou False.'",
+                        "Listas podem crescer durante a execução usando o método .append(valor), que coloca o novo item no final.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Crie um texto, teste a presença de um trecho com in e salve o resultado em tem_alerta.",
+                        "Um novo pacote chegou à fila de transmissão. Adicione-o à lista fila.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'boletim = "bomba ligada no setor sul"\nencontrou = "ligada" in boletim\nprint(encontrou)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'tarefas = ["Ler"]\nt tarefas_extra = "Salvar"\ntarefas.append(tarefas_extra)\nprint(tarefas)',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Chame fila.append(...) com um novo texto e mostre a lista com print(fila).",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Item adicionado à fila! Energia atual: {energia}.",
+            "dicas": [
+                "Escreva fila.append(\"Sinal C\") e depois print(fila).",
+                "O .append() modifica a própria lista fila.",
             ],
         },
         {
-            "titulo": "Exibir Resultado do Filtro",
-            "objetivo": "Mostre tem_alerta na tela usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O estado do filtro apareceu no console e ligou a luz indicadora "
-                "da bomba hidráulica! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Chame print(tem_alerta) para ver True ou False na saída.",
-            ],
+            "titulo": "Contar itens com len()",
+            "objetivo": "Use print(len(fila)) para mostrar a quantidade de itens na lista fila.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Indicador da Bomba",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "O resultado booleano já está guardado; agora o painel precisa mostrá-lo ao operador.",
-                        "ARIA diz: 'Chame print(tem_alerta) para concluir a leitura do boletim.'",
+                        "A função len(lista) retorna quantos elementos existem dentro de uma lista.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha tem_alerta e use print(tem_alerta) para exibir na tela.",
+                        "O painel precisa saber quantos sinais estão na lista fila neste momento.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'aviso = "nivel estavel hoje"\nchecado = "nivel" in aviso\nprint(checado)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'pacotes = ["P1", "P2"]\nprint(len(pacotes))',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Exiba o tamanho da lista fila usando print(len(fila)).",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem da fila concluída! Energia atual: {energia}.",
+            "dicas": [
+                "Passe a lista fila dentro de len(fila).",
+                "Envolva com print(...) para ver o número na tela.",
             ],
         },
     ],
