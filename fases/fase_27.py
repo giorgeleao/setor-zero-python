@@ -1,104 +1,119 @@
 # -*- coding: utf-8 -*-
-"""Fase 27: Atualizando e Consultando Dicionários — Capítulo 27 da reconstrução."""
-import ast
+"""Fase 27 — Percorrer chaves e valores de um dicionário com .items()."""
 
 
-def _tem_dicionario(arvore):
-    return any(isinstance(no, ast.Dict) for no in ast.walk(arvore))
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setores_kw": {"Norte": 60, "Sul": 85, "Leste": 40},
+    }
 
 
-def _tem_subscricao(arvore):
-    return any(isinstance(no, ast.Subscript) for no in ast.walk(arvore))
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_dicionario(arvore):
-        return "Crie um dicionário {...} para representar o registro da cidade."
-    if not _tem_subscricao(arvore):
-        return "Altere ou adicione uma chave usando colchetes (ex.: registro['status'] = 'ok')."
-    if not saida.strip():
-        return "Exiba o dicionário atualizado ou o campo alterado usando print(...)."
+def _ver_m1(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Percorra setores_kw.items() com for e exiba cada par com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_dicionario(arvore):
-        return "Crie um dicionário {...} com os dados do setor ou estação."
-    if not _tem_subscricao(arvore):
-        return "Consulte ou atualize um campo com ['chave'] e exiba com print(...)."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setores_kw": {"Norte": 60, "Sul": 85, "Leste": 40},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba a consulta ou atualização no terminal usando print(...)."
+        return "Percorra setores_kw.items() e filtre com if os valores acima de 50 exibindo com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 27,
-    "titulo": "Atualizando e Consultando Dicionários",
-    "boas_vindas_aria": (
-        "Capítulo 27 — Fichas Vivas: Os dados da cidade mudam o tempo todo. "
-        "Vamos atualizar valores existentes e adicionar novas chaves em "
-        "dicionários sem perder o histórico!"
-    ),
-    "regras_ast": [
-        ["Dicionário {...}", "Crie um dicionário com pares chave: valor."],
-        ["Atualização por chave", "Use dict['chave'] = novo_valor para modificar ou incluir campos."],
-        ["Chaves e valores livres", "Monte a ficha do seu jeito e mostre no terminal com print(...)."],
-    ],
+    "titulo": "Mapa de Consumo",
+    "conceito_logica": "Percorrer chaves e valores de dicionários com .items()",
+    "boas_vindas_aria": "Fase 27: usando .items(), você lê a chave e o valor de cada entrada do dicionário.",
     "missoes": [
         {
-            "titulo": "Atualizando o Status de uma Ficha",
-            "objetivo": "Crie um dicionário, atualize ou adicione uma chave com ['chave'] e exiba com print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 135,
-            "sucesso": (
-                "Ficha atualizada com sucesso! O dicionário refletiu a mudança "
-                "de estado imediatamente. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie estacao = {"nome": "Alfa", "ativa": False}.',
-                'Altere com estacao["ativa"] = True (ou adicione uma nova chave) e exiba com print(estacao).',
-            ],
+            "titulo": "Listar todos os setores e cargas",
+            "objetivo": "Use for nome, carga in setores_kw.items(): e exiba cada par com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Mudando o Estado do Posto",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "O posto de energia mudou de status após a vistoria e o cadastro precisa refletir isso.",
-                        "ARIA explica: 'Em dicionários, atribuir a uma chave existente atualiza o valor; usar uma chave nova cria o campo.'",
+                        "O método .items() entrega cada par (chave, valor) de um dicionário dentro de um laço for.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'no_rede = {"id": "N1", "carga": 50}\nno_rede["carga"] = 85\nprint(no_rede)',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "O dicionário setores_kw guarda {\"Norte\": 60, \"Sul\": 85, \"Leste\": 40}.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'estoque = {"Cabo": 4, "Fusivel": 9}\nfor peca, qtd in estoque.items():\n    print(f"{peca}: {qtd}")',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Percorra setores_kw.items() com for e imprima cada setor e sua carga com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa completo listado! Energia atual: {energia}.",
+            "dicas": [
+                "Use for chave, valor in setores_kw.items():.",
+                "Exiba ambos usando print(f\"{chave}: {valor}\") ou print(chave, valor).",
             ],
         },
         {
-            "titulo": "Enriquecendo o Registro do Setor",
-            "objetivo": "Crie um dicionário, adicione ou consulte uma chave com ['chave'] e exiba no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 140,
-            "sucesso": (
-                "Registro enriquecido! O dicionário agora guarda informações mais "
-                "completas para a central. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie setor_info = {"codigo": 27} e adicione algo como setor_info["setor"] = "Zero".',
-                "Exiba o resultado com print(...).",
-            ],
+            "titulo": "Destacar setores acima de 50 kW",
+            "objetivo": "Percorra setores_kw.items() e use if carga > 50: para exibir apenas os setores acima de 50.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Novos Campos na Central",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A central decidiu incluir novos campos nas fichas sem reescrever toda a estrutura.",
-                        "ARIA diz: 'Dicionários são flexíveis e crescem conforme a necessidade do sistema.'",
+                        "Você pode combinar .items() com um if interno para filtrar entradas de um dicionário pelo valor.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'painel = {"nome": "Sul"}\npainel["operador"] = "ARIA"\nprint(painel["operador"])',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "A central quer visualizar apenas os setores em setores_kw com carga maior que 50.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'notas = {"Ana": 8, "Leo": 5}\nfor aluno, n in notas.items():\n    if n >= 7:\n        print(aluno)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Percorra setores_kw.items() e imprima com print() os que tiverem carga > 50.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Setores de alta carga filtrados! Energia atual: {energia}.",
+            "dicas": [
+                "Inside for nome, carga in setores_kw.items():, teste if carga > 50:.",
             ],
         },
     ],

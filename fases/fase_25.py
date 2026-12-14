@@ -1,99 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 25: Despacho e Fila da Cidade — Capítulo 25 da reconstrução."""
-import ast
+"""Fase 25 — Contar quantos itens atendem a uma condição em uma lista."""
 
 
-def _tem_estrutura_combinada(arvore):
-    tem_colecao = any(isinstance(no, (ast.List, ast.Dict)) for no in ast.walk(arvore))
-    tem_fluxo = any(isinstance(no, (ast.For, ast.While, ast.If, ast.FunctionDef)) for no in ast.walk(arvore))
-    return tem_colecao and tem_fluxo
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "status_nos": ["OK", "FALHA", "OK", "OK", "FALHA"]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_estrutura_combinada(arvore):
-        return "Combine uma estrutura de dados (lista ou dicionário) com controle de fluxo (for, while, if ou def)."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o despacho ou o estado da fila no terminal usando print(...)."
+        return "Conte quantos itens 'OK' existem em status_nos e exiba a contagem com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_estrutura_combinada(arvore):
-        return "Use uma lista ou dicionário junto com for, while, if ou def para fechar o despacho do Bloco 5."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if len(linhas) < 2:
-        return "Exiba pelo menos 2 linhas de relatório para concluir o capítulo."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "temperaturas": [22, 38, 41, 27, 35]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte quantas temperaturas estão acima de 30 e mostre o total com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 25,
-    "titulo": "Despacho e Fila da Cidade",
-    "boas_vindas_aria": (
-        "Capítulo 25 — Metade do Primeiro Setor: Chegamos à Fase 25! Agora "
-        "vamos coordenar filas e despachos combinando dados estruturados com "
-        "lógica para manter a cidade em movimento."
-    ),
-    "regras_ast": [
-        ["Dados + controle", "Combine lista ou dicionário com for, while, if ou def."],
-        ["Saída clara", "Mostre o andamento ou resumo do despacho com print(...)."],
-        ["Estilo próprio", "Monte a fila, as regras e os textos do seu jeito."],
-    ],
+    "titulo": "Contador de Ocorrências",
+    "conceito_logica": "Usar uma variável contadora com for e if para contar ocorrências",
+    "boas_vindas_aria": "Fase 25: contar quantos elementos satisfazem uma regra é um padrão clássico da lógica.",
     "missoes": [
         {
-            "titulo": "Despacho da Fila de Chamados",
-            "objetivo": "Combine uma lista ou dicionário com for, while, if ou def para atender chamados e exibir.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 130,
-            "sucesso": (
-                "Chamados despachados! A central processou a fila com clareza e "
-                "autonomia. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie chamados = ["Luz", "Água", "Rede"] e percorra com for c in chamados: exibindo cada atendimento.',
-                "Você também pode usar if dentro do laço para destacar algum chamado específico.",
-            ],
+            "titulo": "Contar nós ativos ('OK')",
+            "objetivo": "Crie um contador = 0, some +1 para cada \"OK\" em status_nos e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: A Fila de Atendimento",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Vários chamados chegaram ao painel central e precisam ser atendidos de forma organizada.",
-                        "ARIA explica: 'Estruturar os dados e aplicar uma regra de fluxo transforma uma lista em ação.'",
+                        "Uma variável contadora começa em 0 antes do laço for e ganha += 1 toda vez que a condição do if for verdadeira.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'pedidos = ["P1", "P2"]\nfor p in pedidos:\n    print(f"Atendendo {p}")',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "A lista status_nos tem [\"OK\", \"FALHA\", \"OK\", \"OK\", \"FALHA\"]. Quantos nós estão \"OK\"?",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'sinais = ["A", "B", "A"]\nqtd = 0\nfor s in sinais:\n    if s == "A":\n        qtd += 1\nprint(qtd)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Conte quantos itens de status_nos são iguais a \"OK\" e imprima o total com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Nós ativos contabilizados! Energia atual: {energia}.",
+            "dicas": [
+                "Inicie ativos = 0 antes do for.",
+                "Dentro do for, se item == \"OK\", faça ativos += 1; no fim, print(ativos).",
             ],
         },
         {
-            "titulo": "Balanço da Metade do Setor 01",
-            "objetivo": "Crie uma solução combinando dados e lógica que exiba pelo menos 2 linhas no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 150,
-            "sucesso": (
-                "Bloco 5 concluído! Você alcançou a Fase 25 com cadastros, "
-                "buscas, tratamento de texto, ciclos e despachos. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Combine uma lista ou dicionário com for/if/def e gere pelo menos 2 linhas com print(...).",
-                "Conte o avanço da cidade do seu jeito para encerrar o bloco.",
-            ],
+            "titulo": "Contar temperaturas críticas (> 30)",
+            "objetivo": "Conte quantos valores em temperaturas são > 30 e exiba o resultado com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Marco da Fase 25",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A metade do primeiro bloco de 50 fases foi alcançada. Os sistemas do Setor Zero estão cada vez mais integrados.",
-                        "ARIA comemora: 'Você está construindo base sólida para criar programas reais em Python.'",
+                        "O mesmo padrão de contador funciona com comparações numéricas (>, <, >=, <=) dentro de um laço.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def fechar_turno():\n    resumo = {"setor": "Zero", "marco": 25}\n    print(f"Setor {resumo[\'setor\']} — marco {resumo[\'marco\']}")\n    print("Turno encerrado com sucesso")\n\nfechar_turno()',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "A lista temperaturas registra [22, 38, 41, 27, 35]. Quantas leituras passaram de 30 graus?",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "pontos = [5, 12, 18, 7]\naltos = 0\nfor p in pontos:\n    if p > 10:\n        altos += 1\nprint(altos)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Percorra temperaturas, conte quantas são > 30 e exiba com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Alertas térmicos contados! Energia atual: {energia}.",
+            "dicas": [
+                "Use um contador começando em 0 antes do laço for.",
+                "Incremente com += 1 quando a temperatura for > 30.",
             ],
         },
     ],

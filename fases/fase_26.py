@@ -1,108 +1,112 @@
 # -*- coding: utf-8 -*-
-"""Fase 26: Proporções, Percentuais e Balanço de Recursos — Capítulo 26 da reconstrução."""
-import ast
+"""Fase 26 — Controlar o fluxo de laços com break e continue."""
 
 
-def _tem_operacao_proporcao(arvore):
-    tem_mult = False
-    tem_div = False
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.BinOp):
-            if isinstance(no.op, ast.Mult):
-                tem_mult = True
-            elif isinstance(no.op, (ast.Div, ast.FloorDiv)):
-                tem_div = True
-    return tem_mult or tem_div
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "codigos": ["A1", "B2", "PARAR", "C3"]}
 
 
-def _eh_numero(val):
-    return isinstance(val, (int, float)) and not isinstance(val, bool)
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_operacao_proporcao(arvore):
-        return "Use multiplicação (*) ou divisão (/ ou //) para calcular proporção ou percentual."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o resultado calculado no terminal usando print(...)."
+        return "Percorra codigos com for, use break ao encontrar 'PARAR' e imprima os itens lidos com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_operacao_proporcao(arvore):
-        return "Calcule a proporção ou meta usando multiplicação (*) ou divisão (/ ou //)."
-    if not saida.strip():
-        return "Exiba o balanço ou mensagem no terminal usando print(...)."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [10, -1, 20, -1, 30]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Use continue para ignorar valores negativos em valores e imprima apenas os válidos com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 26,
-    "titulo": "Proporções, Percentuais e Balanço de Recursos",
-    "boas_vindas_aria": (
-        "Capítulo 26 — Medindo Frações da Rede: Entender o total ajuda, mas "
-        "calcular frações e percentuais mostra quanto de um recurso já foi "
-        "aproveitado em cada setor!"
-    ),
-    "regras_ast": [
-        ["Cálculos de proporção", "Use * ou / (ou //) para calcular frações, partes ou percentuais."],
-        ["Saída com print(...)", "Mostre o resultado no terminal, podendo usar f-strings."],
-        ["Valores livres", "Escolha os números e a história de recursos que fizer sentido para você."],
-    ],
+    "titulo": "Controle de Fluxo",
+    "conceito_logica": "Interromper laços com break e pular iterações com continue",
+    "boas_vindas_aria": "Fase 26: break encerra o laço na hora; continue pula direto para o próximo item.",
     "missoes": [
         {
-            "titulo": "Calculando Fração ou Percentual",
-            "objetivo": "Use multiplicação (*) ou divisão (/ ou //) para calcular uma proporção ou percentual e exiba com print.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 130,
-            "sucesso": (
-                "Proporção calculada! A central agora enxerga com clareza a fatia "
-                "de recurso utilizada. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Por exemplo: use parte = 30, total = 120 e calcule proporcao = parte / total.",
-                "Exiba o resultado com print(proporcao) ou com uma f-string.",
-            ],
+            "titulo": "Parar varredura com break",
+            "objetivo": "Percorra codigos com for; se o item for \"PARAR\", use break; caso contrário, use print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Quanto da Reserva Foi Usado?",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Um reservatório tem capacidade total e parte dele já foi consumida durante a tarde.",
-                        "ARIA explica: 'Dividir ou multiplicar por 100 ajuda a transformar números brutos em leitura clara.'",
+                        "O comando break encerra imediatamente o laço for ou while atual, sem processar os itens seguintes.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'ativos = 15\ntotal_nos = 60\nfração = ativos / total_nos\nprint(f"Fração ativa: {fração}")',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "A lista codigos contém [\"A1\", \"B2\", \"PARAR\", \"C3\"]. Ao encontrar \"PARAR\", a leitura deve encerrar.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'fila = ["OK", "FIM", "EXTRA"]\nfor item in fila:\n    if item == "FIM":\n        break\n    print(item)',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Percorra codigos, interrompa com break se encontrar \"PARAR\" e imprima os anteriores.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Varredura interrompida no ponto certo! Energia atual: {energia}.",
+            "dicas": [
+                "Coloque o teste if c == \"PARAR\": break antes do print(c).",
             ],
         },
         {
-            "titulo": "Meta de Expansão do Setor",
-            "objetivo": "Calcule uma meta ou ajuste usando * ou / (ou //) e exiba o resultado no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 135,
-            "sucesso": (
-                "Meta de expansão definida! Os cálculos de proporção apoiaram o "
-                "planejamento do setor. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Por exemplo: calcule meta = capacidade_base * 2 ou ajuste = total_carga / 4.",
-                "Mostre o resultado com print(...) no terminal.",
-            ],
+            "titulo": "Ignorar ruídos (-1) com continue",
+            "objetivo": "Percorra valores; se o valor for < 0, use continue; senão, imprima com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Projetando o Próximo Passo",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Com os dados estabilizados, a equipe projeta metas proporcionais para a próxima etapa da rede.",
-                        "ARIA orienta: 'Combine contas simples com mensagens claras para facilitar a leitura.'",
+                        "O comando continue pula o restante do bloco atual e avança para a próxima volta do laço.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'base_mw = 80\ndobro_meta = base_mw * 2\nprint(f"Meta projetada: {dobro_meta}")',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "O sensor enviou [10, -1, 20, -1, 30], onde -1 indica ruído de leitura que deve ser ignorado.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "nums = [5, 0, 8]\nfor n in nums:\n    if n == 0:\n        continue\n    print(n)",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use continue para pular os números negativos de valores e imprima os positivos com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Ruídos filtrados com continue! Energia atual: {energia}.",
+            "dicas": [
+                "Teste if v < 0: continue antes do print(v).",
             ],
         },
     ],

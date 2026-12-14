@@ -1,97 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 24: Contagem Regressiva e Controle de Ciclos — Capítulo 24 da reconstrução."""
-import ast
+"""Fase 24 — Resumir listas numéricas com sum(), min() e max()."""
 
 
-def _tem_laco(arvore):
-    return any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras_kw": [45, 70, 30, 95]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_laco(arvore):
-        return "Use um laço ('while' ou 'for') para executar a contagem regressiva."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if len(linhas) < 2:
-        return "Exiba pelo menos 2 linhas durante a contagem para acompanhar os passos."
-    return None
-
-
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_laco(arvore):
-        return "Use um laço ('while' ou 'for') para controlar as rodadas do ciclo."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba mensagens ou contadores do ciclo no terminal usando print(...)."
+        return "Use sum(leituras_kw) e exiba o total com print()."
     return None
+
+
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras_kw": [45, 70, 30, 95]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Exiba o menor valor com min(leituras_kw) e o maior com max(leituras_kw) usando print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 24,
-    "titulo": "Contagem Regressiva e Controle de Ciclos",
-    "boas_vindas_aria": (
-        "Capítulo 24 — Preparando a Ignição: Antes de ativar grandes sistemas "
-        "da cidade, precisamos de contagens regressivas e ciclos bem controlados "
-        "para que tudo entre em sincronia!"
-    ),
-    "regras_ast": [
-        ["Laço for ou while", "Use um laço de repetição para conduzir os passos do ciclo."],
-        ["Condição ou intervalo claro", "Garanta que o ciclo avance e termine sem travar."],
-        ["Mensagens livres", "Crie suas próprias falas de contagem e ativação."],
-    ],
+    "titulo": "Métricas da Subestação",
+    "conceito_logica": "Calcular soma, mínimo e máximo de listas com sum(), min() e max()",
+    "boas_vindas_aria": "Fase 24: o Python oferece funções prontas para resumir listas de números.",
     "missoes": [
         {
-            "titulo": "Contagem Regressiva da Turbina",
-            "objetivo": "Use 'while' ou 'for' para fazer uma contagem regressiva e exibir os passos com print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 125,
-            "sucesso": (
-                "Contagem concluída! A turbina entrou no ciclo programado com "
-                "segurança. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Com while: comece com contagem = 3, use while contagem > 0:, exiba e faça contagem -= 1.',
-                "Com for: você também pode usar range(3, 0, -1) para contar de 3 até 1.",
-            ],
+            "titulo": "Somar toda a lista com sum()",
+            "objetivo": "Use print(sum(leituras_kw)) para mostrar a soma dos valores.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Sequência de Partida",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A turbina principal exige uma contagem regressiva antes de abrir o fluxo de energia.",
-                        "ARIA acompanha: 'Em contagem regressiva, o valor diminui até chegar ao ponto de parada.'",
+                        "A função sum(lista) soma automaticamente todos os números dentro de uma lista.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'tempo = 3\nwhile tempo > 0:\n    print(f"Faltam {tempo}")\n    tempo -= 1',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "A subestação registrou leituras_kw = [45, 70, 30, 95] nas últimas horas.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "gastos = [12, 18, 20]\nprint(sum(gastos))",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Exiba a soma de leituras_kw usando print(sum(leituras_kw)).",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Soma da subestação exibida! Energia atual: {energia}.",
+            "dicas": [
+                "Passe leituras_kw dentro de sum(...).",
+                "Envolva com print(...) para exibir.",
             ],
         },
         {
-            "titulo": "Ciclo de Tentativas de Sincronia",
-            "objetivo": "Use 'while' ou 'for' para simular tentativas de sincronia e exiba o resultado no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 130,
-            "sucesso": (
-                "Sincronia estabelecida! Os ciclos rodaram de forma previsível e "
-                "limpa. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie tentativa = 1 e use while tentativa <= 3: exibindo o progresso e somando tentativa += 1.',
-                "Você pode encerrar com uma mensagem final fora do laço.",
-            ],
+            "titulo": "Encontrar extremos com min() e max()",
+            "objetivo": "Imprima o menor valor com min(leituras_kw) e o maior com max(leituras_kw) em duas linhas.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Alinhando os Relógios da Rede",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Os relógios internos dos setores precisam alinhar seus pulsos antes de encerrar o turno.",
-                        "ARIA diz: 'Controlar o número de ciclos evita repetições desnecessárias.'",
+                        "As funções min(lista) e max(lista) encontram rapidamente o menor e o maior elemento de uma lista.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'ciclo = 1\nwhile ciclo <= 2:\n    print(f"Alinhando pulso {ciclo}")\n    ciclo += 1\nprint("Relógios alinhados")',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "O operador precisa saber qual foi o vale (mínimo) e o pico (máximo) em leituras_kw.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "dados = [8, 25, 14]\nprint(min(dados))\nprint(max(dados))",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use print(min(leituras_kw)) e print(max(leituras_kw)) para mostrar os dois extremos.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Extremos registrados! Energia atual: {energia}.",
+            "dicas": [
+                "Chame print() uma vez para min(leituras_kw) e outra vez para max(leituras_kw).",
             ],
         },
     ],

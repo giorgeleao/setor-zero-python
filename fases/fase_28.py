@@ -1,101 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 28: Funções que Processam e Retornam Resultados — Capítulo 28 da reconstrução."""
-import ast
+"""Fase 28 — Criar funções flexíveis com parâmetro padrão."""
 
 
-def _tem_funcao_com_calculo_ou_retorno(arvore):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.FunctionDef):
-            tem_return = any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-            if tem_return:
-                return True
-    return False
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0)}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_funcao_com_calculo_ou_retorno(arvore):
-        return "Crie uma função com 'def' que utilize 'return' para devolver um resultado."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Chame a função e exiba o retorno no terminal usando print(...)."
+        return "Defina uma função com parâmetro padrão (ex.: def status(nivel=100):), chame-a e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_funcao_com_calculo_ou_retorno(arvore):
-        return "Crie uma função com 'def' e 'return' para processar dados e devolver uma resposta."
-    if not saida.strip():
-        return "Exiba o retorno da função com print(...) para concluir a missão."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0)}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Chame sua função duas vezes (uma sem argumento e outra com argumento) exibindo com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 28,
-    "titulo": "Funções que Processam e Retornam Resultados",
-    "boas_vindas_aria": (
-        "Capítulo 28 — Fábrica de Respostas: Funções que retornam valores "
-        "permitem que o código principal receba respostas prontas, formate "
-        "mensagens ou decida o próximo passo!"
-    ),
-    "regras_ast": [
-        ["Função com return", "Defina uma função com 'def' e devolva um valor com 'return'."],
-        ["Chamada e exibição", "Chame a função e mostre o retorno usando print(...)."],
-        ["Lógica livre", "Crie os cálculos, textos e nomes de função do seu jeito."],
-    ],
+    "titulo": "Protocolo Configurável",
+    "conceito_logica": "Definir valores padrão em parâmetros de função (def f(x=10):)",
+    "boas_vindas_aria": "Fase 28: parâmetros padrão deixam suas funções prontas para rodar com ou sem argumentos.",
     "missoes": [
         {
-            "titulo": "Função que Calcula e Retorna",
-            "objetivo": "Crie uma função com 'def' que calcule algo e devolva com 'return', depois exiba com print.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 140,
-            "sucesso": (
-                "Cálculo encapsulado com sucesso! A função devolveu o valor "
-                "pronto para ser exibido. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva def somar_setor(): com variáveis internas, uma conta e return resultado.",
-                "Fora da função, use print(somar_setor()).",
-            ],
+            "titulo": "Criar função com valor padrão",
+            "objetivo": "Crie uma função com parâmetro padrão (ex.: def pulso(intensidade=50):) e exiba o resultado com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Delegando o Cálculo à Função",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "O painel de energia precisa de um bloco que calcule um valor e devolva o resultado ao programa principal.",
-                        "ARIA explica: 'Quando uma função usa return, ela entrega um valor de volta para quem a chamou.'",
+                        "Ao escrever def func(param=valor_padrao):, se quem chamar a função não passar nada, o Python usa o valor padrão.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "def calcular_bloco():\n    a = 25\n    b = 15\n    return a + b\n\nprint(calcular_bloco())",
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "O emissor precisa de uma função que opere em potência padrão quando nenhum ajuste manual for enviado.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'def saudar(nome="Operador"):\n    return f"Ola, {nome}"\n\nprint(saudar())',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Defina uma função com parâmetro padrão, chame-a e imprima o resultado com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Protocolo padrão testado! Energia atual: {energia}.",
+            "dicas": [
+                "Use = dentro dos parênteses do def para definir o valor padrão.",
+                "Chame a função e exiba o retorno ou saída com print().",
             ],
         },
         {
-            "titulo": "Função que Gera Diagnóstico",
-            "objetivo": "Crie uma função com 'def' e 'return' que devolva um diagnóstico e exiba com print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 145,
-            "sucesso": (
-                "Diagnóstico retornado! Sua função produziu uma resposta clara "
-                "para o Setor Zero. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie uma função com def que retorne um texto ou número usando return.',
-                "Chame a função dentro de print(...) para exibir o resultado.",
-            ],
+            "titulo": "Chamar com valor padrão e com valor customizado",
+            "objetivo": "Chame a função duas vezes — uma sem passar valor e outra passando um valor — exibindo com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Respostas Prontas Para a Central",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A central quer consultar uma função de diagnóstico e receber um retorno direto sobre o estado do sistema.",
-                        "ARIA diz: 'Retornar valores deixa suas funções muito mais versáteis.'",
+                        "A mesma função pode ser chamada sem argumentos (usando o padrão) ou com um argumento novo (sobrescrevendo o padrão).",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def status_link():\n    return "Link estável para transmissão"\n\nprint(status_link())',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "Teste os dois modos de operação da função em sequência.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "def taxa(base=10):\n    return base * 2\n\nprint(taxa())\nprint(taxa(25))",
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Defina uma função com parâmetro padrão e imprima duas chamadas diferentes com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Ambas as chamadas funcionaram! Energia atual: {energia}.",
+            "dicas": [
+                "Faça print(sua_funcao()) e na linha seguinte print(sua_funcao(novo_valor)).",
             ],
         },
     ],

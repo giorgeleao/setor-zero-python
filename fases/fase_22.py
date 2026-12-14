@@ -1,103 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 22: Busca e Verificação com in — Capítulo 22 da reconstrução."""
-import ast
+"""Fase 22 — Verificar trechos e substituir palavras em textos."""
 
 
-def _tem_operador_in(arvore):
-    return any(
-        isinstance(no, ast.Compare) and any(isinstance(op, ast.In) for op in no.ops)
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "log": "ERRO: falha na bobina 2"}
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_operador_in(arvore):
-        return "Use o operador 'in' (ex.: item in lista) para verificar se algo está presente."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o resultado da verificação usando print(...)."
+        return "Verifique com in se um trecho existe em log e exiba uma mensagem com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_operador_in(arvore) or not _tem_if(arvore):
-        return "Combine 'if' com o operador 'in' para reagir quando um item for encontrado ou não."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "status": "Rede Offline"}
+
+
+def _ver_m2(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba uma mensagem no terminal informando o resultado da busca."
+        return "Use .replace(...) na variável status e exiba o novo texto com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 22,
-    "titulo": "Busca e Verificação com in",
-    "boas_vindas_aria": (
-        "Capítulo 22 — Localizando Recursos: Em vez de escrever vários 'or' "
-        "comparando um por um, o operador 'in' verifica de forma direta se um "
-        "item pertence a uma lista ou se uma chave existe em um dicionário!"
-    ),
-    "regras_ast": [
-        ["Operador in", "Use item in colecao para checar pertencimento ou presença."],
-        ["if + in", "Na segunda missão, use if com in para tomar uma decisão."],
-        ["Dados livres", "Crie sua própria lista ou dicionário e escolha os termos."],
-    ],
+    "titulo": "Scanner de Logs",
+    "conceito_logica": "Procurar trechos com in e trocar palavras com .replace()",
+    "boas_vindas_aria": "Fase 22: vamos inspecionar logs de texto e atualizar mensagens automaticamente.",
     "missoes": [
         {
-            "titulo": "Checando Presença na Rede",
-            "objetivo": "Use o operador 'in' para verificar um item em uma lista (ou chave em dicionário) e exiba com print.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 115,
-            "sucesso": (
-                "Verificação com 'in' concluída! A rede checou a presença do item "
-                "de forma limpa e direta. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie ativos = ["Radar", "Solar", "Filtro"] e teste "Solar" in ativos.',
-                'Você pode fazer print("Solar" in ativos) ou guardar em uma variável e imprimir.',
-            ],
+            "titulo": "Detectar palavra-chave com in",
+            "objetivo": "Use if \"ERRO\" in log: e exiba um alerta com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: O Radar Está Conectado?",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "O centro de operações quer confirmar rapidamente se um determinado recurso já consta na lista de ativos.",
-                        "ARIA explica: 'O operador in responde True ou False de forma imediata.'",
+                        "O operador in verifica se um pedaço de texto está contido dentro de outro texto (ou se um item está em uma lista).",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'ferramentas = ["chave", "multimetro"]\ntem_multimetro = "multimetro" in ferramentas\nprint(tem_multimetro)',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "A variável log contém \"ERRO: falha na bobina 2\". O monitor precisa detectar a palavra \"ERRO\".",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'aviso = "ALERTA: nivel baixo"\nif "ALERTA" in aviso:\n    print("Atencao necessaria")',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Teste se \"ERRO\" está em log usando if e imprima uma resposta com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Falha identificada no log! Energia atual: {energia}.",
+            "dicas": [
+                "Escreva if \"ERRO\" in log: com dois-pontos no final.",
+                "Indente o print() dentro do bloco if.",
             ],
         },
         {
-            "titulo": "Resposta Condicional com if ... in ...",
-            "objetivo": "Use 'if' com o operador 'in' para exibir mensagens conforme o item esteja ou não presente.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 120,
-            "sucesso": (
-                "Busca condicional ativa! O sistema reagiu de acordo com a "
-                "presença do item na coleção. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie rotas_ok = ["A", "B"] e use if "A" in rotas_ok: para exibir sua mensagem.',
-                "Você também pode adicionar um else: para quando o item não estiver lá.",
-            ],
+            "titulo": "Atualizar texto com .replace()",
+            "objetivo": "Use status.replace(\"Offline\", \"Online\") e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Despachando Apenas Para Setores Liberados",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Antes de liberar uma entrega, o sistema confere se o código do setor faz parte da lista de setores liberados.",
-                        "ARIA orienta: 'Juntar if e in deixa a condição super legível.'",
+                        "O método .replace(antigo, novo) devolve uma cópia do texto trocando todas as ocorrências do trecho antigo pelo novo.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'liberados = ["Norte", "Leste"]\nalvo = "Norte"\nif alvo in liberados:\n    print("Destino liberado")\nelse:\n    print("Destino pendente")',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "A rede foi restaurada, mas status ainda marca \"Rede Offline\". Atualize a mensagem.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'frase = "Porta Fechada"\nprint(frase.replace("Fechada", "Aberta"))',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Troque \"Offline\" por \"Online\" usando .replace() em status e exiba com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Status atualizado para Online! Energia atual: {energia}.",
+            "dicas": [
+                "Use status.replace(\"Offline\", \"Online\") dentro de print().",
+                "Respeite letras maiúsculas e minúsculas exatamente como estão na string.",
             ],
         },
     ],

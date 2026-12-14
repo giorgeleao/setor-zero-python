@@ -1,103 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 21: Listas de Dicionários — Capítulo 21 da reconstrução."""
-import ast
+"""Fase 21 — Transformar e limpar textos com métodos de string."""
 
 
-def _tem_lista_e_dict(arvore):
-    tem_lista = any(isinstance(no, ast.List) for no in ast.walk(arvore))
-    tem_dict = any(isinstance(no, ast.Dict) for no in ast.walk(arvore))
-    return tem_lista and tem_dict
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "alerta": "  setor ativo  "}
 
 
-def _tem_for(arvore):
-    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_lista_e_dict(arvore):
-        return "Crie uma lista [...] contendo dicionários {...} para representar os registros."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba os cadastros ou um item deles no terminal usando print(...)."
+        return "Use métodos de texto como .strip() ou .upper() na variável alerta e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_lista_e_dict(arvore) or not _tem_for(arvore):
-        return "Combine uma lista de dicionários com um laço 'for' para percorrer cada registro."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if len(linhas) < 2:
-        return "Exiba pelo menos 2 linhas ao percorrer a lista de dicionários."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "comando": "REINICIAR_REDE"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Converta comando com .lower() e exiba o resultado com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 21,
-    "titulo": "Listas de Dicionários",
-    "boas_vindas_aria": (
-        "Capítulo 21 — O Registro Geral: Quando cada estação, veículo ou módulo "
-        "tem várias informações, juntar dicionários dentro de uma lista cria um "
-        "cadastro organizado de verdade!"
-    ),
-    "regras_ast": [
-        ["Lista de dicionários", "Use [...] com vários dicionários {...} dentro."],
-        ["Laço for", "Na segunda missão, percorra a lista com for para exibir os itens."],
-        ["Campos livres", "Escolha as chaves e valores de cada registro do seu jeito."],
-    ],
+    "titulo": "Limpeza de Sinal",
+    "conceito_logica": "Padronizar textos com .strip(), .upper() e .lower()",
+    "boas_vindas_aria": "Fase 21: sinais chegam com espaços extras e letras misturadas — vamos padronizar textos.",
     "missoes": [
         {
-            "titulo": "Cadastro de Módulos",
-            "objetivo": "Crie uma lista contendo dicionários de módulos e exiba no terminal com print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 110,
-            "sucesso": (
-                "Cadastro de módulos salvo! A central agora tem uma estrutura "
-                "organizada com vários campos por item. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie modulos = [{"nome": "Solar", "ativo": True}, {"nome": "Água", "ativo": True}].',
-                "Exiba o resultado com print(modulos) ou print(modulos[0]).",
-            ],
+            "titulo": "Remover espaços e destacar texto",
+            "objetivo": "Use .strip() e/ou .upper() na variável alerta e exiba o resultado com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Estruturando o Livro da Cidade",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Guardar apenas nomes soltos já não basta: cada módulo do Setor Zero tem nome, capacidade ou status.",
-                        "ARIA explica: 'Colocar um dicionário para cada item dentro de uma lista é o formato de muitos dados reais.'",
+                        "O método .strip() remove espaços sobrando nas pontas de um texto, e .upper() transforma todas as letras em maiúsculas.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'equipes = [{"setor": "Norte", "vagas": 3}, {"setor": "Sul", "vagas": 2}]\nprint(equipes[0])',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "A variável alerta chegou como \"  setor ativo  \" com espaços nas bordas.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'msg = "  sistema ok  "\nprint(msg.strip().upper())',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Limpe os espaços e/ou passe alerta para maiúsculas e exiba com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Texto padronizado! Energia atual: {energia}.",
+            "dicas": [
+                "Você pode encadear alerta.strip().upper() dentro de print().",
+                "Não esqueça os parênteses vazios nos métodos: .strip() e .upper().",
             ],
         },
         {
-            "titulo": "Listando Cada Ficha com for",
-            "objetivo": "Percorra uma lista de dicionários com 'for' e exiba pelo menos 2 linhas no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 115,
-            "sucesso": (
-                "Leitura em lote concluída! O laço percorreu cada dicionário e "
-                "exibiu os dados na tela. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie uma lista de dicionários e use for item in lista: para ler cada um.',
-                'Dentro do for, acesse campos como item["nome"] e exiba com print(...).',
-            ],
+            "titulo": "Converter comando para minúsculas",
+            "objetivo": "Use comando.lower() e exiba o texto em minúsculas com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Boletim de Todas as Unidades",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A central quer imprimir um resumo para cada unidade cadastrada sem repetir código.",
-                        "ARIA orienta: 'A cada volta do for, a variável do laço aponta para um dicionário diferente.'",
+                        "O método .lower() converte todas as letras de um texto para minúsculas, útil para comparar entradas sem erro de caixa.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'rotas = [{"codigo": "R1", "status": "ok"}, {"codigo": "R2", "status": "ok"}]\nfor r in rotas:\n    print(f"Rota {r[\'codigo\']}: {r[\'status\']}")',
+                    "titulo": "História e contexto",
+                    "paragrafos": [
+                        "O terminal recebeu comando = \"REINICIAR_REDE\" em caixa alta e precisa registrá-lo em minúsculas.",
+                    ],
                 },
+                {
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'rotulo = "MODO_ECO"\nprint(rotulo.lower())',
+                },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use .lower() em comando e imprima o resultado com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Comando normalizado! Energia atual: {energia}.",
+            "dicas": [
+                "Escreva print(comando.lower()).",
+                "Verifique se o nome da variável é comando.",
             ],
         },
     ],
