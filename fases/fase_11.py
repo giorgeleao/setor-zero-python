@@ -1,106 +1,122 @@
 # -*- coding: utf-8 -*-
-"""Fase 11: Listas de Recursos e Estações — Capítulo 11 da reconstrução."""
+"""Fase 11: Cadastro de Moradores — Limpar bordas com .strip() no Setor Zero."""
 import ast
 
 
-def _tem_lista(arvore):
-    return any(isinstance(no, ast.List) for no in ast.walk(arvore))
-
-
-def _tem_len(arvore):
+def _tem_metodo(arvore, nome_metodo):
     return any(
-        isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id == "len"
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Attribute)
+        and no.func.attr == nome_metodo
+        for no in ast.walk(arvore)
+    )
+
+
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
         for no in ast.walk(arvore)
     )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if "estacoes" not in env or not isinstance(env["estacoes"], list):
-        return "Crie a variável 'estacoes' como uma lista (usando colchetes [...])."
-    if not _tem_lista(arvore) or len(env["estacoes"]) < 2:
-        return "Coloque pelo menos 2 itens dentro da lista 'estacoes'."
-    if not saida.strip():
-        return "Exiba o conteúdo ou itens da lista 'estacoes' usando print(...)."
+    if not _tem_metodo(arvore, "strip"):
+        return "Use .strip() para remover espaços extras no começo e no fim de um texto."
+    ficha = env.get("ficha_limpa")
+    if not isinstance(ficha, str) or not ficha or ficha != ficha.strip():
+        return "Guarde o texto sem espaços nas pontas na variável ficha_limpa."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if "sensores" not in env or not isinstance(env["sensores"], list):
-        return "Crie a lista 'sensores' com colchetes [...]."
-    if not _tem_len(arvore):
-        return "Use len(sensores) para medir quantos sensores existem na lista."
-    if not saida.strip():
-        return "Exiba a quantidade de sensores usando print(...)."
+    ficha = env.get("ficha_limpa")
+    if not isinstance(ficha, str) or not ficha or ficha != ficha.strip():
+        return "Defina ficha_limpa usando .strip() antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(ficha_limpa) para mostrar o cadastro limpo na tela."
     return None
 
 
 FASE = {
     "numero": 11,
-    "titulo": "Listas de Recursos e Estações",
+    "titulo": "Cadastro de Moradores",
     "boas_vindas_aria": (
-        "Capítulo 11 — Inventário da Cidade: Guardar um valor por vez já ajudou muito, "
-        "mas agora temos várias estações e sensores ativos. Vamos organizar tudo em "
-        "listas Python!"
+        "Capítulo 2 — Primeiros Passos: Com o rádio operando, o posto de acolhimento "
+        "do Setor Zero começa a cadastrar moradores, mas o teclado deixa espaços extras."
     ),
     "regras_ast": [
-        ["Lista [...]", "Agrupa vários valores em ordem dentro de colchetes."],
-        ["len(...)", "Na segunda missão, use len() para descobrir o tamanho da lista."],
-        ["Nomes livres", "Escolha os nomes das estações e sensores do seu jeito."],
+        [".strip()", "Remove espaços em branco sobrando nas pontas de um texto."],
+        ["print(...)", "Exibe o texto limpo no console."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Catálogo de Estações",
-            "objetivo": "Crie a lista 'estacoes' com pelo menos 2 itens e exiba com print(...).",
+            "titulo": "Aparar Espaços da Ficha",
+            "objetivo": "Use .strip() em um texto com espaços nas pontas e guarde em ficha_limpa.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 60,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Inventário de estações salvo! O mapa da cidade agora lista cada "
-                "ponto operacional em ordem. Energia atual: {energia}."
+                "A ficha entrou limpa no sistema e ativou o balcão de atendimento "
+                "do posto comunitário! Energia atual: {energia}."
             ),
             "dicas": [
-                'Escreva estacoes = ["Norte", "Sul"] (ou os nomes que você preferir).',
-                "Depois exiba com print(estacoes).",
+                'Crie um texto com espaços nas bordas, como "  morador  ", e chame .strip().',
+                "Salve em ficha_limpa.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Mapeando as Estações",
+                    "titulo": "História • Cena 1: O Posto de Acolhimento",
                     "paragrafos": [
-                        "As estações da cidade estão espalhadas por vários trechos e precisam aparecer reunidas em um único cadastro.",
-                        "ARIA explica: 'Uma lista mantém vários elementos juntos, na exata ordem em que você os colocou.'",
+                        "Os primeiros moradores chegam ao posto do Setor Zero para registrar presença, mas a digitação chega cheia de espaços nas pontas.",
+                        "ARIA comenta: 'O método .strip() apara os espaços extras no início e no fim do texto.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Aplique .strip() a um texto e guarde o resultado em ficha_limpa.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'rotas = ["Alfa", "Beta"]\nprint(rotas)',
+                    "exemplo": 'entrada = "  oficina norte  "\najustado = entrada.strip()\nprint(ajustado)',
                 },
             ],
         },
         {
-            "titulo": "Contagem de Sensores",
-            "objetivo": "Crie a lista 'sensores', use len(sensores) e exiba o total com print(...).",
+            "titulo": "Mostrar Ficha no Console",
+            "objetivo": "Exiba ficha_limpa usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 65,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Sensores contabilizados! A central sabe exatamente quantos pontos "
-                "estão monitorando o Setor Zero. Energia atual: {energia}."
+                "O registro apareceu limpo no painel e acendeu a recepção "
+                "do posto comunitário! Energia atual: {energia}."
             ),
             "dicas": [
-                'Crie sensores = ["Térmico", "Hídrico", "Energia"] (ou outros itens).',
-                "Use print(len(sensores)) para mostrar quantos elementos há na lista.",
+                "Escreva print(ficha_limpa) para mostrar o texto no terminal.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Medindo a Cobertura",
+                    "titulo": "História • Cena 2: Recepção Iluminada",
                     "paragrafos": [
-                        "Antes de expandir a rede, precisamos saber quantos sensores já estão ligados sem contar um por um no olho.",
-                        "ARIA orienta: 'A função len() devolve quantos itens existem dentro de uma lista.'",
+                        "Com os espaços removidos, o terminal precisa exibir a ficha para confirmar o cadastro.",
+                        "ARIA diz: 'Chame print(ficha_limpa) para concluir a entrada.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha ficha_limpa e use print(ficha_limpa) para exibir na tela.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'nodes = ["N1", "N2", "N3"]\nprint(len(nodes))',
+                    "exemplo": 'bruto = "  posto 01  "\nlimpo = bruto.strip()\nprint(limpo)',
                 },
             ],
         },

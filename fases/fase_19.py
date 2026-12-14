@@ -1,99 +1,117 @@
 # -*- coding: utf-8 -*-
-"""Fase 19: Funções com Lógica e Condições — Capítulo 19 da reconstrução."""
+"""Fase 19: Bateria Noturna — Comparação maior ou igual (>=) no Setor Zero."""
 import ast
 
 
-def _tem_funcao_com_if(arvore):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.FunctionDef):
-            if any(isinstance(sub, ast.If) for sub in ast.walk(no)):
-                return True
-    return False
+def _tem_maior_igual(arvore):
+    return any(
+        isinstance(no, ast.Compare) and any(isinstance(op, ast.GtE) for op in no.ops)
+        for no in ast.walk(arvore)
+    )
+
+
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_funcao_com_if(arvore):
-        return "Crie uma função com 'def' que contenha um bloco 'if' dentro dela."
-    if not saida.strip():
-        return "Chame a função e exiba o resultado da verificação usando print(...)."
+    if not _tem_maior_igual(arvore):
+        return "Use o operador >= para testar se um valor é maior ou igual ao limite."
+    if env.get("meta_ok") is not True:
+        return "Faça a comparação com >= resultar em True na variável meta_ok."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_funcao_com_if(arvore):
-        return "Crie uma função com 'def' e 'if' (e 'return' se quiser devolver um valor)."
-    if not saida.strip():
-        return "Chame sua função e exiba a saída no terminal com print(...)."
+    if env.get("meta_ok") is not True:
+        return "Defina meta_ok = True usando >= antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(meta_ok) para mostrar o resultado na tela."
     return None
 
 
 FASE = {
     "numero": 19,
-    "titulo": "Funções com Lógica e Condições",
+    "titulo": "Bateria Noturna",
     "boas_vindas_aria": (
-        "Capítulo 19 — Regras Encapsuladas: Agora que você já sabe criar funções "
-        "e tomar decisões com 'if', vamos colocar condições dentro de funções "
-        "para avaliar regras da cidade!"
+        "Capítulo 2 — Primeiros Passos: A comporta de irrigação já funciona. Agora "
+        "o banco de baterias precisa verificar se atingiu a meta mínima com >=."
     ),
     "regras_ast": [
-        ["def + if", "A estrutura condicional if deve ficar dentro da definição da função."],
-        ["Execução real", "Chame a função no código para que a lógica seja testada."],
-        ["Criação livre", "Escolha os nomes, condições e mensagens da sua função."],
+        [">=", "Retorna True quando o valor da esquerda é maior ou igual ao da direita."],
+        ["print(...)", "Exibe o resultado da checagem no console."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Função Avaliadora de Alerta",
-            "objetivo": "Crie uma função com 'def' e 'if' dentro dela, chame a função e exiba a saída.",
+            "titulo": "Checar Meta com >=",
+            "objetivo": "Use >= em uma comparação e deixe meta_ok igual a True.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 100,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Função avaliadora ativa! A central agora executa sua regra "
-                "condicional sempre que a função é chamada. Energia atual: {energia}."
+                "A bateria atingiu o nível mínimo e liberou a iluminação noturna "
+                "da praça! Energia atual: {energia}."
             ),
             "dicas": [
-                "Escreva def avaliar_alerta(): com um if dentro e um print(...) indentado.",
-                "Chame avaliar_alerta() fora da função para rodar o bloco.",
+                "Use >= (maior ou igual) e salve o resultado em meta_ok.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Padronizando a Checagem de Risco",
+                    "titulo": "História • Cena 1: Preparando a Noite",
                     "paragrafos": [
-                        "Em vez de repetir o mesmo if em vários lugares do código, podemos reunir a regra dentro de uma função.",
-                        "ARIA explica: 'Colocar if dentro de def deixa a regra centralizada e fácil de manter.'",
+                        "Quando o sol baixa no Setor Zero, as baterias precisam ter pelo menos a carga mínima exigida pelo protocolo.",
+                        "ARIA explica: 'O operador >= confere se o valor chegou ao limite ou passou dele.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Crie uma variável com a carga e use >= para deixar meta_ok como True.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def verificar_pressao():\n    p = 90\n    if p > 80:\n        print("Válvula de alívio aberta")\n    else:\n        print("Pressão normal")\n\nverificar_pressao()',
+                    "exemplo": "chuva = 1\nif chuva >= 1:\n    print(\"Levar guarda-chuva\")",
                 },
             ],
         },
         {
-            "titulo": "Função de Classificação do Setor",
-            "objetivo": "Crie uma função com 'def' e 'if' para classificar uma condição e exiba o resultado.",
+            "titulo": "Mostrar Meta no Console",
+            "objetivo": "Exiba meta_ok na tela usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 105,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Classificação concluída! Sua função analisou a condição e "
-                "respondeu com clareza. Energia atual: {energia}."
+                "O painel confirmou meta_ok e acendeu os postes da ronda "
+                "noturna! Energia atual: {energia}."
             ),
             "dicas": [
-                "Crie uma função como def classificar_carga(): com if/else e print(...) (ou return).",
-                "Não esqueça de chamar a função e exibir o resultado com print(...).",
+                "Escreva print(meta_ok) para mostrar True na saída.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Diagnóstico Automático de Módulos",
+                    "titulo": "História • Cena 2: Luz Noturna",
                     "paragrafos": [
-                        "Os módulos da cidade precisam de uma função de diagnóstico que avalie o cenário e informe o estado.",
-                        "ARIA elogia: 'Você está combinando blocos fundamentais como um desenvolvedor de verdade.'",
+                        "Com a meta confirmada, o painel aguarda o sinal na tela para ativar o modo noturno.",
+                        "ARIA diz: 'Chame print(meta_ok) para concluir a verificação.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha meta_ok = True e chame print(meta_ok) para exibir na tela.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def estado_bateria():\n    pct = 45\n    if pct >= 50:\n        return "Estável"\n    return "Recarga necessária"\n\nprint(estado_bateria())',
+                    "exemplo": "chuva = 1\nif chuva >= 1:\n    print(\"Levar guarda-chuva\")",
                 },
             ],
         },

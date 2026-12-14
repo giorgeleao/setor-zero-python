@@ -1,112 +1,112 @@
 # -*- coding: utf-8 -*-
-"""Fase 16: Médias e Balanços da Rede — Capítulo 16 da reconstrução."""
+"""Fase 16: Ponte Retrátil — Valor absoluto com abs() no Setor Zero."""
 import ast
 
 
-def _tem_for(arvore):
-    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
-
-
-def _tem_divisao(arvore):
+def _tem_chamada(arvore, nome_func):
     return any(
-        isinstance(no, ast.BinOp) and isinstance(no.op, (ast.Div, ast.FloorDiv))
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == nome_func
         for no in ast.walk(arvore)
     )
 
 
-def _eh_numero(val):
-    return isinstance(val, (int, float)) and not isinstance(val, bool)
-
-
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for(arvore):
-        return "Use um laço 'for' para somar os valores da lista antes de calcular a média."
-    if not _tem_divisao(arvore):
-        return "Use divisão (/ ou //) para calcular a média a partir da soma e da quantidade de itens."
-    if "media" not in env or not _eh_numero(env["media"]):
-        return "Guarde o resultado do cálculo na variável 'media'."
-    if not saida.strip():
-        return "Exiba o valor de 'media' usando print(media)."
+    if not _tem_chamada(arvore, "abs"):
+        return "Use abs(...) para obter o valor absoluto (sem sinal negativo)."
+    dist = env.get("desnivel_abs")
+    if not isinstance(dist, (int, float)) or isinstance(dist, bool) or dist <= 0:
+        return "Guarde um número positivo (maior que zero) na variável desnivel_abs."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for(arvore):
-        return "Use um laço 'for' para percorrer a lista e calcular a média do lote."
-    if not _tem_divisao(arvore):
-        return "Calcule a média usando divisão (/ ou //)."
-    if not saida.strip():
-        return "Exiba uma mensagem ou o resultado da média no terminal usando print(...)."
+    dist = env.get("desnivel_abs")
+    if not isinstance(dist, (int, float)) or isinstance(dist, bool) or dist <= 0:
+        return "Defina desnivel_abs usando abs(...) antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_chamada(arvore, "print") or not linhas:
+        return "Use print(desnivel_abs) para exibir a distância no console."
     return None
 
 
 FASE = {
     "numero": 16,
-    "titulo": "Médias e Balanços da Rede",
+    "titulo": "Ponte Retrátil",
     "boas_vindas_aria": (
-        "Capítulo 16 — Medindo o Ritmo da Cidade: Somar cargas mostra o total, "
-        "mas calcular a média ajuda a enxergar como cada bloco está operando no "
-        "dia a dia."
+        "Capítulo 2 — Primeiros Passos: A estufa já está regulada. Agora a ponte "
+        "do canal precisa medir o desnível sem sinal negativo usando abs()."
     ),
     "regras_ast": [
-        ["Laço for + divisão", "Some os valores com for e divida pelo total de elementos (/ ou //)."],
-        ["Variável media", "Na primeira missão, armazene o resultado em media."],
-        ["Dados livres", "Escolha os números da sua lista e exiba o resultado com print(...)."],
+        ["abs(...)", "Retorna o valor absoluto de um número (remove o sinal de menos)."],
+        ["print(...)", "Exibe o valor na tela do terminal."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Média de Tensão dos Nós",
-            "objetivo": "Calcule a média de uma lista de números usando 'for' e divisão, guarde em 'media' e exiba.",
+            "titulo": "Calcular Desnível Positivo",
+            "objetivo": "Use abs(...) em um número negativo e guarde o resultado em desnivel_abs.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 85,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Média de tensão registrada! O centro de controle agora acompanha o "
-                "equilíbrio médio da rede. Energia atual: {energia}."
+                "O motor leu a distância positiva e alinhou o encaixe da ponte "
+                "sobre o canal! Energia atual: {energia}."
             ),
             "dicas": [
-                "Crie tensoes = [110, 120, 130], soma = 0 e use for t in tensoes: para somar.",
-                "Depois do laço, calcule media = soma / len(tensoes) e exiba com print(media).",
+                "Passe um número negativo dentro de abs(...), como abs(-12), e guarde em desnivel_abs.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Equilibrando a Tensão",
+                    "titulo": "História • Cena 1: Travessia do Canal",
                     "paragrafos": [
-                        "Vários nós enviaram leituras de tensão. Uma média equilibrada evita sobrecarga em pontos isolados.",
-                        "ARIA explica: 'A média junta dois passos clássicos: acumular com for e dividir pela quantidade de itens.'",
+                        "Uma extremidade da ponte está abaixo do nível de referência, marcando um número negativo no sensor.",
+                        "ARIA orienta: 'Para saber apenas o tamanho do ajuste, abs() transforma o valor negativo em positivo.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Use abs(...) sobre um número negativo e salve em desnivel_abs.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "amostras = [20, 40]\ntotal = 0\nfor x in amostras:\n    total += x\nmedia_amostras = total / len(amostras)\nprint(media_amostras)",
+                    "exemplo": "diferenca = -7\nmodulo = abs(diferenca)\nprint(modulo)",
                 },
             ],
         },
         {
-            "titulo": "Boletim Médio de Consumo",
-            "objetivo": "Calcule a média de uma lista de consumos e exiba o resultado no terminal.",
+            "titulo": "Exibir Ajuste na Ponte",
+            "objetivo": "Mostre desnivel_abs na tela usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 90,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Boletim médio publicado! A equipe de planejamento já pode prever "
-                "o gasto diário do setor. Energia atual: {energia}."
+                "A ponte travou no nível certo e acendeu os balizadores "
+                "da passarela! Energia atual: {energia}."
             ),
             "dicas": [
-                "Use uma lista como gastos = [30, 50, 70] e some com um laço for.",
-                "Divida pela quantidade de itens e exiba com print(...) (você pode usar f-string!).",
+                "Escreva print(desnivel_abs) para exibir o resultado na saída.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Previsão de Consumo",
+                    "titulo": "História • Cena 2: Passarela Alinhada",
                     "paragrafos": [
-                        "Os engenheiros querem um resumo médio do consumo antes de liberar novas ligações residenciais.",
-                        "ARIA sugere: 'Mostre a média de forma clara para o painel de planejamento.'",
+                        "O valor positivo está calculado; agora o painel da ponte precisa exibi-lo.",
+                        "ARIA diz: 'Chame print(desnivel_abs) para confirmar o alinhamento.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha desnivel_abs e use print(desnivel_abs) para mostrar na tela.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'valores = [10, 20, 30]\nacum = 0\nfor v in valores:\n    acum += v\nres = acum / len(valores)\nprint(f"Média calculada: {res}")',
+                    "exemplo": "folga = -4\nvalor_limpo = abs(folga)\nprint(valor_limpo)",
                 },
             ],
         },

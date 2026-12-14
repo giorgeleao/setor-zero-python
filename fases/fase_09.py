@@ -1,107 +1,121 @@
 # -*- coding: utf-8 -*-
-"""Fase 9: Blocos Reutilizáveis com def — Capítulo 9 da reconstrução."""
+"""Fase 9: Placas das Avenidas — Maiúsculas com .upper() no Setor Zero."""
 import ast
 
 
-def _tem_funcao_def(arvore):
-    return any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
+def _tem_metodo(arvore, nome_metodo):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Attribute)
+        and no.func.attr == nome_metodo
+        for no in ast.walk(arvore)
+    )
 
 
-def _tem_chamada_funcao(arvore, nomes_excluidos=("print", "range")):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.Call) and isinstance(no.func, ast.Name):
-            if no.func.id not in nomes_excluidos:
-                return True
-    return False
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_funcao_def(arvore):
-        return "Crie uma função usando 'def nome_da_funcao():' com bloco indentado."
-    if not _tem_chamada_funcao(arvore):
-        return "Chame a função que você criou (ex.: saudar_setor()) para executá-la."
-    if not saida.strip():
-        return "Coloque um comando print(...) dentro da sua função para ela exibir algo ao ser chamada."
+    if not _tem_metodo(arvore, "upper"):
+        return "Chame .upper() em um texto para convertê-lo em letras maiúsculas."
+    placa = env.get("placa_via")
+    if not isinstance(placa, str) or not placa.strip() or placa != placa.upper():
+        return "Guarde o texto em maiúsculas na variável placa_via."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_funcao_def(arvore):
-        return "Defina uma função com 'def' para encapsular o diagnóstico do sistema."
-    if not _tem_chamada_funcao(arvore):
-        return "Chame sua função no código para que ela seja executada."
-    if not saida.strip():
-        return "Exiba uma mensagem dentro da função quando ela for chamada."
+    placa = env.get("placa_via")
+    if not isinstance(placa, str) or not placa.strip() or placa != placa.upper():
+        return "Defina placa_via usando .upper() antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(placa_via) para acender a placa na avenida."
     return None
 
 
 FASE = {
     "numero": 9,
-    "titulo": "Blocos Reutilizáveis com def",
+    "titulo": "Placas das Avenidas",
     "boas_vindas_aria": (
-        "Capítulo 9 — Ferramentas Sob Demanda: À medida que o Setor Zero cresce, "
-        "organizar rotinas em funções com 'def' deixa o código limpo, legível e "
-        "pronto para ser chamado sempre que precisarmos."
+        "Capítulo 1 — O Blecaute: A praça já informa os moradores. Agora precisamos "
+        "padronizar as placas das avenidas em caixa alta usando .upper()."
     ),
     "regras_ast": [
-        ["def nome():", "Crie uma função sem parâmetros com bloco indentado."],
-        ["Chamada da função", "Escreva nome() fora do bloco def para rodar a função."],
-        ["Saída interna", "Use print(...) dentro da função para mostrar a resposta."],
+        [".upper()", "Transforma as letras de um texto em MAIÚSCULAS."],
+        ["print(...)", "Exibe a placa padronizada no console."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Rotina de Boas-Vindas do Setor",
-            "objetivo": "Crie uma função com 'def' que exiba uma mensagem e chame essa função no código.",
+            "titulo": "Padronizar Nome da Via",
+            "objetivo": "Use .upper() em um texto e salve o resultado em placa_via.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 55,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Rotina registrada e executada! A central agora dispara seu aviso "
-                "padrão sempre que a função é chamada. Energia atual: {energia}."
+                "A placa da avenida ficou nítida em caixa alta e acendeu os "
+                "postes ao longo da via! Energia atual: {energia}."
             ),
             "dicas": [
-                'Escreva def anunciar(): e na linha seguinte (indentada) coloque print("Sua mensagem").',
-                "Depois, fora da indentação, escreva anunciar() para chamar a função.",
+                'Escreva algo como texto.upper() e guarde em placa_via.',
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Criando um Comando Próprio",
+                    "titulo": "História • Cena 1: Cruzamento Principal",
                     "paragrafos": [
-                        "Definir uma função não executa o código na hora: ela guarda uma receita pronta para quando você chamar o nome dela.",
-                        "ARIA explica: 'Crie a função com def e depois chame pelo nome para ver a mágica acontecer.'",
+                        "Os veículos de apoio começam a circular, mas os painéis das avenidas misturam letras minúsculas difíceis de ler à distância.",
+                        "ARIA aponta para o controlador: 'O método .upper() deixa o texto inteiro em letras maiúsculas.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Use .upper() sobre um texto ou variável e guarde em placa_via.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def avisar_base():\n    print("Base operacional pronta")\n\navisar_base()',
+                    "exemplo": 'rua = "alameda central"\nletreiro = rua.upper()\nprint(letreiro)',
                 },
             ],
         },
         {
-            "titulo": "Checagem Rápida de Rede",
-            "objetivo": "Crie outra função com 'def' para o diagnóstico da rede e chame-a para exibir a saída.",
+            "titulo": "Exibir Placa no Console",
+            "objetivo": "Mostre placa_via na tela usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 60,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Diagnóstico modular concluído! Seu código ficou mais organizado e "
-                "pronto para escalar. Energia atual: {energia}."
+                "A sinalização da avenida entrou no ar e guiou a ronda até "
+                "o cruzamento Leste! Energia atual: {energia}."
             ),
             "dicas": [
-                "Use um nome claro como def checar_rede(): com um print(...) indentado.",
-                "Não esqueça de chamar checar_rede() na última linha fora do bloco def.",
+                "Use print(placa_via) para exibir a placa no terminal.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Organizando os Módulos da Cidade",
+                    "titulo": "História • Cena 2: Guia da Ronda",
                     "paragrafos": [
-                        "Dividir tarefas em funções pequenas evita bagunça quando o projeto cresce.",
-                        "ARIA elogia: 'É assim que engenheiros e desenvolvedores mantêm sistemas fáceis de ler e evoluir.'",
+                        "A placa foi convertida; agora o sistema precisa enviar o texto para o painel da via.",
+                        "ARIA diz: 'Chame print(placa_via) para confirmar a leitura do letreiro.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha placa_via e chame print(placa_via) para mostrar na saída.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def testar_link():\n    print("Link principal estável")\n\ntestar_link()',
+                    "exemplo": 'trecho = "ponte sul"\nsinal = trecho.upper()\nprint(sinal)',
                 },
             ],
         },

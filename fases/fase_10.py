@@ -1,99 +1,121 @@
 # -*- coding: utf-8 -*-
-"""Fase 10: Retorno de Dados com return — Capítulo 10 da reconstrução."""
+"""Fase 10: Rádio da Patrulha — Minúsculas com .lower() no Setor Zero."""
 import ast
 
 
-def _tem_funcao_com_return(arvore):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.FunctionDef):
-            if any(isinstance(sub, ast.Return) for sub in ast.walk(no)):
-                return True
-    return False
+def _tem_metodo(arvore, nome_metodo):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Attribute)
+        and no.func.attr == nome_metodo
+        for no in ast.walk(arvore)
+    )
+
+
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_funcao_com_return(arvore):
-        return "Crie uma função com 'def' que devolva um valor usando 'return'."
-    if not saida.strip():
-        return "Chame a função e exiba o valor retornado usando print(...)."
+    if not _tem_metodo(arvore, "lower"):
+        return "Chame .lower() em um texto para convertê-lo em letras minúsculas."
+    cmd = env.get("comando_radio")
+    if not isinstance(cmd, str) or not cmd.strip() or cmd != cmd.lower():
+        return "Guarde o texto em minúsculas na variável comando_radio."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_funcao_com_return(arvore):
-        return "Use 'return' dentro de uma função 'def' para devolver o resultado calculado."
-    if not saida.strip():
-        return "Exiba o resultado retornado pela função usando print(...)."
+    cmd = env.get("comando_radio")
+    if not isinstance(cmd, str) or not cmd.strip() or cmd != cmd.lower():
+        return "Defina comando_radio usando .lower() antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(comando_radio) para exibir o comando normalizado na tela."
     return None
 
 
 FASE = {
     "numero": 10,
-    "titulo": "Retorno de Dados com return",
+    "titulo": "Rádio da Patrulha",
     "boas_vindas_aria": (
-        "Capítulo 10 — Devolvendo Respostas ao Núcleo: Até aqui, nossas funções "
-        "imprimiam na tela. Agora vamos aprender a usar 'return' para uma função "
-        "devolver um valor ao programa principal!"
+        "Capítulo 1 — O Blecaute: As avenidas já têm placas claras. Agora o rádio "
+        "de comunicação recebe comandos misturados e precisa normalizar tudo com .lower()."
     ),
     "regras_ast": [
-        ["def + return", "A função deve conter a palavra-chave return para devolver um valor."],
-        ["Uso do retorno", "Chame a função e exiba o resultado com print(...)."],
-        ["Criatividade livre", "Escolha os nomes, cálculos e mensagens da sua função."],
+        [".lower()", "Transforma as letras de um texto em minúsculas."],
+        ["print(...)", "Mostra o comando normalizado no terminal."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Código de Status da Estação",
-            "objetivo": "Crie uma função com 'def' e 'return', chame-a e exiba o retorno com print(...).",
+            "titulo": "Normalizar Comando de Rádio",
+            "objetivo": "Use .lower() em um texto e salve em comando_radio.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 60,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Valor devolvido com precisão! O núcleo recebeu o retorno da função "
-                "sem erros. Energia atual: {energia}."
+                "O rádio decodificou o comando sem ruído e ligou a torre "
+                "de comunicação local! Energia atual: {energia}."
             ),
             "dicas": [
-                'Dentro de uma função def, use return "Status ok" (ou outro valor).',
-                "Chame a função dentro de print(sua_funcao()) para mostrar o retorno.",
+                "Chame .lower() sobre um texto ou variável e guarde em comando_radio.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Enviando Resposta ao Núcleo",
+                    "titulo": "História • Cena 1: Frequência do Setor",
                     "paragrafos": [
-                        "O núcleo de controle precisa receber uma resposta direta de cada módulo que consulta.",
-                        "ARIA explica: 'Enquanto print mostra na tela, return entrega o valor de volta para quem chamou a função.'",
+                        "As equipes de apoio enviam mensagens pelo rádio em caixa alta ou misturada, mas o decodificador interno exige tudo em minúsculas.",
+                        "ARIA ajusta o canal: 'O método .lower() converte as letras para minúsculas de um jeito rápido.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Use .lower() em um texto ou variável e guarde o resultado em comando_radio.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def obter_sinal():\n    return "Sinal limpo"\n\nprint(obter_sinal())',
+                    "exemplo": 'mensagem = "RETORNO BASE"\nlimpa = mensagem.lower()\nprint(limpa)',
                 },
             ],
         },
         {
-            "titulo": "Cálculo Retornado pela Função",
-            "objetivo": "Crie uma função com 'def' e 'return' que devolva um número e exiba com print(...).",
+            "titulo": "Confirmar Transmissão no Console",
+            "objetivo": "Exiba comando_radio na tela usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 70,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Marco concluído! Você fechou as 10 primeiras fases com história, "
-                "lógica em Python e evolução contínua da cidade. Energia atual: {energia}."
+                "O sinal do rádio ecoou limpo no console e concluiu a primeira "
+                "etapa de comunicação do Setor Zero! Energia atual: {energia}."
             ),
             "dicas": [
-                "Crie uma função que faça uma conta ou retorne um número com return.",
-                "Exiba o retorno com print(nome_da_funcao()) para concluir a etapa.",
+                "Escreva print(comando_radio) para exibir o resultado.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Consolidando a Base do Setor Zero",
+                    "titulo": "História • Cena 2: Eco Sincronizado",
                     "paragrafos": [
-                        "Com funções que retornam valores, a cidade ganha blocos inteligentes prontos para etapas mais avançadas.",
-                        "ARIA celebra: 'Você já domina saída, variáveis, contas, f-strings, decisões, laços, funções e retorno!'",
+                        "Com o comando normalizado, o console precisa mostrar o texto para confirmar o envio.",
+                        "ARIA diz: 'Chame print(comando_radio) para encerrar o ciclo do rádio.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha comando_radio e chame print(comando_radio) para mostrar na tela.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "def calcular_reserva():\n    return 50 + 25\n\nprint(calcular_reserva())",
+                    "exemplo": 'sinal = "CHECK OK"\nnormal = sinal.lower()\nprint(normal)',
                 },
             ],
         },

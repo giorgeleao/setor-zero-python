@@ -1,104 +1,112 @@
 # -*- coding: utf-8 -*-
-"""Fase 7: Contagem e Repetição com for — Capítulo 7 da reconstrução."""
+"""Fase 7: Cofre de Chaves — Contar caracteres com len() no Setor Zero."""
 import ast
 
 
-def _tem_for_range(arvore):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.For) and isinstance(no.iter, ast.Call):
-            if isinstance(no.iter.func, ast.Name) and no.iter.func.id == "range":
-                return True
-    return False
+def _tem_chamada(arvore, nome_func):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == nome_func
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for_range(arvore):
-        return "Use um laço 'for' com 'range(...)' para repetir a verificação das torres."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if len(linhas) < 3:
-        return "Faça o laço exibir pelo menos 3 linhas na saída para confirmar a varredura."
+    if not _tem_chamada(arvore, "len"):
+        return "Use len(...) para contar quantos caracteres tem um texto."
+    tam = env.get("tamanho_senha")
+    if not isinstance(tam, int) or isinstance(tam, bool) or tam <= 0:
+        return "Guarde a quantidade de caracteres em tamanho_senha (maior que zero)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for_range(arvore):
-        return "Use um laço 'for' com 'range(...)' para percorrer os blocos numerados."
-    if "soma" not in env or isinstance(env["soma"], bool) or not isinstance(env["soma"], (int, float)):
-        return "Crie e atualize a variável numérica 'soma' dentro do laço for."
-    if env["soma"] <= 0:
-        return "Some os valores dentro do laço for para que 'soma' acumule um resultado maior que zero."
-    if not saida.strip():
-        return "Exiba o valor acumulado usando print(soma) ao final do código."
+    tam = env.get("tamanho_senha")
+    if not isinstance(tam, int) or isinstance(tam, bool) or tam <= 0:
+        return "Calcule tamanho_senha usando len(...) antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_chamada(arvore, "print") or not linhas:
+        return "Use print(tamanho_senha) para exibir o tamanho na tela."
     return None
 
 
 FASE = {
     "numero": 7,
-    "titulo": "Contagem e Repetição com for",
+    "titulo": "Cofre de Chaves",
     "boas_vindas_aria": (
-        "Capítulo 7 — Ronda pelas Torres: Checar cada antena ou quarteirão um por "
-        "um na mão cansaria qualquer operador. Vamos usar laços 'for' e 'range()' "
-        "para automatizar a varredura da cidade!"
+        "Capítulo 1 — O Blecaute: A esteira do depósito já funciona. Agora o cofre "
+        "de ferramentas exige saber quantos caracteres tem a chave usando len()."
     ),
     "regras_ast": [
-        ["for ... in range(...)", "Obrigatório usar laço for com range()."],
-        ["Indentação do bloco", "Tudo o que repete a cada volta fica indentado sob o for."],
-        ["Variável acumuladora", "Na segunda missão, use soma para acumular valores."],
+        ["len(...)", "Conta quantos caracteres existem em um texto."],
+        ["print(...)", "Mostra o total contado na saída."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Varredura de Torres",
-            "objetivo": "Use 'for' com 'range(3)' (ou maior) para exibir mensagens de checagem das torres.",
+            "titulo": "Medir Tamanho da Chave",
+            "objetivo": "Use len(...) sobre um texto e guarde o número em tamanho_senha.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 45,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Varredura concluída com sucesso! As torres de comunicação responderam "
-                "em fila sem precisar repetir o código na mão. Energia atual: {energia}."
+                "A fechadura leu o tamanho da chave e destravou o armário de "
+                "ferramentas técnicas! Energia atual: {energia}."
             ),
             "dicas": [
-                "Escreva for passo in range(3): e indente um print(...) na linha de baixo.",
-                "Você pode usar f-strings ou texto livre dentro do print que fica dentro do for.",
+                "Chame len(texto) e salve o resultado em tamanho_senha.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Testando os Repetidores de Sinal",
+                    "titulo": "História • Cena 1: A Porta do Almoxarifado",
                     "paragrafos": [
-                        "Três repetidores precisam ser testados em sequência para ampliar o alcance do rádio no Setor Zero.",
-                        "ARIA sorri: 'Em vez de copiar o mesmo print várias vezes, um for com range() faz o serviço limpo e rápido.'",
+                        "Dentro do almoxarifado ficam os cabos e peças para ampliar a iluminação do Setor Zero.",
+                        "ARIA analisa o teclado: 'A função len() conta quantas letras ou símbolos formam um texto.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Use len(...) em um texto e guarde o valor em tamanho_senha.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'for ciclo in range(3):\n    print(f"Verificando nó {ciclo}")',
+                    "exemplo": 'palavra = "farol"\nletras = len(palavra)\nprint(letras)',
                 },
             ],
         },
         {
-            "titulo": "Acumulador de Carga",
-            "objetivo": "Use 'for' e 'range(...)' para somar valores em 'soma' e exiba 'soma' com print.",
+            "titulo": "Exibir Contagem no Painel",
+            "objetivo": "Mostre tamanho_senha no console usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 50,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Carga acumulada e validada! A subestação registrou o total somado "
-                "pelo laço automático. Energia atual: {energia}."
+                "O visor confirmou a contagem e abriu a passagem para o pátio "
+                "de manutenção! Energia atual: {energia}."
             ),
             "dicas": [
-                "Comece com soma = 0 antes do laço for.",
-                "Dentro do for, faça soma += ... (ou soma = soma + ...) e fora do laço use print(soma).",
+                "Escreva print(tamanho_senha) para mostrar o número no terminal.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Somando Lotes de Energia",
+                    "titulo": "História • Cena 2: Liberação do Pátio",
                     "paragrafos": [
-                        "Cada rodada de medição entrega um lote de energia para a subestação local. Precisamos somar tudo na variável soma.",
-                        "ARIA lembra: 'Lembre-se de criar soma = 0 antes do for e imprimir soma depois que o laço terminar.'",
+                        "Com a quantidade verificada, o painel do almoxarifado aguarda a exibição no terminal.",
+                        "ARIA diz: 'Imprima tamanho_senha para concluir a checagem da fechadura.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha tamanho_senha e exiba o valor com print(tamanho_senha).",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "total_lotes = 0\nfor i in range(1, 4):\n    total_lotes += i * 10\nprint(total_lotes)",
+                    "exemplo": 'senha_teste = "setor"\nqtd = len(senha_teste)\nprint(qtd)',
                 },
             ],
         },

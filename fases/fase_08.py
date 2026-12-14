@@ -1,96 +1,117 @@
 # -*- coding: utf-8 -*-
-"""Fase 8: Controle Contínuo com while — Capítulo 8 da reconstrução."""
+"""Fase 8: Telão da Praça — Montar mensagens com f-string no Setor Zero."""
 import ast
 
 
-def _tem_while(arvore):
-    return any(isinstance(no, ast.While) for no in ast.walk(arvore))
+def _tem_fstring(arvore):
+    return any(isinstance(no, ast.JoinedStr) for no in ast.walk(arvore))
+
+
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_while(arvore):
-        return "Use um laço 'while' para repetir enquanto a condição for verdadeira."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not linhas:
-        return "Exiba mensagens dentro do laço while para acompanhar cada rodada."
+    if not _tem_fstring(arvore):
+        return 'Use uma f-string (f"...{variavel}...") para montar aviso_praca.'
+    aviso = env.get("aviso_praca")
+    if not isinstance(aviso, str) or not aviso.strip():
+        return "Guarde o texto montado com f-string na variável aviso_praca."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_while(arvore):
-        return "Use um laço 'while' para controlar o ciclo até atingir o limite desejado."
-    if not saida.strip():
-        return "Exiba o progresso ou a conclusão do ciclo usando print(...)."
+    aviso = env.get("aviso_praca")
+    if not isinstance(aviso, str) or not aviso.strip():
+        return "Crie aviso_praca usando uma f-string antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(aviso_praca) para mostrar a mensagem no telão."
     return None
 
 
 FASE = {
     "numero": 8,
-    "titulo": "Controle Contínuo com while",
+    "titulo": "Telão da Praça",
     "boas_vindas_aria": (
-        "Capítulo 8 — Bombas e Contadores: Nem sempre sabemos o número exato de "
-        "passos antes de começar. Às vezes o sistema precisa rodar 'enquanto' uma "
-        "condição for verdadeira — é aí que entra o while!"
+        "Capítulo 1 — O Blecaute: O almoxarifado foi aberto e moradores começam a "
+        "circular. Vamos programar o telão da praça usando f-string!"
     ),
     "regras_ast": [
-        ["while <condicao>:", "Obrigatório usar laço while com condição que tenha fim."],
-        ["Atualização da variável", "Altere a variável da condição dentro do while para evitar loop infinito."],
-        ["Mensagens livres", "Escreva os registros do ciclo do seu jeito."],
+        ["f-string", 'Permite encaixar variáveis dentro de chaves {} em textos com f"...".'],
+        ["print(...)", "Exibe o aviso final no console."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Contagem de Pressurização",
-            "objetivo": "Crie um contador e use 'while' para exibir etapas até encerrar a contagem.",
+            "titulo": "Compor Aviso Dinâmico",
+            "objetivo": 'Use uma f-string (f"...{variavel}...") e guarde em aviso_praca.',
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 50,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Tubulações pressurizadas com estabilidade! O laço while parou no "
-                "ponto exato sem travar a rede. Energia atual: {energia}."
+                "A mensagem dinâmica apareceu no telão e iluminou o coreto "
+                "da praça! Energia atual: {energia}."
             ),
             "dicas": [
-                "Crie uma variável como etapa = 1 e use while etapa <= 3:.",
-                "Dentro do while, exiba uma mensagem e faça etapa += 1 para o laço avançar e terminar.",
+                'Coloque a letra f antes das aspas e use {nome_da_variavel} dentro do texto.',
+                "Guarde o resultado em aviso_praca.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Pressurizando os Dutos",
+                    "titulo": "História • Cena 1: O Coreto Iluminado",
                     "paragrafos": [
-                        "Os dutos de refrigeração da cidade precisam passar por ciclos de pressão controlados até atingirem o ponto seguro.",
-                        "ARIA alerta: 'Sempre atualize a variável de controle dentro do while para o ciclo não ficar preso para sempre!'",
+                        "Os primeiros cidadãos se reúnem perto do coreto e olham para o telão principal da praça.",
+                        "ARIA explica: 'Com uma f-string, você junta texto fixo e o valor de uma variável de forma simples.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Crie uma variável, monte um texto com f-string incluindo ela entre {} e salve em aviso_praca.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'passo = 1\nwhile passo <= 3:\n    print(f"Ciclo {passo} concluído")\n    passo += 1',
+                    "exemplo": 'bairro = "Vila Norte"\nrecado = f"Base ativa em {bairro}"\nprint(recado)',
                 },
             ],
         },
         {
-            "titulo": "Recarga Até o Limite",
-            "objetivo": "Use 'while' para simular o avanço de carga até um alvo e exiba o resultado.",
+            "titulo": "Transmitir no Telão",
+            "objetivo": "Exiba aviso_praca na tela usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 55,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Banco de carga estabilizado! O sistema atingiu o alvo programado "
-                "e encerrou o ciclo com segurança. Energia atual: {energia}."
+                "O telão da praça transmitiu o aviso com clareza e reativou "
+                "os bancos iluminados ao redor! Energia atual: {energia}."
             ),
             "dicas": [
-                "Defina uma variável inicial (ex.: carga_atual = 10) e use while carga_atual < 30:.",
-                "Incremente a variável dentro do laço e exiba o status com print(...).",
+                "Escreva print(aviso_praca) para exibir a mensagem montada.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Enchendo o Reservatório Auxiliar",
+                    "titulo": "História • Cena 2: Voz da Praça",
                     "paragrafos": [
-                        "O reservatório auxiliar está subindo aos poucos. Queremos que o controle continue rodando enquanto estiver abaixo da meta.",
-                        "ARIA acompanha: 'Quando a condição do while deixar de ser verdadeira, o sistema segue em frente sozinho.'",
+                        "O texto está pronto na memória; agora falta enviá-lo para o painel principal da praça.",
+                        "ARIA diz: 'Chame print(aviso_praca) para o telão exibir a frase completa.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha aviso_praca e use print(aviso_praca) para mostrar na saída.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'nivel = 0\nwhile nivel < 3:\n    nivel += 1\n    print(f"Nível atual: {nivel}")',
+                    "exemplo": 'turno = "manhã"\nfrase = f"Equipe em alerta no turno da {turno}"\nprint(frase)',
                 },
             ],
         },

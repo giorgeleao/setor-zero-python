@@ -1,118 +1,118 @@
 # -*- coding: utf-8 -*-
-"""Fase 3: Cálculos de Energia — Capítulo 3 da reconstrução."""
+"""Fase 3: Carga das Células — Soma de inteiros (+) no Setor Zero."""
 import ast
 
 
-def _tem_operador_binario(arvore, tipo_op):
+def _tem_soma(arvore):
+    return any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Add) for no in ast.walk(arvore))
+
+
+def _tem_print(arvore):
     return any(
-        isinstance(no, ast.BinOp) and isinstance(no.op, tipo_op)
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
         for no in ast.walk(arvore)
     )
 
 
-def _eh_numero(val):
-    return isinstance(val, (int, float)) and not isinstance(val, bool)
-
-
 def _verificar_m1(arvore, saida, env, ini):
-    for nome in ("gerador_a", "gerador_b", "total"):
-        if nome not in env:
-            return f"Crie a variável '{nome}' antes de concluir a missão."
-    if not (_eh_numero(env["gerador_a"]) and _eh_numero(env["gerador_b"])):
-        return "Use valores numéricos em gerador_a e gerador_b."
-    if not _tem_operador_binario(arvore, ast.Add):
-        return "Use o operador de soma (+) para calcular o total."
-    esperado = env["gerador_a"] + env["gerador_b"]
-    if env["total"] != esperado:
-        return f"A variável 'total' deve ser a soma de gerador_a e gerador_b ({esperado})."
-    if saida.strip() != str(esperado):
-        return "Exiba o resultado final com print(total)."
+    if not _tem_soma(arvore):
+        return "Use o sinal de mais (+) para somar os valores de energia das células."
+    total = env.get("carga_total")
+    if not isinstance(total, int) or isinstance(total, bool) or total <= 0:
+        return "Guarde a soma em uma variável chamada carga_total com um número inteiro maior que zero."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    for nome in ("energia_bruta", "consumo", "saldo"):
-        if nome not in env:
-            return f"Crie a variável '{nome}' antes de concluir a missão."
-    if not (_eh_numero(env["energia_bruta"]) and _eh_numero(env["consumo"])):
-        return "Use valores numéricos em energia_bruta e consumo."
-    if not _tem_operador_binario(arvore, ast.Sub):
-        return "Use o operador de subtração (-) para calcular o saldo."
-    esperado = env["energia_bruta"] - env["consumo"]
-    if env["saldo"] != esperado:
-        return f"A variável 'saldo' deve ser energia_bruta - consumo ({esperado})."
-    if saida.strip() != str(esperado):
-        return "Exiba o saldo com print(saldo)."
+    total = env.get("carga_total")
+    if not isinstance(total, int) or isinstance(total, bool) or total <= 0:
+        return "Calcule carga_total somando dois números inteiros antes de exibir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(carga_total) para mostrar a soma no console."
     return None
 
 
 FASE = {
     "numero": 3,
-    "titulo": "Cálculos de Energia",
+    "titulo": "Carga das Células",
     "boas_vindas_aria": (
-        "Capítulo 3 — Primeiros Moradores: Com os dois painéis solares ativos, "
-        "os primeiros moradores estão voltando para o Setor Zero. Precisamos somar "
-        "a força dos geradores e calcular o que sobra após o consumo!"
+        "Capítulo 1 — O Blecaute: A praça já tem identidade e luz básica. Agora duas "
+        "células solares no telhado começaram a acumular carga e precisam ser somadas."
     ),
     "regras_ast": [
-        ["Variáveis numéricas", "Use números sem aspas para realizar contas."],
-        ["Operadores + e -", "A missão verifica o uso do operador matemático solicitado."],
-        ["Saída com print(...)", "Imprima a variável com o resultado calculado."],
+        ["Soma (+)", "Some números inteiros (sem aspas) para calcular carga_total."],
+        ["print(...)", "Mostre o resultado calculado na tela."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Soma de Geradores",
-            "objetivo": "Defina gerador_a e gerador_b, some em total = gerador_a + gerador_b e exiba total.",
+            "titulo": "Somar Duas Células",
+            "objetivo": "Some dois números inteiros com + e guarde o resultado em carga_total.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 25,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "As luzes das janelas se acenderam! O Módulo Residencial 1 voltou a "
-                "receber energia estável. Energia atual: {energia}."
+                "A soma das células alimentou o barramento principal e acendeu os "
+                "holofotes da torre! Energia atual: {energia}."
             ),
             "dicas": [
-                "Atribua números a gerador_a e gerador_b (ex.: 35 e 45).",
-                "Calcule total = gerador_a + gerador_b e depois escreva print(total).",
+                "Escreva números sem aspas para que o Python faça conta matemática e não junte texto.",
+                "Guarde o resultado em carga_total = ...",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Religando o Bloco Habitacional",
+                    "titulo": "História • Cena 1: O Telhado da Subestação",
                     "paragrafos": [
-                        "O Módulo Residencial 1 precisa que dois geradores auxiliares trabalhem juntos para alimentar todos os andares.",
-                        "ARIA acompanha os medidores: 'Some a potência de gerador_a e gerador_b dentro de total para liberar a chave geral.'",
+                        "Duas baterias solares do telhado acabaram de sair do modo de espera e marcam leituras separadas.",
+                        "ARIA observa o gráfico: 'Para saber quanta energia temos de verdade, precisamos somar os dois números com +.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Crie carga_total somando dois números inteiros com o operador +.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "turbina_1 = 20\nturbina_2 = 30\nsoma = turbina_1 + turbina_2\nprint(soma)",
+                    "exemplo": "caixas_reservadas = 12 + 8\nprint(caixas_reservadas)",
                 },
             ],
         },
         {
-            "titulo": "Saldo Após Consumo",
-            "objetivo": "Defina energia_bruta e consumo, calcule saldo = energia_bruta - consumo e exiba saldo.",
+            "titulo": "Mostrar Carga no Painel",
+            "objetivo": "Exiba carga_total no console usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 30,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Cálculo aprovado! As bombas d'água foram ligadas e o Jardim Sul "
-                "começou a florescer no meio do concreto. Energia atual: {energia}."
+                "O painel exibiu a carga somada e liberou energia para o quarteirão "
+                "da estação! Energia atual: {energia}."
             ),
             "dicas": [
-                "Crie energia_bruta e consumo com valores numéricos.",
-                "Use saldo = energia_bruta - consumo e exiba com print(saldo).",
+                "Use print(carga_total) após calcular a variável.",
+                "Confira se carga_total foi criada antes da linha do print().",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Água para o Jardim Sul",
+                    "titulo": "História • Cena 2: Luz na Estação",
                     "paragrafos": [
-                        "Com os apartamentos iluminados, sobrou energia na rede — mas não podemos gastar mais do que geramos, senão o bairro cai de novo.",
-                        "ARIA sugere: 'Subtraia o consumo da energia_bruta para descobrir o saldo seguro para irrigar o Jardim Sul.'",
+                        "Os cabos do quarteirão aguardam o valor total para distribuir a energia com segurança.",
+                        "ARIA diz: 'Mostre carga_total na tela para que o sistema confirme o nível disponível.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha carga_total calculada e chame print(carga_total) para exibir o valor.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "producao = 90\ngasto = 25\nrestante = producao - gasto\nprint(restante)",
+                    "exemplo": "total_pecas = 5 + 15\nprint(total_pecas)",
                 },
             ],
         },

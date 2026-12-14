@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Fase 18: Faixas Seguras e Validação de Intervalos — Capítulo 18 da reconstrução."""
+"""Fase 18: Comporta Automática — Decisão condicional com if no Setor Zero."""
 import ast
 
 
@@ -7,101 +7,109 @@ def _tem_if(arvore):
     return any(isinstance(no, ast.If) for no in ast.walk(arvore))
 
 
-def _tem_comparacao(arvore):
-    return any(isinstance(no, ast.Compare) for no in ast.walk(arvore))
-
-
-def _eh_numero(val):
-    return isinstance(val, (int, float)) and not isinstance(val, bool)
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if "valor" not in env or not _eh_numero(env["valor"]):
-        return "Defina a variável numérica 'valor' antes de testar a faixa segura."
-    if not _tem_if(arvore) or not _tem_comparacao(arvore):
-        return "Use 'if' com comparações para verificar se 'valor' está dentro da faixa."
-    if not saida.strip():
-        return "Exiba uma mensagem no terminal informando se o valor está na faixa ou fora dela."
+    if not _tem_if(arvore):
+        return "Escreva um bloco if para testar uma condição antes de agir."
+    estado = env.get("estado_comporta")
+    if not isinstance(estado, str) or not estado.strip():
+        return "Defina um texto em estado_comporta dentro do bloco do if."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if "codigo_ok" not in env and "nivel" not in env:
-        return "Crie uma variável como 'nivel' ou 'codigo_ok' para validar a regra da comporta."
     if not _tem_if(arvore):
-        return "Use uma estrutura condicional 'if' para validar a condição da comporta."
-    if not saida.strip():
-        return "Exiba o resultado da validação com print(...)."
+        return "Mantenha o bloco if na solução."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(...) para mostrar o estado da comporta na tela."
     return None
 
 
 FASE = {
     "numero": 18,
-    "titulo": "Faixas Seguras e Validação de Intervalos",
+    "titulo": "Comporta Automática",
     "boas_vindas_aria": (
-        "Capítulo 18 — Limites de Segurança: Muitos problemas em sistemas nascem "
-        "quando um valor foge da faixa permitida. Vamos validar intervalos e "
-        "regras antes de liberar operações na cidade!"
+        "Capítulo 2 — Primeiros Passos: As turbinas eólicas estão ligadas. Agora "
+        "os canais de irrigação precisam tomar decisões automáticas usando if."
     ),
     "regras_ast": [
-        ["if + comparações", "Use operadores como >=, <=, > ou < (ou encadeamento) dentro do if."],
-        ["Mensagens livres", "Escreva os diagnósticos da faixa do seu jeito."],
-        ["Prevenção de falhas", "Valide antes de executar o próximo passo."],
+        ["if condição:", "Executa as linhas indentadas apenas quando a condição for verdadeira."],
+        ["Indentação", "Use espaços (4 espaços) nas linhas que ficam dentro do if."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Checando Faixa Operacional",
-            "objetivo": "Crie 'valor' e use 'if' com comparações para exibir se está dentro ou fora da faixa segura.",
+            "titulo": "Programar Regra com if",
+            "objetivo": "Use um if com condição e defina estado_comporta quando a regra rodar.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 95,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Validação de intervalo concluída! A central verificou a faixa "
-                "operacional sem falhas. Energia atual: {energia}."
+                "A regra condicional funcionou e abriu a comporta de irrigação "
+                "do jardim! Energia atual: {energia}."
             ),
             "dicas": [
-                "Defina valor = 75 e teste se está entre limites (ex.: if valor >= 50 and valor <= 100:).",
-                "Exiba suas mensagens com print(...) dentro do bloco.",
+                "Lembre-se dos dois pontos (:) no final da linha do if e dos espaços na linha de baixo.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: A Janela de Pressão Segura",
+                    "titulo": "História • Cena 1: Canais do Jardim",
                     "paragrafos": [
-                        "Um regulador só opera bem quando o valor fica dentro de uma faixa definida por você.",
-                        "ARIA explica: 'Checar limites inferior e superior evita que o sistema aceite valores extremos por engano.'",
+                        "Os canteiros do Setor Zero precisam de água apenas quando o nível do reservatório atinge o ponto certo.",
+                        "ARIA explica: 'O comando if testa uma condição e só executa o bloco indentado se ela for verdadeira.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Crie uma variável de medição, escreva um if com comparação e salve um texto em estado_comporta.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'taxa = 60\nif taxa >= 20 and taxa <= 80:\n    print("Taxa dentro da janela segura")\nelse:\n    print("Taxa fora da janela")',
+                    "exemplo": 'chuva = 1\nif chuva == 1:\n    print("Levar guarda-chuva")',
                 },
             ],
         },
         {
-            "titulo": "Trava de Segurança da Comporta",
-            "objetivo": "Crie uma variável de controle (ex.: 'nivel') e use 'if' para validar e exibir o estado.",
+            "titulo": "Exibir Decisão no Console",
+            "objetivo": "Mostre o resultado no terminal usando print(...) dentro ou após o if.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 100,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Trava da comporta calibrada! O sistema só avança quando a "
-                "condição de segurança é respeitada. Energia atual: {energia}."
+                "O painel exibiu o estado da comporta e ligou a irrigação "
+                "automática do setor! Energia atual: {energia}."
             ),
             "dicas": [
-                "Defina nivel = 85 (ou outro número) e use if nivel >= 50: para liberar.",
-                "Use else: para exibir o aviso quando não estiver liberado.",
+                "Use print(...) para mostrar o estado na tela quando a condição for atendida.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Protegendo o Canal Principal",
+                    "titulo": "História • Cena 2: Irrigação Ativa",
                     "paragrafos": [
-                        "Antes de abrir o canal principal de distribuição, o controlador exige uma verificação clara de segurança.",
-                        "ARIA reforça: 'Pequenas validações evitam grandes prejuízos em sistemas reais.'",
+                        "A condição já funciona; agora o painel de controle precisa exibir o aviso na saída.",
+                        "ARIA diz: 'Use print(...) para confirmar o estado da comporta.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha a estrutura com if e exiba uma mensagem com print(...).",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'carga_min = 70\nif carga_min >= 50:\n    print("Comporta liberada")\nelse:\n    print("Aguardando carga mínima")',
+                    "exemplo": 'chuva = 1\nif chuva == 1:\n    print("Levar guarda-chuva")',
                 },
             ],
         },

@@ -1,97 +1,125 @@
 # -*- coding: utf-8 -*-
-"""Fase 20: Integração do Setor Zero — Capítulo 20 da reconstrução."""
+"""Fase 20: Ronda dos Drones — Repetição com for e range() no Setor Zero."""
 import ast
 
 
-def _conta_estruturas_logicas(arvore):
-    tipos = (ast.For, ast.While, ast.If, ast.FunctionDef, ast.List, ast.Dict)
-    return sum(1 for no in ast.walk(arvore) if isinstance(no, tipos))
+def _tem_for_range(arvore):
+    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
+    tem_range = any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "range"
+        for no in ast.walk(arvore)
+    )
+    return tem_for and tem_range
+
+
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if _conta_estruturas_logicas(arvore) < 2:
-        return "Combine pelo menos duas estruturas da linguagem (ex.: lista, for, if ou def) para montar a rotina."
-    if not saida.strip():
-        return "Exiba o relatório da sua rotina no terminal usando print(...)."
+    if not _tem_for_range(arvore):
+        return "Use um laço for com range(...) para repetir os passos da ronda."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not linhas:
+        return "Exiba mensagens na tela durante a ronda usando print(...)."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if _conta_estruturas_logicas(arvore) < 2:
-        return "Use estruturas combinadas (ex.: lista com for/if ou função) para fechar o painel do setor."
+    if not _tem_for_range(arvore):
+        return "Mantenha o laço for com range(...) na sua solução."
+    passos = env.get("passos_ronda")
+    if not isinstance(passos, int) or isinstance(passos, bool) or passos < 3:
+        return "Conte os passos na variável passos_ronda até chegar a pelo menos 3."
     linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if len(linhas) < 2:
-        return "Exiba um resumo com pelo menos 2 linhas no terminal para encerrar o capítulo."
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(passos_ronda) para mostrar o total de passos na tela."
     return None
 
 
 FASE = {
     "numero": 20,
-    "titulo": "Integração do Setor Zero",
+    "titulo": "Ronda dos Drones",
     "boas_vindas_aria": (
-        "Capítulo 20 — A Cidade Ganha Ritmo: Chegamos ao fim do Bloco 4! Agora "
-        "é hora de juntar o que você aprendeu para gerar relatórios e rotinas "
-        "do Setor Zero com a sua própria assinatura."
+        "Capítulo 2 — Primeiros Passos: A iluminação noturna está pronta. Agora os "
+        "drones precisam repetir a ronda pelos pontos de vigilância usando for e range()."
     ),
     "regras_ast": [
-        ["Combinação livre", "Junte estruturas como listas, dicionários, for, if ou def."],
-        ["Saída clara", "Mostre o resultado da sua lógica no terminal com print(...)."],
-        ["Autoria total", "Resolva do seu jeito, com lógica funcional e limpa."],
+        ["for ... in range(...):", "Repete o bloco indentado uma quantidade definida de vezes."],
+        ["print(...)", "Exibe o andamento ou o resultado da ronda no console."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Rotina Integrada de Monitoramento",
-            "objetivo": "Combine estruturas Python (como lista, for, if ou def) para monitorar dados e exibir no terminal.",
+            "titulo": "Executar Passos da Ronda",
+            "objetivo": "Use for com range(...) e exiba mensagens da ronda usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 105,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Rotina de monitoramento integrada! O Setor Zero opera com mais "
-                "autonomia e clareza. Energia atual: {energia}."
+                "Os drones completaram a primeira varredura e acenderam as "
+                "torres de vigilância do perímetro! Energia atual: {energia}."
             ),
             "dicas": [
-                "Por exemplo: crie uma lista de valores, percorra com for e use if para destacar algo.",
-                "Exiba a saída com print(...) dentro ou fora do laço.",
+                "Escreva for passo in range(3): com a linha indentada logo abaixo.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Juntando as Peças da Central",
+                    "titulo": "História • Cena 1: Patrulha do Perímetro",
                     "paragrafos": [
-                        "Os sistemas isolados já funcionam, mas a central quer ver tudo operando em conjunto em uma rotina só.",
-                        "ARIA diz: 'É aqui que você mostra o seu estilo de resolver problemas em Python.'",
+                        "Para manter o Setor Zero seguro durante a noite, os drones precisam inspecionar vários pontos em sequência.",
+                        "ARIA explica: 'Com for e range(), o Python repete o bloco indentado sem você precisar copiar a mesma linha várias vezes.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Crie um laço for com range(...) e chame print(...) dentro dele para registrar cada volta.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'setores_ok = [1, 2, 3]\nfor s in setores_ok:\n    if s >= 2:\n        print(f"Setor {s} em operação plena")',
+                    "exemplo": 'for volta in range(2):\n    print("Checando posto")',
                 },
             ],
         },
         {
-            "titulo": "Resumo Operacional do Bloco 4",
-            "objetivo": "Crie uma solução integrada que exiba pelo menos 2 linhas de resumo no terminal.",
+            "titulo": "Contabilizar Passos da Ronda",
+            "objetivo": "Conte os passos em passos_ronda (>= 3) dentro do for e exiba com print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 120,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 25,
             "sucesso": (
-                "Bloco 4 concluído com louvor! Você consolidou médias, extremos, "
-                "faixas, funções condicionais e integração de código. Energia atual: {energia}."
+                "A ronda de 3+ passos foi concluída e consolidou o avanço "
+                "do Capítulo 2 no Setor Zero! Energia atual: {energia}."
             ),
             "dicas": [
-                "Combine duas ou mais estruturas (ex.: lista, for, if, def) e gere pelo menos 2 linhas com print(...).",
-                "Use sua própria história ou dados do Setor Zero para fechar o capítulo.",
+                "Comece com passos_ronda = 0 antes do for e some += 1 (ou passos_ronda + 1) dentro do bloco.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Balanço da Reconstrução",
+                    "titulo": "História • Cena 2: Relatório do Perímetro",
                     "paragrafos": [
-                        "Com o Bloco 4 concluído, os registros mostram o avanço real da cidade e preparam o terreno para o próximo salto.",
-                        "ARIA celebra: 'Cada linha que você escreve com lógica própria te aproxima de criar projetos completos.'",
+                        "Ao fim da patrulha, o sistema precisa somar quantos passos foram executados e mostrar o total no console.",
+                        "ARIA diz: 'Guarde em passos_ronda e chame print(passos_ronda) para fechar o ciclo.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Use for com range(...) para contar pelo menos 3 passos em passos_ronda e imprima com print(passos_ronda).",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def resumo_rede():\n    print("Sensores ativos: ok")\n    print("Médias e alertas: sincronizados")\n\nresumo_rede()',
+                    "exemplo": "contador = 0\nfor item in range(3):\n    contador += 1\nprint(contador)",
                 },
             ],
         },

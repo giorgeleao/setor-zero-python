@@ -1,101 +1,111 @@
 # -*- coding: utf-8 -*-
-"""Fase 4: Textos Dinâmicos com f-strings — Capítulo 4 da reconstrução."""
+"""Fase 4: Scanner de Sinais — Descobrir o tipo com type() no Setor Zero."""
 import ast
 
 
-def _tem_fstring(arvore):
-    return any(isinstance(no, ast.JoinedStr) for no in ast.walk(arvore))
+def _tem_chamada(arvore, nome_func):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == nome_func
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if "operador" not in env or not isinstance(env["operador"], str) or not env["operador"].strip():
-        return "Crie a variável 'operador' com um texto não vazio (ex.: operador = 'ARIA')."
-    if not _tem_fstring(arvore):
-        return 'Use uma f-string (f"...") para montar a mensagem incluindo {operador}.'
-    texto_saida = saida.strip()
-    if not texto_saida or env["operador"].strip() not in texto_saida:
-        return "Exiba uma mensagem usando f-string que inclua o valor da variável 'operador'."
+    if not _tem_chamada(arvore, "type"):
+        return "Chame a função type(...) para descobrir o tipo do dado na memória."
+    if "tipo_sinal" not in env or env.get("tipo_sinal") is None:
+        return "Guarde o resultado de type(...) dentro da variável tipo_sinal."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if "setor" not in env or "capacidade" not in env:
-        return "Defina as variáveis 'setor' e 'capacidade'."
-    if not _tem_fstring(arvore):
-        return 'Use uma f-string (f"...") para incluir setor e capacidade na mensagem.'
-    texto_saida = saida.strip()
-    if not texto_saida or str(env["setor"]) not in texto_saida or str(env["capacidade"]) not in texto_saida:
-        return "A mensagem exibida deve conter os valores de 'setor' e 'capacidade' via f-string."
+    if "tipo_sinal" not in env or env.get("tipo_sinal") is None:
+        return "Defina tipo_sinal usando type(...) antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_chamada(arvore, "print") or not linhas:
+        return "Use print(tipo_sinal) para mostrar o tipo descoberto na tela."
     return None
 
 
 FASE = {
     "numero": 4,
-    "titulo": "Textos Dinâmicos com f-strings",
+    "titulo": "Scanner de Sinais",
     "boas_vindas_aria": (
-        "Capítulo 4 — Os Telões da Cidade: Os habitantes querem saber quem está "
-        "coordenando a reconstrução e qual é a capacidade atual da rede. Vamos usar "
-        "f-strings para publicar boletins dinâmicos nos telões!"
+        "Capítulo 1 — O Blecaute: A estação recebeu energia, mas os sensores antigos "
+        "misturam números e textos. Vamos usar type() para inspecionar os dados."
     ),
     "regras_ast": [
-        ["f-string (f\"...\")", "Obrigatória para inserir variáveis dentro de chaves {variavel}."],
-        ["Variáveis exigidas", "Devem existir e aparecer no texto exibido."],
-        ["Texto criativo", "Monte a frase do telão do seu jeito."],
+        ["type(...)", "Identifica se um valor é texto (str), inteiro (int) ou outro tipo."],
+        ["print(...)", "Exibe o diagnóstico na saída do terminal."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Placa de Boas-Vindas",
-            "objetivo": "Crie a variável operador e exiba uma mensagem com f-string incluindo {operador}.",
+            "titulo": "Inspecionar Pacote de Dados",
+            "objetivo": "Use type(...) e guarde o resultado na variável tipo_sinal.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 30,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Os alto-falantes e telões da Torre de Controle ganharam voz! Todos os "
-                "moradores já veem sua assinatura na rede. Energia atual: {energia}."
+                "O scanner identificou o formato do sinal e estabilizou o leitor "
+                "da torre secundária! Energia atual: {energia}."
             ),
             "dicas": [
-                'Crie operador = "ARIA" (ou seu próprio nome de operador) na primeira linha.',
-                'Depois use print(f"... {operador} ...") criando a mensagem de boas-vindas.',
+                "Crie um dado (como texto entre aspas ou um número) e chame type(dado).",
+                "Salve esse retorno em tipo_sinal = type(...).",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: O Telão da Torre de Controle",
+                    "titulo": "História • Cena 1: Ruído no Receptor",
                     "paragrafos": [
-                        "A antiga Torre de Controle voltou a receber sinal, mas seu painel principal está em branco.",
-                        "ARIA explica: 'Com uma f-string, conseguimos misturar nossas palavras com o valor da variável operador automaticamente.'",
+                        "Um cabo antigo envia '220' com aspas, enquanto outro envia 220 sem aspas. Para o olho humano parecem iguais, mas para o Python podem ser diferentes.",
+                        "ARIA liga o analisador: 'A função type() mostra exatamente que tipo de dado estamos segurando.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Chame type(...) sobre um valor ou variável e guarde o resultado em tipo_sinal.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'piloto = "Leo"\nprint(f"Bem-vindo ao painel, {piloto}!")',
+                    "exemplo": 'amostra = "90"\nformato = type(amostra)\nprint(formato)',
                 },
             ],
         },
         {
-            "titulo": "Boletim de Capacidade",
-            "objetivo": "Crie setor e capacidade e exiba um boletim com f-string contendo ambos os valores.",
+            "titulo": "Exibir Diagnóstico do Sinal",
+            "objetivo": "Mostre tipo_sinal no console usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 35,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "O Bloco Comercial abriu as portas com letreiros luminosos atualizados em "
-                "tempo real! Energia atual: {energia}."
+                "O diagnóstico apareceu no painel e destravou o filtro de leitura "
+                "do Setor Zero! Energia atual: {energia}."
             ),
             "dicas": [
-                "Defina setor e capacidade com valores à sua escolha.",
-                'Use print(f"... {setor} ... {capacidade} ...") para publicar o boletim.',
+                "Escreva print(tipo_sinal) para ver o tipo impresso na tela.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Reabertura do Bloco Comercial",
+                    "titulo": "História • Cena 2: Filtro Ativado",
                     "paragrafos": [
-                        "Os comerciantes do Bloco Comercial precisam acompanhar em tempo real o número do setor e a porcentagem de carga antes de religar suas oficinas.",
-                        "ARIA pede: 'Coloque as duas variáveis na mesma f-string para transmitir um boletim completo.'",
+                        "Com o tipo identificado, o painel de diagnóstico precisa exibir o resultado para o operador conferir.",
+                        "ARIA comenta: 'Ver o tipo na tela ajuda a evitar erros antes de fazer contas.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha tipo_sinal definido e chame print(tipo_sinal) para exibi-lo.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'ala = 3\npotencia = 85\nprint(f"Ala {ala} operando em {potencia}%")',
+                    "exemplo": "medida = 45\nclasse = type(medida)\nprint(classe)",
                 },
             ],
         },

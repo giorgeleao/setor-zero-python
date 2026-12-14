@@ -1,104 +1,121 @@
 # -*- coding: utf-8 -*-
-"""Fase 13: Percorrendo Listas com for — Capítulo 13 da reconstrução."""
+"""Fase 13: Atualizando Mapas — Trocar trechos com .replace() no Setor Zero."""
 import ast
 
 
-def _tem_for_em_lista(arvore):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.For):
-            if isinstance(no.iter, ast.Name):
-                return True
-            if isinstance(no.iter, ast.List):
-                return True
-    return False
+def _tem_metodo(arvore, nome_metodo):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Attribute)
+        and no.func.attr == nome_metodo
+        for no in ast.walk(arvore)
+    )
+
+
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for_em_lista(arvore):
-        return "Use 'for item in lista:' para percorrer os elementos de uma lista."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if len(linhas) < 2:
-        return "Faça o laço exibir pelo menos 2 linhas ao percorrer a lista."
+    if not _tem_metodo(arvore, "replace"):
+        return 'Use .replace("antigo", "novo") para substituir um trecho de texto.'
+    mapa = env.get("mapa_atualizado")
+    if not isinstance(mapa, str) or not mapa.strip():
+        return "Guarde o texto atualizado na variável mapa_atualizado."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for_em_lista(arvore):
-        return "Use um laço 'for' para percorrer a lista de cargas e somar os valores."
-    if "total" not in env or isinstance(env["total"], bool) or not isinstance(env["total"], (int, float)):
-        return "Crie e atualize a variável numérica 'total' ao percorrer a lista."
-    if not saida.strip():
-        return "Exiba o valor de 'total' usando print(total)."
+    mapa = env.get("mapa_atualizado")
+    if not isinstance(mapa, str) or not mapa.strip():
+        return "Defina mapa_atualizado usando .replace() antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(mapa_atualizado) para mostrar o texto atualizado na tela."
     return None
 
 
 FASE = {
     "numero": 13,
-    "titulo": "Percorrendo Listas com for",
+    "titulo": "Atualizando Mapas",
     "boas_vindas_aria": (
-        "Capítulo 13 — Inspeção em Cadeia: Em vez de acessar índice por índice "
-        "na mão, o laço 'for' percorre cada item de uma lista automaticamente do "
-        "início ao fim!"
+        "Capítulo 2 — Primeiros Passos: O filtro de água está ativo. Agora uma "
+        "área antiga foi revitalizada e os mapas precisam atualizar nomes com .replace()."
     ),
     "regras_ast": [
-        ["for item in lista:", "Percorre diretamente cada elemento guardado na lista."],
-        ["Sem depender de tamanho fixo", "Funciona mesmo se a lista crescer ou diminuir depois."],
-        ["Mensagens e somas livres", "Escreva seus próprios avisos ou valores de carga."],
+        [".replace(velho, novo)", "Cria um novo texto trocando ocorrências do trecho antigo pelo novo."],
+        ["print(...)", "Exibe o mapa atualizado no console."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Visitando Cada Setor",
-            "objetivo": "Crie uma lista e use 'for ... in ...:' para exibir cada item no terminal.",
+            "titulo": "Substituir Nome no Mapa",
+            "objetivo": "Use .replace() em um texto e salve o resultado em mapa_atualizado.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 70,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Ronda completa! Cada item da lista foi visitado em ordem pelo laço "
-                "for. Energia atual: {energia}."
+                "O nome antigo foi substituído e acendeu os postes do novo "
+                "corredor verde! Energia atual: {energia}."
             ),
             "dicas": [
-                'Crie bairros = ["Centro", "Vila Nova", "Porto"].',
-                'Use for bairro in bairros: e dentro coloque print(f"Checando {bairro}").',
+                'Chame .replace("trecho_velho", "trecho_novo") em uma string e salve em mapa_atualizado.',
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Ronda pelos Bairros",
+                    "titulo": "História • Cena 1: Novo Corredor Verde",
                     "paragrafos": [
-                        "A equipe de manutenção precisa passar por cada bairro cadastrado e confirmar que o sinal está limpo.",
-                        "ARIA diz: 'Com for item in lista:, o Python pega um elemento por vez até acabar a lista.'",
+                        "Um terreno antes abandonado virou área verde e os registros ainda citam o nome antigo.",
+                        "ARIA explica: 'O método .replace() troca uma parte do texto por outra sem apagar o original.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Use .replace() sobre um texto e guarde o resultado em mapa_atualizado.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'zonas = ["Z1", "Z2", "Z3"]\nfor z in zonas:\n    print(f"Zona ativa: {z}")',
+                    "exemplo": 'rota = "setor antigo - pista 1"\nnova_rota = rota.replace("antigo", "novo")\nprint(nova_rota)',
                 },
             ],
         },
         {
-            "titulo": "Somando Cargas da Lista",
-            "objetivo": "Crie uma lista de números, some em 'total' usando 'for' e exiba 'total' com print.",
+            "titulo": "Exibir Mapa na Tela",
+            "objetivo": "Mostre mapa_atualizado no console usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 75,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Total de cargas calculado! O laço somou cada medição da lista na "
-                "variável total. Energia atual: {energia}."
+                "O mapa atualizado entrou no painel e guiou os pedestres até "
+                "a nova alameda! Energia atual: {energia}."
             ),
             "dicas": [
-                "Defina cargas = [10, 20, 30] e total = 0 antes do laço.",
-                "Dentro de for valor in cargas:, faça total += valor e depois use print(total).",
+                "Escreva print(mapa_atualizado) para mostrar o texto no terminal.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Consolidando Medições",
+                    "titulo": "História • Cena 2: Placa Atualizada",
                     "paragrafos": [
-                        "Vários medidores enviaram leituras em uma lista. Precisamos somar todas elas em total para fechar o balanço.",
-                        "ARIA explica: 'Acumular dentro de um for sobre a lista é um padrão clássico de programação.'",
+                        "A nova descrição do mapa está salva; agora falta exibi-la no painel da cidade.",
+                        "ARIA diz: 'Chame print(mapa_atualizado) para confirmar a atualização.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha mapa_atualizado e use print(mapa_atualizado) para exibir na tela.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "leituras = [15, 25]\nsoma_leituras = 0\nfor item in leituras:\n    soma_leituras += item\nprint(soma_leituras)",
+                    "exemplo": 'texto = "bloco velha torre"\nfinal = texto.replace("velha", "nova")\nprint(final)',
                 },
             ],
         },

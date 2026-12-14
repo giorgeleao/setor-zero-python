@@ -1,99 +1,117 @@
 # -*- coding: utf-8 -*-
-"""Fase 12: Acesso por Índice e Atualização de Listas — Capítulo 12 da reconstrução."""
+"""Fase 12: Filtro de Relatórios — Buscar trecho com in no Setor Zero."""
 import ast
 
 
-def _tem_subscricao(arvore):
-    return any(isinstance(no, ast.Subscript) for no in ast.walk(arvore))
+def _tem_operador_in(arvore):
+    return any(
+        isinstance(no, ast.Compare) and any(isinstance(op, ast.In) for op in no.ops)
+        for no in ast.walk(arvore)
+    )
+
+
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if "setores" not in env or not isinstance(env["setores"], list) or len(env["setores"]) < 1:
-        return "Crie a lista 'setores' com pelo menos um item antes de acessar por índice."
-    if not _tem_subscricao(arvore):
-        return "Acesse um item da lista usando colchetes e índice, como setores[0]."
-    if not saida.strip():
-        return "Exiba o item acessado usando print(...)."
+    if not _tem_operador_in(arvore):
+        return "Use o operador in para verificar se um trecho aparece dentro de um texto."
+    if "tem_alerta" not in env or not isinstance(env.get("tem_alerta"), bool):
+        return "Guarde o resultado verdadeiro/falso (True ou False) na variável tem_alerta."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if "alertas" not in env or not isinstance(env["alertas"], list) or len(env["alertas"]) < 1:
-        return "Crie a lista 'alertas' com pelo menos um item."
-    if not _tem_subscricao(arvore):
-        return "Use índice com colchetes (ex.: alertas[0] = ...) para atualizar um item da lista."
-    if not saida.strip():
-        return "Exiba a lista atualizada ou o item alterado usando print(...)."
+    if "tem_alerta" not in env or not isinstance(env.get("tem_alerta"), bool):
+        return "Defina tem_alerta usando o operador in antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(tem_alerta) para mostrar o resultado da verificação."
     return None
 
 
 FASE = {
     "numero": 12,
-    "titulo": "Acesso por Índice e Atualização de Listas",
+    "titulo": "Filtro de Relatórios",
     "boas_vindas_aria": (
-        "Capítulo 12 — Endereços na Lista: Em Python, cada posição de uma lista "
-        "tem um índice começando no 0. Vamos ler posições específicas e atualizar "
-        "registros sem recriar a lista inteira!"
+        "Capítulo 2 — Primeiros Passos: Com o cadastro ativo, os sensores de água "
+        "mandam boletins. Vamos usar o operador in para detectar palavras-chave."
     ),
     "regras_ast": [
-        ["Índice [0], [1]...", "A primeira posição de uma lista em Python é o índice 0."],
-        ["Leitura e alteração", "Você pode ler lista[0] ou alterar lista[0] = novo_valor."],
-        ["Saída com print(...)", "Mostre o resultado no terminal para confirmar a operação."],
+        ["in", "Verifica se um texto está contido dentro de outro e retorna True ou False."],
+        ["print(...)", "Exibe o resultado na saída do terminal."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Primeiro Item da Fila",
-            "objetivo": "Crie a lista 'setores', acesse um elemento por índice (ex.: setores[0]) e exiba com print.",
+            "titulo": "Detectar Trecho no Boletim",
+            "objetivo": "Use in em uma comparação e guarde o resultado em tem_alerta.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 65,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Posição consultada com precisão! A central leu o primeiro registro "
-                "da lista sem erros. Energia atual: {energia}."
+                "O filtro varreu o boletim e ativou o painel de monitoramento "
+                "do reservatório! Energia atual: {energia}."
             ),
             "dicas": [
-                'Crie setores = ["Zero", "Norte", "Sul"].',
-                "Use print(setores[0]) para exibir o primeiro elemento (índice 0).",
+                'Use a forma "trecho" in texto_maior e guarde em tem_alerta.',
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: O Primeiro Endereço",
+                    "titulo": "História • Cena 1: Estação de Água",
                     "paragrafos": [
-                        "O painel de despacho precisa consultar o primeiro setor da fila prioritária para enviar uma equipe de inspeção.",
-                        "ARIA lembra: 'Lembre-se de que a contagem de índices em Python começa sempre em 0!'",
+                        "Os sensores do reservatório enviam frases longas sobre pressão e vazão a cada minuto.",
+                        "ARIA explica: 'O operador in diz se um pedaço de texto existe dentro de outro, devolvendo True ou False.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Crie um texto, teste a presença de um trecho com in e salve o resultado em tem_alerta.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'linhas = ["L1", "L2"]\nprint(linhas[0])',
+                    "exemplo": 'boletim = "bomba ligada no setor sul"\nencontrou = "ligada" in boletim\nprint(encontrou)',
                 },
             ],
         },
         {
-            "titulo": "Atualizando Status na Lista",
-            "objetivo": "Crie a lista 'alertas', altere um item usando índice (ex.: alertas[0] = ...) e exiba com print.",
+            "titulo": "Exibir Resultado do Filtro",
+            "objetivo": "Mostre tem_alerta na tela usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 70,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Registro atualizado na lista! O status do setor mudou direto na "
-                "estrutura de dados. Energia atual: {energia}."
+                "O estado do filtro apareceu no console e ligou a luz indicadora "
+                "da bomba hidráulica! Energia atual: {energia}."
             ),
             "dicas": [
-                'Crie alertas = ["Pendente", "Ativo"].',
-                'Altere uma posição com alertas[0] = "Resolvido" e exiba com print(alertas).',
+                "Chame print(tem_alerta) para ver True ou False na saída.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Corrigindo o Painel de Ocorrências",
+                    "titulo": "História • Cena 2: Indicador da Bomba",
                     "paragrafos": [
-                        "Um alerta antigo na lista já foi resolvido e precisa ter seu status atualizado no lugar certo.",
-                        "ARIA explica: 'Atribuir a lista[indice] troca apenas aquela posição sem perder o resto da lista.'",
+                        "O resultado booleano já está guardado; agora o painel precisa mostrá-lo ao operador.",
+                        "ARIA diz: 'Chame print(tem_alerta) para concluir a leitura do boletim.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha tem_alerta e use print(tem_alerta) para exibir na tela.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'fila = ["Aguardando", "Pronto"]\nfila[0] = "Em curso"\nprint(fila)',
+                    "exemplo": 'aviso = "nivel estavel hoje"\nchecado = "nivel" in aviso\nprint(checado)',
                 },
             ],
         },

@@ -1,106 +1,122 @@
 # -*- coding: utf-8 -*-
-"""Fase 2: Memória com Variáveis — Capítulo 2 da reconstrução."""
+"""Fase 2: Crachá do Operador — Variável (=) na reconstrução do Setor Zero."""
+import ast
+
+
+def _tem_atribuicao_variavel(arvore, nome_var):
+    return any(
+        isinstance(no, ast.Assign)
+        and any(isinstance(alvo, ast.Name) and alvo.id == nome_var for alvo in no.targets)
+        for no in ast.walk(arvore)
+    )
+
+
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if "setor" not in env:
-        return "Crie a variável 'setor' usando o sinal de igual (=)."
-    if not isinstance(env["setor"], str) or not env["setor"].strip():
-        return "Atribua um texto não vazio à variável 'setor' (ex.: setor = \"Setor Zero\")."
-    if saida.strip() != env["setor"].strip():
-        return "Exiba o conteúdo da variável 'setor' usando print(setor)."
+    if not _tem_atribuicao_variavel(arvore, "operador"):
+        return "Crie uma variável chamada operador usando o sinal de igual (=)."
+    valor = env.get("operador")
+    if not isinstance(valor, str) or not valor.strip():
+        return "Guarde um nome ou codinome em texto dentro da variável operador."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if "baterias" not in env:
-        return "Crie a variável 'baterias' com um número inteiro positivo."
-    if isinstance(env["baterias"], bool) or not isinstance(env["baterias"], int) or env["baterias"] <= 0:
-        return "Atribua um número inteiro maior que zero à variável 'baterias' (sem aspas)."
-    if saida.strip() != str(env["baterias"]):
-        return "Use print(baterias) para mostrar o número guardado na variável."
+    valor = env.get("operador")
+    if not isinstance(valor, str) or not valor.strip():
+        return "Mantenha a variável operador preenchida com um texto antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(...) para mostrar a identificação do operador no painel."
     return None
 
 
 FASE = {
     "numero": 2,
-    "titulo": "Memória com Variáveis",
+    "titulo": "Crachá do Operador",
     "boas_vindas_aria": (
-        "Capítulo 2 — Os Registros Perdidos: Os postes acenderam, mas os computadores "
-        "da usina esqueceram o nome do bairro e quantas baterias restaram. Vamos gravar "
-        "essas informações na memória!"
+        "Capítulo 1 — O Blecaute: Os postes Norte acenderam, mas a central de controle "
+        "pede a identificação de quem está operando o console antes de liberar novos blocos."
     ),
     "regras_ast": [
-        ["Atribuição (=)", "Guarda um valor em uma variável (ex.: nome = valor)."],
-        ["print(variavel)", "Mostra o conteúdo da variável sem colocar o nome entre aspas."],
-        ["Tipos corretos", "Textos usam aspas; números inteiros não usam aspas."],
+        ["Variável (=)", "Guarde um valor em operador para registrar quem está no comando."],
+        ["print(...)", "Exiba informações no painel do terminal."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Identificar o Setor",
-            "objetivo": "Crie a variável setor com um nome em texto e exiba com print(setor).",
+            "titulo": "Registrar Identidade no Console",
+            "objetivo": "Crie a variável operador com um texto usando o sinal de igual (=).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Identidade restaurada! O Painel Solar A reconheceu o território e abriu "
-                "suas placas para a luz. Energia atual: {energia}."
+                "A central reconheceu o crachá do operador e liberou o acesso ao painel "
+                "da Praça Central! Energia atual: {energia}."
             ),
             "dicas": [
-                "Crie setor = \"...\" com o nome que você quiser dar ao setor.",
-                "Na linha seguinte, chame print(setor) sem aspas ao redor da variável.",
+                "Escreva o nome da variável à esquerda, o sinal = no meio e o texto entre aspas à direita.",
+                "Você pode usar seu nome ou um codinome criativo.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: O Painel Sem Nome",
+                    "titulo": "História • Cena 1: O Portão do Centro de Controle",
                     "paragrafos": [
-                        "Ao chegar à ala solar, você encontra o Painel Solar A travado em modo de segurança: o arquivo de identificação do setor foi apagado durante a queda de energia.",
-                        "ARIA aponta para o banco de memória: 'Se criarmos a variável setor com um nome e imprimirmos seu valor, o painel destrava imediatamente.'",
+                        "A porta blindada da sala de comando se destrava parcialmente, mas um aviso pisca na tela pedindo o nome do responsável pelo turno.",
+                        "ARIA aproxima a câmera do console: 'Guardar um dado em uma variável é como colocar uma etiqueta na memória para usar depois.'",
                     ],
                 },
                 {
                     "titulo": "O que fazer",
                     "paragrafos": [
-                        "Atribua um texto à variável setor e exiba esse valor usando print(setor).",
+                        "Crie a variável operador atribuindo um texto entre aspas com o sinal =.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'distrito = "Distrito Norte"\nprint(distrito)',
+                    "exemplo": 'guia = "Patrulha Sul"\nprint(guia)',
                 },
             ],
         },
         {
-            "titulo": "Carga de Baterias",
-            "objetivo": "Crie a variável baterias com um número inteiro positivo e exiba com print(baterias).",
+            "titulo": "Exibir Crachá na Tela",
+            "objetivo": "Use print(...) para mostrar a identificação do operador na saída do terminal.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 25,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Banco de baterias catalogado! O Painel Solar B entrou em sincronia e "
-                "dobrou nossa reserva. Energia atual: {energia}."
+                "O nome do operador brilhou no telão da praça e ativou a iluminação "
+                "do banco de praça! Energia atual: {energia}."
             ),
             "dicas": [
-                "Escreva baterias = 4 (ou outro número inteiro positivo) sem aspas.",
-                "Em seguida, exiba o valor com print(baterias).",
+                "Passe a variável ou uma frase com o nome dentro de print(...).",
+                "Lembre-se de que nomes de variáveis não levam aspas quando você chama o valor guardado.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Contagem no Subsolo",
+                    "titulo": "História • Cena 2: Assinatura no Painel",
                     "paragrafos": [
-                        "No subsolo da usina, os acumuladores estão carregados, mas o controlador central não sabe quantas baterias estão conectadas na linha.",
-                        "ARIA alerta: 'Precisamos registrar esse número como inteiro, sem aspas, para que a usina possa fazer cálculos depois.'",
+                        "Com o dado salvo na memória, falta projetar o aviso na tela externa para confirmar que a estação tem dono.",
+                        "ARIA diz: 'Agora junte o que você aprendeu na Fase 1 com a variável nova para deixar o registro visível.'",
                     ],
                 },
                 {
                     "titulo": "O que fazer",
                     "paragrafos": [
-                        "Crie a variável baterias com um número inteiro positivo e exiba com print(baterias).",
+                        "Mantenha a variável operador e chame print(...) para exibir o registro na tela.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "celulas = 6\nprint(celulas)",
+                    "exemplo": 'setor_apoio = "Oficina 02"\nprint("Ativo:", setor_apoio)',
                 },
             ],
         },

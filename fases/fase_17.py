@@ -1,106 +1,121 @@
 # -*- coding: utf-8 -*-
-"""Fase 17: Caçando o Maior e o Menor Registro — Capítulo 17 da reconstrução."""
+"""Fase 17: Geradores Eólicos — Maior ou menor valor com max() ou min()."""
 import ast
 
 
-def _tem_for(arvore):
-    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
+def _tem_extremo(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id in ("max", "min")
+        for no in ast.walk(arvore)
+    )
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
-
-
-def _eh_numero(val):
-    return isinstance(val, (int, float)) and not isinstance(val, bool)
+def _tem_print(arvore):
+    return any(
+        isinstance(no, ast.Call)
+        and isinstance(no.func, ast.Name)
+        and no.func.id == "print"
+        for no in ast.walk(arvore)
+    )
 
 
 def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for(arvore) or not _tem_if(arvore):
-        return "Use 'for' e 'if' para comparar os valores da lista e encontrar o maior."
-    if "maior" not in env or not _eh_numero(env["maior"]):
-        return "Guarde o maior valor encontrado na variável 'maior'."
-    if not saida.strip():
-        return "Exiba o valor de 'maior' usando print(maior)."
+    if not _tem_extremo(arvore):
+        return "Use max(...) ou min(...) para encontrar o maior ou menor valor entre números."
+    destaque = env.get("leitura_extrema")
+    if not isinstance(destaque, (int, float)) or isinstance(destaque, bool):
+        return "Guarde o resultado de max(...) ou min(...) na variável leitura_extrema."
     return None
 
 
 def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for(arvore) or not _tem_if(arvore):
-        return "Use 'for' e 'if' para encontrar o menor valor da lista."
-    if "menor" not in env or not _eh_numero(env["menor"]):
-        return "Guarde o menor valor encontrado na variável 'menor'."
-    if not saida.strip():
-        return "Exiba o valor de 'menor' usando print(menor)."
+    destaque = env.get("leitura_extrema")
+    if not isinstance(destaque, (int, float)) or isinstance(destaque, bool):
+        return "Defina leitura_extrema usando max(...) ou min(...) antes de imprimir."
+    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+    if not _tem_print(arvore) or not linhas:
+        return "Use print(leitura_extrema) para exibir o valor no console."
     return None
 
 
 FASE = {
     "numero": 17,
-    "titulo": "Caçando o Maior e o Menor Registro",
+    "titulo": "Geradores Eólicos",
     "boas_vindas_aria": (
-        "Capítulo 17 — Picos e Vales da Cidade: Saber onde estão os picos de "
-        "demanda e os pontos mais baixos ajuda a proteger a rede contra extremos!"
+        "Capítulo 2 — Primeiros Passos: A ponte do canal está alinhada. Agora as "
+        "turbinas eólicas da colina enviam leituras e precisamos destacar um extremo com max() ou min()."
     ),
     "regras_ast": [
-        ["for + if", "Percorra os itens e compare cada um para atualizar o extremo."],
-        ["Variáveis maior / menor", "Use 'maior' na 1ª missão e 'menor' na 2ª missão."],
-        ["Listas livres", "Crie sua própria lista de números e exiba o resultado."],
+        ["max(...) / min(...)", "Retorna o maior ou o menor valor entre os números informados."],
+        ["print(...)", "Mostra o destaque na tela do terminal."],
+        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
     ],
     "missoes": [
         {
-            "titulo": "Pico de Carga com maior",
-            "objetivo": "Use 'for' e 'if' para achar o maior valor de uma lista, salve em 'maior' e exiba.",
+            "titulo": "Identificar Valor Extremo",
+            "objetivo": "Use max(...) ou min(...) entre valores e guarde em leitura_extrema.",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 90,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
             "sucesso": (
-                "Pico de carga identificado! A central agora sabe qual ponto atingiu "
-                "o maior valor no lote. Energia atual: {energia}."
+                "O painel destacou a leitura da turbina e ativou o indicador "
+                "da colina eólica! Energia atual: {energia}."
             ),
             "dicas": [
-                "Crie picos = [40, 95, 60, 80] e comece com maior = picos[0].",
-                "Dentro de for p in picos:, use if p > maior: maior = p e depois print(maior).",
+                "Chame max(10, 25, 18) ou min(10, 25, 18) e salve em leitura_extrema.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: O Pico no Transformador",
+                    "titulo": "História • Cena 1: Ventos na Colina",
                     "paragrafos": [
-                        "Um transformador registrou várias leituras em sequência e precisamos descobrir qual foi o valor mais alto.",
-                        "ARIA explica: 'Começar com o primeiro item da lista evita chutar um número que não exista nos seus dados.'",
+                        "Três turbinas na colina enviam diferentes potências enquanto o vento ganha força no Setor Zero.",
+                        "ARIA explica: 'Com max() você pega o maior valor e com min() você pega o menor.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Use max(...) ou min(...) com alguns números e guarde em leitura_extrema.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "leituras = [18, 42, 27]\nref = leituras[0]\nfor item in leituras:\n    if item > ref:\n        ref = item\nprint(ref)",
+                    "exemplo": "pico_vento = max(14, 29, 21)\nprint(pico_vento)",
                 },
             ],
         },
         {
-            "titulo": "Ponto Mais Baixo com menor",
-            "objetivo": "Use 'for' e 'if' para achar o menor valor de uma lista, salve em 'menor' e exiba.",
+            "titulo": "Exibir Destaque no Painel",
+            "objetivo": "Mostre leitura_extrema na tela usando print(...).",
             "inicial": lambda ctx: {},
             "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 95,
+            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
             "sucesso": (
-                "Ponto mais baixo localizado! O sistema identificou a leitura mínima "
-                "com precisão. Energia atual: {energia}."
+                "O console registrou o valor e conectou a linha eólica "
+                "ao Setor Zero! Energia atual: {energia}."
             ),
             "dicas": [
-                "Crie reservas = [55, 19, 34, 48] e comece com menor = reservas[0].",
-                "Use if r < menor: menor = r dentro do laço e exiba com print(menor).",
+                "Escreva print(leitura_extrema) para mostrar o resultado.",
             ],
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Encontrando o Vale de Reserva",
+                    "titulo": "História • Cena 2: Linha Conectada",
                     "paragrafos": [
-                        "Antes de iniciar um novo ciclo noturno, precisamos saber qual foi o menor nível registrado no grupo.",
-                        "ARIA orienta: 'A lógica é espelhada: em vez de buscar > maior, testamos < menor.'",
+                        "O valor extremo já está na variável; agora o terminal precisa exibi-lo.",
+                        "ARIA diz: 'Chame print(leitura_extrema) para confirmar a leitura.'",
+                    ],
+                },
+                {
+                    "titulo": "O que fazer",
+                    "paragrafos": [
+                        "Mantenha leitura_extrema e use print(leitura_extrema) para exibir na tela.",
                     ],
                 },
                 {
                     "titulo": "Exemplo sem spoiler",
-                    "exemplo": "niveis = [35, 12, 28]\nbase_min = niveis[0]\nfor n in niveis:\n    if n < base_min:\n        base_min = n\nprint(base_min)",
+                    "exemplo": "menor_marca = min(12, 8, 19)\nprint(menor_marca)",
                 },
             ],
         },
