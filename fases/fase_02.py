@@ -1,123 +1,120 @@
 # -*- coding: utf-8 -*-
-"""Fase 2: Crachá do Operador — Variável (=) na reconstrução do Setor Zero."""
-import ast
+"""Fase 02 — Criar e usar variáveis em Python."""
 
 
-def _tem_atribuicao_variavel(arvore, nome_var):
-    return any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(alvo, ast.Name) and alvo.id == nome_var for alvo in no.targets)
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0)}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_atribuicao_variavel(arvore, "operador"):
-        return "Crie uma variável chamada operador usando o sinal de igual (=)."
-    valor = env.get("operador")
-    if not isinstance(valor, str) or not valor.strip():
-        return "Guarde um nome ou codinome em texto dentro da variável operador."
+def _ver_m1(arvore, saida, env, ini):
+    novas = {k: v for k, v in env.items() if k not in ini and not k.startswith("_")}
+    if not novas:
+        return "Crie uma variável usando = (por exemplo: carga = 60) e mostre o valor com print()."
+    if not saida.strip():
+        return "Exiba o valor da variável criada usando print(nome_da_variavel)."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    valor = env.get("operador")
-    if not isinstance(valor, str) or not valor.strip():
-        return "Mantenha a variável operador preenchida com um texto antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(...) para mostrar a identificação do operador no painel."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0)}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    novas = {k: v for k, v in env.items() if k not in ini and not k.startswith("_")}
+    if len(novas) < 2:
+        return "Crie duas variáveis diferentes com = e exiba os valores com print()."
+    if not saida.strip():
+        return "Use print() para mostrar os valores guardados nas suas variáveis."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 2,
-    "titulo": "Crachá do Operador",
-    "boas_vindas_aria": (
-        "Capítulo 1 — O Blecaute: Os postes Norte acenderam, mas a central de controle "
-        "pede a identificação de quem está operando o console antes de liberar novos blocos."
-    ),
-    "regras_ast": [
-        ["Variável (=)", "Guarde um valor em operador para registrar quem está no comando."],
-        ["print(...)", "Exiba informações no painel do terminal."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Memória do Gerador",
+    "conceito_logica": "Guardar números ou textos em variáveis com =",
+    "boas_vindas_aria": "Fase 2: vamos guardar dados em variáveis e exibi-los com print().",
     "missoes": [
         {
-            "titulo": "Registrar Identidade no Console",
-            "objetivo": "Crie a variável operador com um texto usando o sinal de igual (=).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A central reconheceu o crachá do operador e liberou o acesso ao painel "
-                "da Praça Central! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva o nome da variável à esquerda, o sinal = no meio e o texto entre aspas à direita.",
-                "Você pode usar seu nome ou um codinome criativo.",
-            ],
+            "titulo": "Criar e exibir uma variável",
+            "objetivo": "Crie uma variável recebendo um valor com = e mostre esse valor com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: O Portão do Centro de Controle",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A porta blindada da sala de comando se destrava parcialmente, mas um aviso pisca na tela pedindo o nome do responsável pelo turno.",
-                        "ARIA aproxima a câmera do console: 'Guardar um dado em uma variável é como colocar uma etiqueta na memória para usar depois.'",
+                        "Você aprende o que é uma variável: um rótulo que guarda um valor na memória para usar depois.",
+                        "O sinal = atribui o valor da direita ao nome da esquerda.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Crie a variável operador atribuindo um texto entre aspas com o sinal =.",
+                        "O painel do gerador precisa registrar um valor de referência antes de iniciar a partida.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'guia = "Patrulha Sul"\nprint(guia)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "potencia = 120\nprint(potencia)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Crie uma variável com = e exiba o valor dela usando print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Variável salva na memória! Energia atual: {energia}.",
+            "dicas": [
+                "Use um nome sem espaços (ex.: tensao = 110) e depois print(tensao).",
+                "Sem aspas ao redor do nome da variável dentro de print(), você vê o valor guardado.",
             ],
         },
         {
-            "titulo": "Exibir Crachá na Tela",
-            "objetivo": "Use print(...) para mostrar a identificação do operador na saída do terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O nome do operador brilhou no telão da praça e ativou a iluminação "
-                "do banco de praça! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Passe a variável ou uma frase com o nome dentro de print(...).",
-                "Lembre-se de que nomes de variáveis não levam aspas quando você chama o valor guardado.",
-            ],
+            "titulo": "Registrar duas variáveis no painel",
+            "objetivo": "Crie duas variáveis com = e mostre os valores na tela com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Assinatura no Painel",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Com o dado salvo na memória, falta projetar o aviso na tela externa para confirmar que a estação tem dono.",
-                        "ARIA diz: 'Agora junte o que você aprendeu na Fase 1 com a variável nova para deixar o registro visível.'",
+                        "Um programa pode ter várias variáveis ao mesmo tempo, cada uma guardando uma informação diferente.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha a variável operador e chame print(...) para exibir o registro na tela.",
+                        "Agora o setor precisa registrar dois parâmetros diferentes para o controle local.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'setor_apoio = "Oficina 02"\nprint("Ativo:", setor_apoio)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "setor_nome = \"Norte\"\ncarga_kw = 90\nprint(setor_nome, carga_kw)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Defina duas variáveis com = e exiba os valores com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Parâmetros registrados! Energia atual: {energia}.",
+            "dicas": [
+                "Crie uma variável em cada linha usando =.",
+                "Chame print() passando as variáveis criadas.",
             ],
         },
     ],

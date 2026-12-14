@@ -8,6 +8,7 @@ import importlib.util
 import json
 import re
 import threading
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -23,11 +24,13 @@ ARQUIVO_INDEX_LEGADO = BASE_DIR / "index.html"
 TAMANHO_BLOCO_SETOR = 50
 META_FASES_INICIAL = 500
 
-LIMITE_CODIGO = 800       # caracteres
+LIMITE_CODIGO = 1600      # caracteres
 LIMITE_CORPO = 8192       # bytes
 LIMITE_NUMERO = 10 ** 12
 LIMITE_TEXTO = 1000
 LIMITE_PASSOS_LOOP = 200
+LIMITE_ITENS_COLECAO = 100
+LIMITE_HISTORICO_FASE = 50
 
 CATALOGO_ESTRUTURAS = [
     "Postes de Luz Neon",
@@ -168,7 +171,7 @@ TENTATIVAS = {"chave": "", "quantidade": 0}
 
 
 def construir_catalogo_setores(total_fases_planejadas):
-    """Gera cidades/setores de 50 fases (1 a 500+ e expansível além de 500)."""
+    """Gera cidades/setores de 50 fases (1 a 500)."""
     total_fases = max(META_FASES_INICIAL, int(total_fases_planejadas or 0))
     qtd_setores = max(
         len(CATALOGO_SETORES_BASE),
@@ -283,9 +286,44 @@ def novo_estado():
         "fases_concluidas": [],
         "fase_selecionada": 1,
         "progresso_por_fase": {},
+        "historico_por_fase": {},
         "cartas_desbloqueadas": [],
         "celebracao_pendente": None,
     }
+
+
+def _normalizar_historico(hist_raw):
+    if not isinstance(hist_raw, dict):
+        return {}
+    limpo = {}
+    for chave_f, entradas in hist_raw.items():
+        if not isinstance(entradas, list):
+            continue
+        itens_validos = []
+        for item in entradas[-LIMITE_HISTORICO_FASE:]:
+            if isinstance(item, dict):
+                itens_validos.append({
+                    "horario": str(item.get("horario", "")),
+                    "missao_numero": int(item.get("missao_numero", 1) or 1),
+                    "missao_titulo": str(item.get("missao_titulo", "")),
+                    "codigo": str(item.get("codigo", "")),
+                    "saida": str(item.get("saida", "")),
+                    "ok": bool(item.get("ok", False)),
+                    "mensagem": str(item.get("mensagem", "")),
+                    "dica": str(item.get("dica", "")),
+                    "linha": item.get("linha"),
+                })
+        limpo[str(chave_f)] = itens_validos
+    return limpo
+
+
+def _registrar_historico_fase(estado, f_num, registro):
+    hist = estado.setdefault("historico_por_fase", {})
+    chave = str(f_num)
+    lista = hist.setdefault(chave, [])
+    lista.append(registro)
+    if len(lista) > LIMITE_HISTORICO_FASE:
+        del lista[:-LIMITE_HISTORICO_FASE]
 
 
 def _normalizar_estado(estado):
@@ -353,7 +391,6 @@ def _normalizar_estado(estado):
     else:
         sel = sel_raw
 
-    # Figurinha de cada ciclo = cidade finalizada ao concluir todas as 50 fases daquele ciclo
     concluidas_set = set(concluidas)
     cartas_concluidas = {
         setor["numero"]
@@ -372,6 +409,7 @@ def _normalizar_estado(estado):
     estado["fases_concluidas"] = concluidas
     estado["fase_selecionada"] = sel
     estado["progresso_por_fase"] = prog_limpo
+    estado["historico_por_fase"] = _normalizar_historico(estado.get("historico_por_fase", {}))
     estado["missoes_concluidas"] = mc_total
     estado["melhorias_totais"] = melhorias
     estado["nivel"] = melhorias + 1
@@ -419,8 +457,24 @@ class _RetornoFuncao(Exception):
         self.valor = valor
 
 
+class _ContinuarLaco(Exception):
+    pass
+
+
+class _FuncaoUsuario:
+    def __init__(self, params, corpo):
+        self.params = params
+        self.corpo = corpo
+
+
 def valor_numerico(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _validar_numero(v):
+    if valor_numerico(v) and abs(v) > LIMITE_NUMERO:
+        raise ErroJogo("O número ficou grande demais para esta fase.")
+    return v
 
 
 def _comparar(esq, op, dire):
@@ -428,6 +482,14 @@ def _comparar(esq, op, dire):
         return esq == dire
     if isinstance(op, ast.NotEq):
         return esq != dire
+    if isinstance(op, ast.In):
+        if isinstance(dire, (str, list, tuple, dict, set)):
+            return esq in dire
+        raise ErroJogo("Use 'in' com texto, lista ou dicionário.")
+    if isinstance(op, ast.NotIn):
+        if isinstance(dire, (str, list, tuple, dict, set)):
+            return esq not in dire
+        raise ErroJogo("Use 'not in' com texto, lista ou dicionário.")
     if isinstance(op, ast.Lt):
         if valor_numerico(esq) and valor_numerico(dire):
             return esq < dire
@@ -447,6 +509,127 @@ def _comparar(esq, op, dire):
     raise ErroJogo("Este tipo de comparação não é permitido nesta fase.")
 
 
+def _chamar_funcao_builtin(nome_fn, args, env, funcoes, saida):
+    if nome_fn == "range":
+        if not (1 <= len(args) <= 3):
+            raise ErroJogo("Use range(fim) ou range(inicio, fim).")
+        if not all(isinstance(p, int) and not isinstance(p, bool) for p in args):
+            raise ErroJogo("Os valores dentro de range() devem ser números inteiros.")
+        if any(abs(p) > LIMITE_PASSOS_LOOP for p in args):
+            raise ErroJogo(f"Use um limite de até {LIMITE_PASSOS_LOOP} repetições nesta fase.")
+        return list(range(*args))
+
+    if nome_fn == "type":
+        if len(args) != 1:
+            raise ErroJogo("Use type(valor) com um argumento.")
+        return type(args[0])
+
+    if nome_fn == "int":
+        if len(args) != 1:
+            raise ErroJogo("Use int(valor) com um argumento.")
+        alvo = args[0]
+        if isinstance(alvo, bool):
+            raise ErroJogo("Não é possível converter booleano diretamente com int().")
+        if isinstance(alvo, str):
+            limpo = alvo.strip()
+            try:
+                return _validar_numero(int(limpo))
+            except ValueError:
+                raise ErroJogo(f"Não foi possível converter '{alvo}' para inteiro.")
+        if isinstance(alvo, (int, float)):
+            return _validar_numero(int(alvo))
+        raise ErroJogo("Use int() apenas com número ou texto de número.")
+
+    if nome_fn == "str":
+        if len(args) != 1:
+            raise ErroJogo("Use str(valor) com um argumento.")
+        texto = str(args[0])
+        if len(texto) > LIMITE_TEXTO:
+            raise ErroJogo("O texto gerado ultrapassou o limite da fase.")
+        return texto
+
+    if nome_fn == "len":
+        if len(args) != 1 or not isinstance(args[0], (str, list, tuple, dict, set)):
+            raise ErroJogo("Use len() em um texto, lista ou dicionário.")
+        return len(args[0])
+
+    if nome_fn == "round":
+        if len(args) == 1 and valor_numerico(args[0]):
+            return _validar_numero(round(args[0]))
+        if len(args) == 2 and valor_numerico(args[0]) and isinstance(args[1], int) and not isinstance(args[1], bool):
+            if abs(args[1]) > 10:
+                raise ErroJogo("Informe até 10 casas decimais em round().")
+            return _validar_numero(round(args[0], args[1]))
+        raise ErroJogo("Use round(numero) ou round(numero, casas).")
+
+    if nome_fn == "abs":
+        if len(args) != 1 or not valor_numerico(args[0]):
+            raise ErroJogo("Use abs(numero) com um número.")
+        return _validar_numero(abs(args[0]))
+
+    if nome_fn == "max":
+        if not args:
+            raise ErroJogo("Informe valores para max().")
+        if len(args) == 1 and isinstance(args[0], list) and args[0]:
+            if all(valor_numerico(x) for x in args[0]):
+                return _validar_numero(max(args[0]))
+        if all(valor_numerico(x) for x in args):
+            return _validar_numero(max(args))
+        raise ErroJogo("Use max() com números.")
+
+    if nome_fn == "min":
+        if not args:
+            raise ErroJogo("Informe valores para min().")
+        if len(args) == 1 and isinstance(args[0], list) and args[0]:
+            if all(valor_numerico(x) for x in args[0]):
+                return _validar_numero(min(args[0]))
+        if all(valor_numerico(x) for x in args):
+            return _validar_numero(min(args))
+        raise ErroJogo("Use min() com números.")
+
+    return None
+
+
+def _invocar_funcao_usuario(fn, args, env, funcoes, saida):
+    if len(args) != len(fn.params):
+        raise ErroJogo(f"A função esperava {len(fn.params)} argumento(s), mas recebeu {len(args)}.")
+    env_local = dict(env)
+    for nome_param, val_arg in zip(fn.params, args):
+        env_local[nome_param] = val_arg
+    try:
+        _executar_bloco(fn.corpo, env_local, saida, funcoes)
+        return env_local.get("resultado", None)
+    except _RetornoFuncao as ret:
+        env["resultado"] = ret.valor
+        return ret.valor
+
+
+def _chamar_metodo(receptor, metodo, args):
+    if isinstance(receptor, str):
+        if metodo == "upper" and len(args) == 0:
+            return receptor.upper()
+        if metodo == "lower" and len(args) == 0:
+            return receptor.lower()
+        if metodo == "strip" and len(args) == 0:
+            return receptor.strip()
+        if metodo == "replace" and len(args) == 2 and all(isinstance(a, str) for a in args):
+            novo = receptor.replace(args[0], args[1])
+            if len(novo) > LIMITE_TEXTO:
+                raise ErroJogo("O texto resultante ultrapassou o limite da fase.")
+            return novo
+        raise ErroJogo(f"O método .{metodo}() não é permitido em textos nesta fase.")
+
+    if isinstance(receptor, list):
+        if metodo == "append" and len(args) == 1:
+            if len(receptor) >= LIMITE_ITENS_COLECAO:
+                raise ErroJogo("A lista atingiu o limite de itens desta fase.")
+            receptor.append(args[0])
+            return None
+        raise ErroJogo(f"O método .{metodo}() não é permitido em listas nesta fase.")
+
+    raise ErroJogo(f"O método .{metodo}() não é suportado neste tipo de dado.")
+
+
 def avaliar(no, env, funcoes=None, saida=None):
     funcoes = funcoes if funcoes is not None else {}
     saida = saida if saida is not None else []
@@ -455,23 +638,97 @@ def avaliar(no, env, funcoes=None, saida=None):
         if isinstance(no.value, bool) or not isinstance(no.value, (int, float, str)):
             raise ErroJogo("Use apenas números ou textos entre aspas.")
         return no.value
+
+    if isinstance(no, ast.JoinedStr):
+        partes = []
+        for item in no.values:
+            if isinstance(item, ast.Constant) and isinstance(item.value, str):
+                partes.append(item.value)
+            elif isinstance(item, ast.FormattedValue):
+                if item.format_spec is not None or item.conversion not in (-1, 115):
+                    raise ErroJogo("Formatação avançada de f-string não é necessária nesta fase.")
+                val = avaliar(item.value, env, funcoes, saida)
+                partes.append(str(val))
+            else:
+                raise ErroJogo("Trecho de f-string não suportado nesta fase.")
+        texto = "".join(partes)
+        if len(texto) > LIMITE_TEXTO:
+            raise ErroJogo("O texto montado ultrapassou o limite da fase.")
+        return texto
+
+    if isinstance(no, ast.List):
+        if len(no.elts) > LIMITE_ITENS_COLECAO:
+            raise ErroJogo("A lista tem itens demais para esta fase.")
+        return [avaliar(el, env, funcoes, saida) for el in no.elts]
+
+    if isinstance(no, ast.Dict):
+        if len(no.keys) > LIMITE_ITENS_COLECAO:
+            raise ErroJogo("O dicionário tem itens demais para esta fase.")
+        dicionario = {}
+        for k_no, v_no in zip(no.keys, no.values):
+            if k_no is None:
+                raise ErroJogo("Desempacotamento de dicionário não é permitido nesta fase.")
+            chave = avaliar(k_no, env, funcoes, saida)
+            if not isinstance(chave, (str, int, float)) or isinstance(chave, bool):
+                raise ErroJogo("Use texto ou número como chave do dicionário.")
+            dicionario[chave] = avaliar(v_no, env, funcoes, saida)
+        return dicionario
+
+    if isinstance(no, ast.Subscript):
+        alvo = avaliar(no.value, env, funcoes, saida)
+        fatia = no.slice
+        if isinstance(fatia, ast.Slice):
+            if fatia.step is not None:
+                raise ErroJogo("Use fatiamento simples como texto[:3] ou texto[1:4].")
+            inicio = avaliar(fatia.lower, env, funcoes, saida) if fatia.lower is not None else None
+            fim = avaliar(fatia.upper, env, funcoes, saida) if fatia.upper is not None else None
+            if inicio is not None and (not isinstance(inicio, int) or isinstance(inicio, bool)):
+                raise ErroJogo("O início do fatiamento deve ser um número inteiro.")
+            if fim is not None and (not isinstance(fim, int) or isinstance(fim, bool)):
+                raise ErroJogo("O fim do fatiamento deve ser um número inteiro.")
+            if isinstance(alvo, (str, list)):
+                return alvo[inicio:fim]
+            raise ErroJogo("Fatiamento só funciona com texto ou lista.")
+        indice = avaliar(fatia, env, funcoes, saida)
+        if isinstance(alvo, (str, list)):
+            if not isinstance(indice, int) or isinstance(indice, bool):
+                raise ErroJogo("O índice deve ser um número inteiro.")
+            try:
+                return alvo[indice]
+            except IndexError:
+                raise ErroJogo("Índice fora do tamanho do texto ou da lista.")
+        if isinstance(alvo, dict):
+            try:
+                return alvo[indice]
+            except KeyError:
+                raise ErroJogo(f"A chave '{indice}' não existe no dicionário.")
+        raise ErroJogo("Acesso por colchetes não é permitido neste tipo de dado.")
+
     if isinstance(no, ast.Name):
-        if no.id not in env:
-            raise ErroJogo(f"O nome '{no.id}' ainda não existe. Confira como foi escrito.")
-        return env[no.id]
+        if no.id == "True":
+            return True
+        if no.id == "False":
+            return False
+        if no.id in env:
+            return env[no.id]
+        if no.id in funcoes:
+            return funcoes[no.id]
+        raise ErroJogo(f"O nome '{no.id}' ainda não existe. Confira como foi escrito.")
+
     if isinstance(no, ast.UnaryOp):
         v = avaliar(no.operand, env, funcoes, saida)
         if isinstance(no.op, ast.USub):
             if not valor_numerico(v):
                 raise ErroJogo("Sinal negativo só funciona com números.")
-            return -v
+            return _validar_numero(-v)
         if isinstance(no.op, ast.UAdd):
             if not valor_numerico(v):
                 raise ErroJogo("Sinal positivo só funciona com números.")
-            return v
+            return _validar_numero(v)
         if isinstance(no.op, ast.Not):
             return not bool(v)
         raise ErroJogo("Operador não permitido nesta fase.")
+
     if isinstance(no, ast.BoolOp):
         if isinstance(no.op, ast.And):
             for item in no.values:
@@ -484,6 +741,7 @@ def avaliar(no, env, funcoes=None, saida=None):
                     return True
             return False
         raise ErroJogo("Operador lógico não permitido nesta fase.")
+
     if isinstance(no, ast.Compare):
         esq = avaliar(no.left, env, funcoes, saida)
         for op, comp in zip(no.ops, no.comparators):
@@ -492,38 +750,42 @@ def avaliar(no, env, funcoes=None, saida=None):
                 return False
             esq = dire
         return True
-    if isinstance(no, ast.Call) and isinstance(no.func, ast.Name):
-        nome_fn = no.func.id
-        if nome_fn == "range":
-            if no.keywords or not (1 <= len(no.args) <= 3):
-                raise ErroJogo("Use range(fim) ou range(inicio, fim).")
-            partes = [avaliar(a, env, funcoes, saida) for a in no.args]
-            if not all(isinstance(p, int) and not isinstance(p, bool) for p in partes):
-                raise ErroJogo("Os valores dentro de range() devem ser números inteiros.")
-            if any(abs(p) > LIMITE_PASSOS_LOOP for p in partes):
-                raise ErroJogo(f"Use um limite de até {LIMITE_PASSOS_LOOP} repetições nesta fase.")
-            return list(range(*partes))
-        if nome_fn in funcoes:
-            if no.keywords or no.args:
-                raise ErroJogo("Nesta fase, chame a função sem argumentos: nome_da_funcao().")
-            try:
-                _executar_bloco(funcoes[nome_fn], env, saida, funcoes)
-                return env.get("resultado", None)
-            except _RetornoFuncao as ret:
-                env["resultado"] = ret.valor
-                return ret.valor
-        raise ErroJogo(f"O comando ou função '{nome_fn}' não existe ou não está liberado.")
+
+    if isinstance(no, ast.Call):
+        if no.keywords:
+            raise ErroJogo("Nesta fase, não use argumentos nomeados na chamada.")
+        if isinstance(no.func, ast.Name):
+            nome_fn = no.func.id
+            args = [avaliar(a, env, funcoes, saida) for a in no.args]
+            res_builtin = _chamar_funcao_builtin(nome_fn, args, env, funcoes, saida)
+            if res_builtin is not None or nome_fn in ("range", "type", "int", "str", "len", "round", "abs", "max", "min"):
+                return res_builtin
+            fn_alvo = env.get(nome_fn) or funcoes.get(nome_fn)
+            if isinstance(fn_alvo, _FuncaoUsuario):
+                return _invocar_funcao_usuario(fn_alvo, args, env, funcoes, saida)
+            raise ErroJogo(f"O comando ou função '{nome_fn}' não existe ou não está liberado.")
+
+        if isinstance(no.func, ast.Attribute):
+            receptor = avaliar(no.func.value, env, funcoes, saida)
+            args = [avaliar(a, env, funcoes, saida) for a in no.args]
+            return _chamar_metodo(receptor, no.func.attr, args)
+
+        raise ErroJogo("Tipo de chamada não permitido nesta fase.")
+
     if isinstance(no, ast.BinOp):
         esq = avaliar(no.left, env, funcoes, saida)
         dire = avaliar(no.right, env, funcoes, saida)
         op = no.op
         if isinstance(op, ast.Add) and isinstance(esq, str) and isinstance(dire, str):
             resultado = esq + dire
-        elif isinstance(op, ast.Mult) and isinstance(esq, str) and isinstance(dire, int) and not isinstance(dire, bool):
+            if len(resultado) > LIMITE_TEXTO:
+                raise ErroJogo("O texto ficou longo demais para esta fase.")
+            return resultado
+        if isinstance(op, ast.Mult) and isinstance(esq, str) and isinstance(dire, int) and not isinstance(dire, bool):
             if dire > LIMITE_TEXTO:
                 raise ErroJogo("Repetição grande demais para esta fase.")
-            resultado = esq * dire
-        elif valor_numerico(esq) and valor_numerico(dire):
+            return esq * dire
+        if valor_numerico(esq) and valor_numerico(dire):
             try:
                 if isinstance(op, ast.Add):
                     resultado = esq + dire
@@ -541,11 +803,9 @@ def avaliar(no, env, funcoes=None, saida=None):
                     raise ErroJogo("Esta operação ainda não está disponível. Use + - * / // ou %.")
             except ZeroDivisionError:
                 raise ErroJogo("Não é possível dividir por zero.")
-        else:
-            raise ErroJogo("Não é possível misturar texto e número nesta conta.")
-        if isinstance(resultado, (int, float)) and abs(resultado) > LIMITE_NUMERO:
-            raise ErroJogo("O número ficou grande demais para esta fase.")
-        return resultado
+            return _validar_numero(resultado)
+        raise ErroJogo("Não é possível misturar texto e número nesta conta.")
+
     raise ErroJogo("Este tipo de expressão ainda não é permitido nesta fase.")
 
 
@@ -558,6 +818,23 @@ def _executar_bloco(instrucoes, env, saida, funcoes):
                 and isinstance(instrucao.targets[0], ast.Name)
             ):
                 env[instrucao.targets[0].id] = avaliar(instrucao.value, env, funcoes, saida)
+            elif (
+                isinstance(instrucao, ast.Assign)
+                and len(instrucao.targets) == 1
+                and isinstance(instrucao.targets[0], ast.Subscript)
+            ):
+                alvo_sub = instrucao.targets[0]
+                colecao = avaliar(alvo_sub.value, env, funcoes, saida)
+                chave = avaliar(alvo_sub.slice, env, funcoes, saida)
+                valor = avaliar(instrucao.value, env, funcoes, saida)
+                if isinstance(colecao, dict):
+                    if not isinstance(chave, (str, int, float)) or isinstance(chave, bool):
+                        raise ErroJogo("Use texto ou número como chave do dicionário.")
+                    colecao[chave] = valor
+                elif isinstance(colecao, list) and isinstance(chave, int) and not isinstance(chave, bool):
+                    colecao[chave] = valor
+                else:
+                    raise ErroJogo("Atribuição por índice não permitida neste tipo.")
             elif isinstance(instrucao, ast.AugAssign) and isinstance(instrucao.target, ast.Name):
                 nome_var = instrucao.target.id
                 if nome_var not in env:
@@ -566,13 +843,16 @@ def _executar_bloco(instrucoes, env, saida, funcoes):
                 parcela = avaliar(instrucao.value, env, funcoes, saida)
                 if isinstance(instrucao.op, ast.Add):
                     if isinstance(atual, str) and isinstance(parcela, str):
-                        env[nome_var] = atual + parcela
+                        novo_txt = atual + parcela
+                        if len(novo_txt) > LIMITE_TEXTO:
+                            raise ErroJogo("O texto ficou longo demais para esta fase.")
+                        env[nome_var] = novo_txt
                     elif valor_numerico(atual) and valor_numerico(parcela):
-                        env[nome_var] = atual + parcela
+                        env[nome_var] = _validar_numero(atual + parcela)
                     else:
                         raise ErroJogo("Tipos incompatíveis ao somar na variável.")
                 elif isinstance(instrucao.op, ast.Sub) and valor_numerico(atual) and valor_numerico(parcela):
-                    env[nome_var] = atual - parcela
+                    env[nome_var] = _validar_numero(atual - parcela)
                 else:
                     raise ErroJogo("Operação de atualização não permitida nesta fase.")
             elif (
@@ -593,38 +873,41 @@ def _executar_bloco(instrucoes, env, saida, funcoes):
                 if not isinstance(instrucao.target, ast.Name):
                     raise ErroJogo("Use um nome simples após o for.")
                 iteravel = avaliar(instrucao.iter, env, funcoes, saida)
-                if not isinstance(iteravel, list):
-                    raise ErroJogo("Use range(...) após o for.")
+                if not isinstance(iteravel, (list, tuple, str)):
+                    raise ErroJogo("Use range(...) ou uma lista após o for.")
+                if len(iteravel) > LIMITE_PASSOS_LOOP:
+                    raise ErroJogo("A coleção ultrapassou o limite de repetições da fase.")
                 passos = 0
                 for item in iteravel:
                     passos += 1
                     if passos > LIMITE_PASSOS_LOOP:
                         raise ErroJogo("O laço ultrapassou o limite de repetições da fase.")
                     env[instrucao.target.id] = item
-                    _executar_bloco(instrucao.body, env, saida, funcoes)
+                    try:
+                        _executar_bloco(instrucao.body, env, saida, funcoes)
+                    except _ContinuarLaco:
+                        continue
             elif isinstance(instrucao, ast.While):
                 passos = 0
                 while bool(avaliar(instrucao.test, env, funcoes, saida)):
                     passos += 1
                     if passos > LIMITE_PASSOS_LOOP:
                         raise ErroJogo("O laço while repetiu demais. Confira a condição de parada.")
-                    _executar_bloco(instrucao.body, env, saida, funcoes)
+                    try:
+                        _executar_bloco(instrucao.body, env, saida, funcoes)
+                    except _ContinuarLaco:
+                        continue
+            elif isinstance(instrucao, ast.Continue):
+                raise _ContinuarLaco()
             elif isinstance(instrucao, ast.FunctionDef):
-                if instrucao.args.args or instrucao.args.vararg or instrucao.args.kwarg:
-                    raise ErroJogo("Nesta fase, crie a função sem parâmetros: def nome():")
-                funcoes[instrucao.name] = instrucao.body
-            elif (
-                isinstance(instrucao, ast.Expr)
-                and isinstance(instrucao.value, ast.Call)
-                and isinstance(instrucao.value.func, ast.Name)
-            ):
-                nome_fn = instrucao.value.func.id
-                if nome_fn not in funcoes:
-                    raise ErroJogo(f"O comando ou função '{nome_fn}' não existe.")
-                try:
-                    _executar_bloco(funcoes[nome_fn], env, saida, funcoes)
-                except _RetornoFuncao as ret:
-                    env["resultado"] = ret.valor
+                if instrucao.args.vararg or instrucao.args.kwarg or instrucao.args.defaults:
+                    raise ErroJogo("Nesta fase, use parâmetros simples na função: def nome(a, b):")
+                params = [arg.arg for arg in instrucao.args.args]
+                fn_obj = _FuncaoUsuario(params, instrucao.body)
+                funcoes[instrucao.name] = fn_obj
+                env[instrucao.name] = fn_obj
+            elif isinstance(instrucao, ast.Expr) and isinstance(instrucao.value, ast.Call):
+                avaliar(instrucao.value, env, funcoes, saida)
             elif isinstance(instrucao, ast.Return):
                 val = avaliar(instrucao.value, env, funcoes, saida) if instrucao.value is not None else None
                 raise _RetornoFuncao(val)
@@ -647,6 +930,8 @@ def executar(codigo, env_inicial):
         _executar_bloco(arvore.body, env, saida, funcoes)
     except _RetornoFuncao:
         raise ErroJogo("Use return apenas dentro de uma função def.")
+    except _ContinuarLaco:
+        raise ErroJogo("Use continue apenas dentro de um laço for ou while.")
     return "\n".join(saida), env, arvore
 
 
@@ -679,10 +964,10 @@ INTRODUCAO = {
         {
             "titulo": "Cidades a cada 50 fases, figurinhas e lógica fase a fase",
             "itens": [
-                ["Nova cidade a cada 50 fases", "A cada bloco de 50 fases (1–50, 51–100, 101–150... até 500+), a cidade muda de identidade visual e cores."],
+                ["Nova cidade a cada 50 fases", "A cada bloco de 50 fases (1–50, 51–100, 101–150... até 500), a cidade muda de identidade visual e cores."],
                 ["Figurinha da cidade finalizada", "Ao concluir todas as 50 fases de um ciclo, você conquista a figurinha representando aquela cidade finalizada no álbum."],
                 ["Conceito novo a cada fase", "Cada fase apresenta um novo passo ou conceito de lógica em Python para você construir e evoluir."],
-                ["Reiniciar fase", "Recomeça apenas a fase atual e zera as dicas dela, mantendo as melhorias já conquistadas."],
+                ["Reiniciar fase", "Recomeça apenas a fase atual e zera as dicas e histórico dela, mantendo as melhorias já conquistadas."],
                 ["Reiniciar jogo", "Apaga todo o progresso guardado e volta o Setor Zero do início."],
             ],
         },
@@ -831,7 +1116,6 @@ def resumo_album(estado):
         fases_setor = list(range(setor["fase_inicio"], setor["fase_fim"] + 1))
         feitas_no_setor = sum(1 for n in fases_setor if n in concluidas_set)
         faltam = max(0, len(fases_setor) - feitas_no_setor)
-        # Figurinha de cada ciclo = cidade finalizada ao concluir todas as 50 fases do ciclo
         desbloqueada = feitas_no_setor >= len(fases_setor)
         cartas.append({
             **setor,
@@ -851,10 +1135,12 @@ def resumo_album(estado):
 def resposta_estado(estado, **extra):
     fase_ref = estado.get("fase_selecionada", 1)
     ciclo_atual = _setor_da_fase(fase_ref)
+    historico_fase_atual = estado.get("historico_por_fase", {}).get(str(fase_ref), [])
     return {
         "estado": estado,
         "ciclo_atual": ciclo_atual,
         "missao": dados_missao(estado),
+        "historico_fase": historico_fase_atual,
         "trilha": resumo_trilha(estado),
         "album": resumo_album(estado),
         "total_fases_carregadas": len(FASES),
@@ -892,12 +1178,27 @@ def enviar_codigo(codigo):
     except ErroJogo as erro:
         motivo, linha = str(erro), erro.linha
 
+    agora_str = datetime.now().strftime("%H:%M:%S")
+
     if motivo is None:
         energia_calculada = missao["energia_final"](env, ini, saida)
         if isinstance(energia_calculada, bool) or not isinstance(energia_calculada, (int, float)):
             energia_nova = estado["energia"] + 20
         else:
             energia_nova = max(0, int(energia_calculada))
+
+        msg_sucesso = preencher(missao["sucesso"], {"energia": energia_nova})
+        _registrar_historico_fase(estado, f_num, {
+            "horario": agora_str,
+            "missao_numero": m_idx + 1,
+            "missao_titulo": missao["titulo"],
+            "codigo": codigo,
+            "saida": saida,
+            "ok": True,
+            "mensagem": msg_sucesso,
+            "dica": "",
+            "linha": None,
+        })
 
         pf["missoes_concluidas"] = m_idx + 1
         pf["energia"] = energia_nova
@@ -967,19 +1268,33 @@ def enviar_codigo(codigo):
             proxima_fase_numero=prox_num if fase_agora_concluida else None,
             carta_conquistada=nova_carta,
             ir_para_album=nova_carta is not None,
-            mensagem=preencher(missao["sucesso"], {"energia": energia_nova}),
+            mensagem=msg_sucesso,
         )
 
     dicas = missao["dicas"]
     numero = min(TENTATIVAS["quantidade"] + 1, len(dicas))
     TENTATIVAS["quantidade"] += 1
+    dica_texto = f"Dica {numero} de {len(dicas)}: {dicas[numero - 1]}"
+    _registrar_historico_fase(estado, f_num, {
+        "horario": agora_str,
+        "missao_numero": m_idx + 1,
+        "missao_titulo": missao["titulo"],
+        "codigo": codigo,
+        "saida": saida,
+        "ok": False,
+        "mensagem": motivo,
+        "dica": dica_texto,
+        "linha": linha,
+    })
+    _normalizar_estado(estado)
+    salvar(estado)
     return resposta_estado(
         estado,
         ok=False,
         saida=saida,
         mensagem=motivo,
         linha=linha,
-        dica=f"Dica {numero} de {len(dicas)}: {dicas[numero - 1]}",
+        dica=dica_texto,
     )
 
 
@@ -999,6 +1314,7 @@ def reiniciar_fase_atual():
     estado = carregar()
     f_num = estado["fase_selecionada"]
     estado["progresso_por_fase"][str(f_num)] = {"missoes_concluidas": 0, "energia": estado["energia"]}
+    estado.setdefault("historico_por_fase", {})[str(f_num)] = []
     if f_num in estado["fases_concluidas"]:
         estado["fases_concluidas"] = [x for x in estado["fases_concluidas"] if x != f_num]
     salvar(estado)

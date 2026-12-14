@@ -1,113 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 7: Cofre de Chaves — Contar caracteres com len() no Setor Zero."""
-import ast
+"""Fase 07 — Tomar decisões com if e else."""
 
 
-def _tem_chamada(arvore, nome_func):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == nome_func
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "nivel_agua": 75}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_chamada(arvore, "len"):
-        return "Use len(...) para contar quantos caracteres tem um texto."
-    tam = env.get("tamanho_senha")
-    if not isinstance(tam, int) or isinstance(tam, bool) or tam <= 0:
-        return "Guarde a quantidade de caracteres em tamanho_senha (maior que zero)."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Escreva uma estrutura if / else avaliando nivel_agua e exiba uma mensagem com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    tam = env.get("tamanho_senha")
-    if not isinstance(tam, int) or isinstance(tam, bool) or tam <= 0:
-        return "Calcule tamanho_senha usando len(...) antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_chamada(arvore, "print") or not linhas:
-        return "Use print(tamanho_senha) para exibir o tamanho na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "nivel_agua": 25}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use if / else com nivel_agua e mostre o resultado com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 7,
-    "titulo": "Cofre de Chaves",
-    "boas_vindas_aria": (
-        "Capítulo 1 — O Blecaute: A esteira do depósito já funciona. Agora o cofre "
-        "de ferramentas exige saber quantos caracteres tem a chave usando len()."
-    ),
-    "regras_ast": [
-        ["len(...)", "Conta quantos caracteres existem em um texto."],
-        ["print(...)", "Mostra o total contado na saída."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Comporta Inteligente",
+    "conceito_logica": "Decidir caminhos no código com if e else",
+    "boas_vindas_aria": "Fase 7: vamos ensinar o código a escolher caminhos com if e else.",
     "missoes": [
         {
-            "titulo": "Medir Tamanho da Chave",
-            "objetivo": "Use len(...) sobre um texto e guarde o número em tamanho_senha.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A fechadura leu o tamanho da chave e destravou o armário de "
-                "ferramentas técnicas! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Chame len(texto) e salve o resultado em tamanho_senha.",
-            ],
+            "titulo": "Decidir com nível alto",
+            "objetivo": "Use if nivel_agua > 50: e else: para exibir uma mensagem com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: A Porta do Almoxarifado",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Dentro do almoxarifado ficam os cabos e peças para ampliar a iluminação do Setor Zero.",
-                        "ARIA analisa o teclado: 'A função len() conta quantas letras ou símbolos formam um texto.'",
+                        "Você aprende a usar if (se) e else (senão) para executar um bloco quando a condição é verdadeira e outro quando é falsa.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use len(...) em um texto e guarde o valor em tamanho_senha.",
+                        "O reservatório está com nivel_agua = 75. O sistema precisa decidir a ação da comporta.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'palavra = "farol"\nletras = len(palavra)\nprint(letras)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'pressao = 80\nif pressao > 50:\n    print("Valvula aberta")\nelse:\n    print("Valvula fechada")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva if nivel_agua > 50: com print(...) e else: com print(...).",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Decisão da comporta executada! Energia atual: {energia}.",
+            "dicas": [
+                "Use dois-pontos (:) no final de if ...: e else:.",
+                "Recue o print() dentro de cada bloco.",
             ],
         },
         {
-            "titulo": "Exibir Contagem no Painel",
-            "objetivo": "Mostre tamanho_senha no console usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O visor confirmou a contagem e abriu a passagem para o pátio "
-                "de manutenção! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(tamanho_senha) para mostrar o número no terminal.",
-            ],
+            "titulo": "Testar comportamento no else",
+            "objetivo": "Escreva um bloco if / else com nivel_agua (agora 25) e exiba com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Liberação do Pátio",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Com a quantidade verificada, o painel do almoxarifado aguarda a exibição no terminal.",
-                        "ARIA diz: 'Imprima tamanho_senha para concluir a checagem da fechadura.'",
+                        "Quando a condição do if não é atendida, o Python entra automaticamente no bloco else.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha tamanho_senha e exiba o valor com print(tamanho_senha).",
+                        "Agora a leitura caiu para nivel_agua = 25. Veja como o mesmo código responde a outro valor.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'senha_teste = "setor"\nqtd = len(senha_teste)\nprint(qtd)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'pressao = 20\nif pressao > 50:\n    print("Valvula aberta")\nelse:\n    print("Valvula fechada")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva if / else comparando nivel_agua e mostre o status com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Caminho alternativo testado! Energia atual: {energia}.",
+            "dicas": [
+                "A estrutura if / else funciona para qualquer valor de nivel_agua.",
+                "Confira a indentação das linhas dentro de if e else.",
             ],
         },
     ],

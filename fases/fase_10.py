@@ -1,122 +1,115 @@
 # -*- coding: utf-8 -*-
-"""Fase 10: Rádio da Patrulha — Minúsculas com .lower() no Setor Zero."""
-import ast
+"""Fase 10 — Trabalhar com listas e percorrê-las com for."""
 
 
-def _tem_metodo(arvore, nome_metodo):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Attribute)
-        and no.func.attr == nome_metodo
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "modulos": ["Radar", "Bomba", "Comporta"]}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_metodo(arvore, "lower"):
-        return "Chame .lower() em um texto para convertê-lo em letras minúsculas."
-    cmd = env.get("comando_radio")
-    if not isinstance(cmd, str) or not cmd.strip() or cmd != cmd.lower():
-        return "Guarde o texto em minúsculas na variável comando_radio."
+def _ver_m1(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Percorra a lista modulos com for e exiba os itens com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    cmd = env.get("comando_radio")
-    if not isinstance(cmd, str) or not cmd.strip() or cmd != cmd.lower():
-        return "Defina comando_radio usando .lower() antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(comando_radio) para exibir o comando normalizado na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "modulos": ["Radar", "Bomba", "Comporta"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 3:
+        return "Percorra todos os itens de modulos com for e exiba cada um com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 10,
-    "titulo": "Rádio da Patrulha",
-    "boas_vindas_aria": (
-        "Capítulo 1 — O Blecaute: As avenidas já têm placas claras. Agora o rádio "
-        "de comunicação recebe comandos misturados e precisa normalizar tudo com .lower()."
-    ),
-    "regras_ast": [
-        [".lower()", "Transforma as letras de um texto em minúsculas."],
-        ["print(...)", "Mostra o comando normalizado no terminal."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Inspeção de Módulos",
+    "conceito_logica": "Guardar vários itens em uma lista e percorrer com for",
+    "boas_vindas_aria": "Fase 10: vamos percorrer listas de módulos usando for.",
     "missoes": [
         {
-            "titulo": "Normalizar Comando de Rádio",
-            "objetivo": "Use .lower() em um texto e salve em comando_radio.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "O rádio decodificou o comando sem ruído e ligou a torre "
-                "de comunicação local! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Chame .lower() sobre um texto ou variável e guarde em comando_radio.",
-            ],
+            "titulo": "Percorrer a lista modulos",
+            "objetivo": "Use for item in modulos: e exiba cada item com print(item).",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Frequência do Setor",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "As equipes de apoio enviam mensagens pelo rádio em caixa alta ou misturada, mas o decodificador interno exige tudo em minúsculas.",
-                        "ARIA ajusta o canal: 'O método .lower() converte as letras para minúsculas de um jeito rápido.'",
+                        "Você aprende o que é uma lista ([...]) e como visitar cada elemento dela com um laço for.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use .lower() em um texto ou variável e guarde o resultado em comando_radio.",
+                        "A lista modulos contém os equipamentos do setor: [\"Radar\", \"Bomba\", \"Comporta\"].",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'mensagem = "RETORNO BASE"\nlimpa = mensagem.lower()\nprint(limpa)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'sensores = ["Luz", "Som"]\nfor s in sensores:\n    print(s)',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva um laço for sobre modulos e mostre os itens com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Inspeção inicial concluída! Energia atual: {energia}.",
+            "dicas": [
+                "Use for item in modulos: seguido de print(item) indentado.",
+                "Não precisa recriar modulos, ela já está pronta.",
             ],
         },
         {
-            "titulo": "Confirmar Transmissão no Console",
-            "objetivo": "Exiba comando_radio na tela usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O sinal do rádio ecoou limpo no console e concluiu a primeira "
-                "etapa de comunicação do Setor Zero! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(comando_radio) para exibir o resultado.",
-            ],
+            "titulo": "Exibir status completo de cada módulo",
+            "objetivo": "Percorra modulos com for e imprima todos os 3 módulos (por exemplo com f-string).",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Eco Sincronizado",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Com o comando normalizado, o console precisa mostrar o texto para confirmar o envio.",
-                        "ARIA diz: 'Chame print(comando_radio) para encerrar o ciclo do rádio.'",
+                        "Ao percorrer uma lista com for, você pode formatar uma mensagem para cada item usando f-strings.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha comando_radio e chame print(comando_radio) para mostrar na tela.",
+                        "Agora precisamos verificar os 3 módulos de modulos para liberar o próximo ciclo.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'sinal = "CHECK OK"\nnormal = sinal.lower()\nprint(normal)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'itens = ["A", "B", "C"]\nfor it in itens:\n    print(f"Item: {it}")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use for sobre modulos e imprima uma linha para cada um dos 3 módulos.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Todos os módulos checados! Energia atual: {energia}.",
+            "dicas": [
+                "A lista modulos tem 3 elementos, então o laço rodará 3 vezes.",
+                "Use print(f\"Módulo {item} OK\") ou print(item) dentro do for.",
             ],
         },
     ],

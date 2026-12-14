@@ -461,7 +461,7 @@ html,body{
 
   <aside id="lateral">
     <div class="lateral_topo">
-      <h2>Conversa e erros</h2>
+      <h2>Histórico da fase e erros</h2>
       <div class="audio_mini">
         <button id="musica_btn" class="btn mini sec" type="button">Música: On</button>
         <button id="som_btn" class="btn mini sec" type="button">Efeitos: On</button>
@@ -1010,6 +1010,33 @@ function aria(texto, registrar){
   const a = $("avatar"); a.classList.remove("fala"); void a.offsetWidth; a.classList.add("fala");
   if(registrar !== false) msg("aria", texto, "ARIA");
 }
+
+function renderizarHistoricoFase(entradas){
+  limparHistorico();
+  if(!Array.isArray(entradas) || entradas.length === 0) return;
+  entradas.forEach(item => {
+    if(!item || typeof item !== "object") return;
+    const rotuloMissao = item.missao_numero
+      ? `Missão ${item.missao_numero}${item.horario ? " • " + item.horario : ""}`
+      : "Código enviado";
+    if(item.codigo){
+      msg("voce", item.codigo, rotuloMissao);
+    }
+    if(item.saida){
+      msg("saida", item.saida, "Saída do programa");
+    }
+    if(item.ok){
+      msg("acerto", item.mensagem || "Missão concluída.", "Retorno • Sucesso");
+    }else{
+      const detalheLinha = item.linha ? ` (linha ${item.linha})` : "";
+      msg("erro", (item.mensagem || "Erro no código.") + detalheLinha, "Retorno • Erro");
+      if(item.dica){
+        msg("dica", item.dica, "Dica da ARIA");
+      }
+    }
+  });
+}
+
 function fecharPainelInfo(){
   $("painel_info").classList.add("oculto");
   const cb = aoFecharPainel; aoFecharPainel = null;
@@ -1067,7 +1094,7 @@ $("btn_proxima_fase").onclick = async () => {
   try{
     const d = await chamar("/api/selecionar_fase", {fase: destino});
     dados = {...dados, ...d};
-    limparHistorico();
+    renderizarHistoricoFase(d.historico_fase);
     desenhar(d.estado);
     controles();
     if(d.missao) briefing(true);
@@ -1180,7 +1207,7 @@ async function iniciar(){
   try{
     const d = await chamar("/api/estado");
     dados = d;
-    limparHistorico();
+    renderizarHistoricoFase(d.historico_fase);
     const {missoesConcluidasNoSetor} = calcularProgressoNoSetor(d.estado);
     nivelCidadeAnterior = missoesConcluidasNoSetor === 0 ? 0 : Math.min(24, missoesConcluidasNoSetor);
     desenhar(d.estado);
@@ -1210,12 +1237,21 @@ async function enviar(){
   try{
     const d = await chamar("/api/enviar", {codigo: c});
     dados = {...dados, ...d};
-    if(d.saida) msg("saida", d.saida, "Saída do programa");
+    if(Array.isArray(d.historico_fase) && d.historico_fase.length > 0){
+      renderizarHistoricoFase(d.historico_fase);
+    }else{
+      if(d.saida) msg("saida", d.saida, "Saída do programa");
+      if(d.ok){
+        msg("acerto", d.mensagem, "Nova etapa • Missão concluída");
+      }else{
+        msg("erro", d.mensagem + (d.linha ? " (linha " + d.linha + ")" : ""), "Erro no código");
+        if(d.dica) msg("dica", d.dica, "Dica da ARIA");
+      }
+    }
+
     if(d.ok){
       desenhar(d.estado);
       $("codigo").value = "";
-      limparHistorico();
-      msg("acerto", d.mensagem, "Nova etapa • Missão concluída");
       aria(d.mensagem, false);
 
       if(d.ir_para_album){
@@ -1231,9 +1267,7 @@ async function enviar(){
       }
     }else{
       som.erro();
-      msg("erro", d.mensagem + (d.linha ? " (linha " + d.linha + ")" : ""), "Erro no código");
-      msg("dica", d.dica, "Dica da ARIA");
-      aria(d.dica, false);
+      if(d.dica) aria(d.dica, false);
       $("terminal_caixa").classList.add("erro");
     }
   }catch(e){

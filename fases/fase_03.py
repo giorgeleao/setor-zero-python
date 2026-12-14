@@ -1,119 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 3: Carga das Células — Soma de inteiros (+) no Setor Zero."""
-import ast
+"""Fase 03 — Operações matemáticas (+, -, *, /)."""
 
 
-def _tem_soma(arvore):
-    return any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Add) for no in ast.walk(arvore))
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "a": 35, "b": 15}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_soma(arvore):
-        return "Use o sinal de mais (+) para somar os valores de energia das células."
-    total = env.get("carga_total")
-    if not isinstance(total, int) or isinstance(total, bool) or total <= 0:
-        return "Guarde a soma em uma variável chamada carga_total com um número inteiro maior que zero."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule uma soma ou subtração e mostre o resultado com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    total = env.get("carga_total")
-    if not isinstance(total, int) or isinstance(total, bool) or total <= 0:
-        return "Calcule carga_total somando dois números inteiros antes de exibir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(carga_total) para mostrar a soma no console."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "fator": 4, "blocos": 6}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule uma multiplicação ou divisão e exiba o resultado com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 3,
-    "titulo": "Carga das Células",
-    "boas_vindas_aria": (
-        "Capítulo 1 — O Blecaute: A praça já tem identidade e luz básica. Agora duas "
-        "células solares no telhado começaram a acumular carga e precisam ser somadas."
-    ),
-    "regras_ast": [
-        ["Soma (+)", "Some números inteiros (sem aspas) para calcular carga_total."],
-        ["print(...)", "Mostre o resultado calculado na tela."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Balanço de Carga",
+    "conceito_logica": "Fazer contas com +, -, * e / e exibir o resultado",
+    "boas_vindas_aria": "Fase 3: vamos usar o Python para calcular valores do sistema.",
     "missoes": [
         {
-            "titulo": "Somar Duas Células",
-            "objetivo": "Some dois números inteiros com + e guarde o resultado em carga_total.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A soma das células alimentou o barramento principal e acendeu os "
-                "holofotes da torre! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva números sem aspas para que o Python faça conta matemática e não junte texto.",
-                "Guarde o resultado em carga_total = ...",
-            ],
+            "titulo": "Somar ou subtrair valores",
+            "objetivo": "Faça uma conta com + ou - (usando a, b ou números) e mostre com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: O Telhado da Subestação",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Duas baterias solares do telhado acabaram de sair do modo de espera e marcam leituras separadas.",
-                        "ARIA observa o gráfico: 'Para saber quanta energia temos de verdade, precisamos somar os dois números com +.'",
+                        "Você aprende a somar (+) e subtrair (-) em Python, usando números diretos ou variáveis já criadas.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Crie carga_total somando dois números inteiros com o operador +.",
+                        "O sistema disponibilizou a = 35 e b = 15 para testar o cálculo de carga.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "caixas_reservadas = 12 + 8\nprint(caixas_reservadas)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "total = 20 + 10\nprint(total)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Calcule uma soma ou subtração e exiba o resultado com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Balanço aditivo calculado! Energia atual: {energia}.",
+            "dicas": [
+                "Use + ou - entre números ou variáveis como a e b.",
+                "Não esqueça o print() para exibir o valor.",
             ],
         },
         {
-            "titulo": "Mostrar Carga no Painel",
-            "objetivo": "Exiba carga_total no console usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O painel exibiu a carga somada e liberou energia para o quarteirão "
-                "da estação! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Use print(carga_total) após calcular a variável.",
-                "Confira se carga_total foi criada antes da linha do print().",
-            ],
+            "titulo": "Multiplicar ou dividir valores",
+            "objetivo": "Faça uma conta com * ou / (usando fator, blocos ou números) e mostre com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Luz na Estação",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Os cabos do quarteirão aguardam o valor total para distribuir a energia com segurança.",
-                        "ARIA diz: 'Mostre carga_total na tela para que o sistema confirme o nível disponível.'",
+                        "Em Python, * multiplica e / divide. Você pode combinar variáveis como fator e blocos para obter o resultado.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha carga_total calculada e chame print(carga_total) para exibir o valor.",
+                        "Agora o módulo precisa projetar o rendimento usando fator = 4 e blocos = 6.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "total_pecas = 5 + 15\nprint(total_pecas)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "resultado = 8 * 2\nprint(resultado)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Calcule uma multiplicação ou divisão e exiba o resultado com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Projeção calculada! Energia atual: {energia}.",
+            "dicas": [
+                "Use * para multiplicar ou / para dividir.",
+                "Mostre o resultado final com print().",
             ],
         },
     ],

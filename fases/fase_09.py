@@ -1,122 +1,115 @@
 # -*- coding: utf-8 -*-
-"""Fase 9: Placas das Avenidas — Maiúsculas com .upper() no Setor Zero."""
-import ast
+"""Fase 09 — Repetir instruções com laço for e range()."""
 
 
-def _tem_metodo(arvore, nome_metodo):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Attribute)
-        and no.func.attr == nome_metodo
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0)}
 
 
-def _tem_print(arvore):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_metodo(arvore, "upper"):
-        return "Chame .upper() em um texto para convertê-lo em letras maiúsculas."
-    placa = env.get("placa_via")
-    if not isinstance(placa, str) or not placa.strip() or placa != placa.upper():
-        return "Guarde o texto em maiúsculas na variável placa_via."
+def _ver_m1(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Use um laço for com range(...) para exibir várias linhas com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    placa = env.get("placa_via")
-    if not isinstance(placa, str) or not placa.strip() or placa != placa.upper():
-        return "Defina placa_via usando .upper() antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_print(arvore) or not linhas:
-        return "Use print(placa_via) para acender a placa na avenida."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "pulsos": 4}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 3:
+        return "Use for com range(pulsos) ou outro número para gerar pelo menos 3 linhas com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 9,
-    "titulo": "Placas das Avenidas",
-    "boas_vindas_aria": (
-        "Capítulo 1 — O Blecaute: A praça já informa os moradores. Agora precisamos "
-        "padronizar as placas das avenidas em caixa alta usando .upper()."
-    ),
-    "regras_ast": [
-        [".upper()", "Transforma as letras de um texto em MAIÚSCULAS."],
-        ["print(...)", "Exibe a placa padronizada no console."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Pulso Sequencial",
+    "conceito_logica": "Repetir ações com for e range()",
+    "boas_vindas_aria": "Fase 9: vamos automatizar repetições com for e range().",
     "missoes": [
         {
-            "titulo": "Padronizar Nome da Via",
-            "objetivo": "Use .upper() em um texto e salve o resultado em placa_via.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A placa da avenida ficou nítida em caixa alta e acendeu os "
-                "postes ao longo da via! Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Escreva algo como texto.upper() e guarde em placa_via.',
-            ],
+            "titulo": "Gerar sequência com range()",
+            "objetivo": "Use for com range(...) e chame print() dentro do bloco.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Cruzamento Principal",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Os veículos de apoio começam a circular, mas os painéis das avenidas misturam letras minúsculas difíceis de ler à distância.",
-                        "ARIA aponta para o controlador: 'O método .upper() deixa o texto inteiro em letras maiúsculas.'",
+                        "Você aprende a repetir um bloco de código usando for e range(n), evitando copiar e colar comandos.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use .upper() sobre um texto ou variável e guarde em placa_via.",
+                        "Os postes do setor precisam de um pulso repetido para sincronizar o sinal.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'rua = "alameda central"\nletreiro = rua.upper()\nprint(letreiro)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "for passo in range(3):\n    print(passo)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Crie um laço for com range(...) e imprima algo dentro dele com print().",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Sequência inicial enviada! Energia atual: {energia}.",
+            "dicas": [
+                "Escreva for i in range(3): e recuere o print() na linha seguinte.",
+                "O print() precisa estar indentado dentro do for.",
             ],
         },
         {
-            "titulo": "Exibir Placa no Console",
-            "objetivo": "Mostre placa_via na tela usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "A sinalização da avenida entrou no ar e guiou a ronda até "
-                "o cruzamento Leste! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Use print(placa_via) para exibir a placa no terminal.",
-            ],
+            "titulo": "Repetir usando a variável pulsos",
+            "objetivo": "Use for com range(pulsos) (ou range(4)) e exiba cada passo com print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Guia da Ronda",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A placa foi convertida; agora o sistema precisa enviar o texto para o painel da via.",
-                        "ARIA diz: 'Chame print(placa_via) para confirmar a leitura do letreiro.'",
+                        "Você também pode passar uma variável inteira dentro de range(), como range(pulsos).",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha placa_via e chame print(placa_via) para mostrar na saída.",
+                        "O controlador definiu pulsos = 4 para a próxima rodada de sincronização.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'trecho = "ponte sul"\nsinal = trecho.upper()\nprint(sinal)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "vezes = 3\nfor k in range(vezes):\n    print(k)",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Use for com range(pulsos) e mostre uma saída com print() dentro do laço.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Sincronização concluída! Energia atual: {energia}.",
+            "dicas": [
+                "A variável pulsos já existe no ambiente valendo 4.",
+                "Use for i in range(pulsos): e indentação no print().",
             ],
         },
     ],

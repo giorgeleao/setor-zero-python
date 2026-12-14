@@ -1,114 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 5: Medidor da Barragem — Converter texto em inteiro com int()."""
-import ast
+"""Fase 05 — Identificar tipos de dados com type()."""
 
 
-def _tem_chamada(arvore, nome_func):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == nome_func
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "voltagem": 220}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_chamada(arvore, "int"):
-        return "Use int(...) para converter um texto numérico em número inteiro."
-    val = env.get("leitura_inteira")
-    if not isinstance(val, int) or isinstance(val, bool):
-        return "Guarde o número inteiro convertido na variável leitura_inteira."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use print(type(...)) com um valor ou variável para exibir o tipo de dado."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    val = env.get("leitura_inteira")
-    if not isinstance(val, int) or isinstance(val, bool):
-        return "Defina leitura_inteira usando int(...) antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_chamada(arvore, "print") or not linhas:
-        return "Use print(leitura_inteira) para mostrar o valor convertido na tela."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo_setor": "SZ-01"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use print(type(...)) para verificar o tipo de um texto ou variável."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 5,
-    "titulo": "Medidor da Barragem",
-    "boas_vindas_aria": (
-        "Capítulo 1 — O Blecaute: O medidor da barragem envia o nível da água como "
-        "texto entre aspas. Vamos usar int() para transformar esse texto em número inteiro."
-    ),
-    "regras_ast": [
-        ["int(...)", "Converte um texto com dígitos (como \"80\") em número inteiro (80)."],
-        ["print(...)", "Exibe o número convertido no terminal."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Leitura de Tipo de Dado",
+    "conceito_logica": "Descobrir o tipo de um valor com type()",
+    "boas_vindas_aria": "Fase 5: vamos inspecionar o tipo de diferentes dados usando type().",
     "missoes": [
         {
-            "titulo": "Converter Leitura Textual",
-            "objetivo": "Use int(...) para converter um texto numérico e guarde em leitura_inteira.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "A leitura da barragem virou número real e abriu a comporta de água "
-                "para a fonte da praça! Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Passe um texto com números dentro de int(...), como int("80").',
-                "Salve o resultado em leitura_inteira.",
-            ],
+            "titulo": "Verificar tipo numérico",
+            "objetivo": "Use print(type(...)) com voltagem (ou um número) para mostrar seu tipo.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Números Presos em Aspas",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A bomba hidráulica da barragem lê o nível do reservatório, mas envia o valor como texto.",
-                        "ARIA explica: 'Enquanto estiver como texto, o sistema não pode tratar como número. O comando int() faz essa conversão.'",
+                        "Você aprende que cada valor tem um tipo em Python, e que type(valor) mostra qual é esse tipo.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Converta um texto numérico usando int(...) e guarde na variável leitura_inteira.",
+                        "O sensor lê voltagem = 220 e precisa confirmar o tipo do valor antes de prosseguir.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'pressao_txt = "30"\npressao_num = int(pressao_txt)\nprint(pressao_num)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": "contador = 10\nprint(type(contador))",
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Mostre na tela o tipo de voltagem usando print(type(voltagem)).",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Tipo numérico conferido! Energia atual: {energia}.",
+            "dicas": [
+                "Escreva print(type(voltagem)).",
+                "Lembre-se de fechar todos os parênteses.",
             ],
         },
         {
-            "titulo": "Confirmar Valor no Painel",
-            "objetivo": "Exiba leitura_inteira na tela usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "A água voltou a circular pelos canais do Setor Zero e reanimou "
-                "os jardins da praça! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Chame print(leitura_inteira) para exibir o número convertido.",
-            ],
+            "titulo": "Verificar tipo de texto",
+            "objetivo": "Use print(type(...)) com codigo_setor (ou um texto entre aspas) para ver seu tipo.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Fluxo Liberado",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Com a conversão feita, a válvula da barragem aguarda o sinal na tela para abrir o fluxo.",
-                        "ARIA diz: 'Mostre leitura_inteira no console para confirmar a abertura.'",
+                        "Textos entre aspas têm um tipo próprio em Python. Com type() você confere isso na prática.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha leitura_inteira e exiba o valor com print(leitura_inteira).",
+                        "A variável codigo_setor guarda \"SZ-01\". Vamos checar o tipo desse identificador.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'taxa_txt = "14"\ntaxa = int(taxa_txt)\nprint(taxa)',
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'etiqueta = "OK"\nprint(type(etiqueta))',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Exiba o tipo de codigo_setor usando print(type(codigo_setor)).",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Tipo de texto conferido! Energia atual: {energia}.",
+            "dicas": [
+                "Use print(type(codigo_setor)).",
+                "Confira se há dois parênteses fechando no final.",
             ],
         },
     ],

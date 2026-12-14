@@ -1,113 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 6: Etiquetas do Depósito — Converter número em texto com str()."""
-import ast
+"""Fase 06 — Montar mensagens com textos e f-strings."""
 
 
-def _tem_chamada(arvore, nome_func):
-    return any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == nome_func
-        for no in ast.walk(arvore)
-    )
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "setor": "Setor Zero"}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_chamada(arvore, "str"):
-        return "Use str(...) para transformar um número em texto."
-    etiqueta = env.get("etiqueta_lote")
-    if not isinstance(etiqueta, str) or not etiqueta:
-        return "Guarde o texto gerado por str(...) na variável etiqueta_lote."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use print() com uma f-string (f\"...\") para exibir uma mensagem com a variável setor."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    etiqueta = env.get("etiqueta_lote")
-    if not isinstance(etiqueta, str) or not etiqueta:
-        return "Crie etiqueta_lote usando str(...) antes de imprimir."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not _tem_chamada(arvore, "print") or not linhas:
-        return "Use print(etiqueta_lote) para exibir a etiqueta no terminal."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "setor": "Setor Zero", "canal": 7}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use print() com f-string combinando setor e canal na mesma frase."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 6,
-    "titulo": "Etiquetas do Depósito",
-    "boas_vindas_aria": (
-        "Capítulo 1 — O Blecaute: Os jardins já têm água e luz. Agora os drones "
-        "do depósito precisam gerar etiquetas em formato de texto com str()."
-    ),
-    "regras_ast": [
-        ["str(...)", "Converte um número (como 108) em texto (\"108\")."],
-        ["print(...)", "Imprime a etiqueta na tela do terminal."],
-        ["Sem exec/eval", "Validação segura pela árvore sintática (AST)."],
-    ],
+    "titulo": "Relatório da Torre",
+    "conceito_logica": "Combinar textos e variáveis com f-strings",
+    "boas_vindas_aria": "Fase 6: vamos montar mensagens dinâmicas usando f-strings em Python.",
     "missoes": [
         {
-            "titulo": "Gerar Código em Texto",
-            "objetivo": "Use str(...) sobre um número e salve na variável etiqueta_lote.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 15,
-            "sucesso": (
-                "As etiquetas do depósito saíram legíveis e organizaram os primeiros "
-                "contêineres de suprimentos! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Chame str(numero) e guarde o resultado em etiqueta_lote.",
-            ],
+            "titulo": "Inserir variável dentro de f-string",
+            "objetivo": "Use print(f\"... {setor} ...\") para mostrar uma frase com setor.",
             "secoes": [
                 {
-                    "titulo": "História • Cena 1: Caixas no Galpão",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "Os primeiros caixotes de suprimentos chegaram ao galpão do Setor Zero, mas o sistema de etiquetas só aceita texto.",
-                        "ARIA avisa: 'Quando um número precisa virar texto, usamos str() para fazer a ponte.'",
+                        "Você aprende a usar f-strings (f\"...\") para colocar variáveis dentro de chaves {} direto no texto.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Use str(...) em um número e guarde o resultado em etiqueta_lote.",
+                        "A variável setor contém \"Setor Zero\". Precisamos gerar uma mensagem clara para o painel.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "codigo_num = 27\ncodigo_txt = str(codigo_num)\nprint(codigo_txt)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'base = "Alfa"\nprint(f"Base {base} ativa")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Escreva um print() usando f\"...\" e {setor} para exibir o status.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mensagem formatada exibida! Energia atual: {energia}.",
+            "dicas": [
+                "Coloque a letra f antes das aspas e escreva {setor} onde o valor deve entrar.",
+                "Exemplo: print(f\"Conectado ao {setor}\").",
             ],
         },
         {
-            "titulo": "Imprimir Etiqueta no Console",
-            "objetivo": "Exiba etiqueta_lote usando print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 20,
-            "sucesso": (
-                "O leitor ótico confirmou a etiqueta e ativou a esteira principal "
-                "do depósito! Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escreva print(etiqueta_lote) na saída.",
-            ],
+            "titulo": "Combinar duas variáveis na mesma frase",
+            "objetivo": "Use uma f-string com {setor} e {canal} dentro de print().",
             "secoes": [
                 {
-                    "titulo": "História • Cena 2: Esteira em Movimento",
+                    "titulo": "O que você vai aprender",
                     "paragrafos": [
-                        "A esteira do armazém só avança depois que a etiqueta aparece no monitor de conferência.",
-                        "ARIA diz: 'Mostre etiqueta_lote na tela para validar o registro.'",
+                        "Dentro de uma única f-string você pode inserir quantas variáveis precisar usando chaves {}.",
                     ],
                 },
                 {
-                    "titulo": "O que fazer",
+                    "titulo": "História e contexto",
                     "paragrafos": [
-                        "Mantenha etiqueta_lote e chame print(etiqueta_lote) para exibi-la.",
+                        "Agora o relatório precisa informar o setor e o canal (canal = 7) na mesma linha.",
                     ],
                 },
                 {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "serie = 504\ntexto_serie = str(serie)\nprint(texto_serie)",
+                    "titulo": "Exemplo neutro",
+                    "exemplo": 'zona = "Sul"\nporta = 3\nprint(f"Zona {zona} na porta {porta}")',
                 },
+                {
+                    "titulo": "Sua missão",
+                    "destaque": True,
+                    "paragrafos": [
+                        "Exiba uma frase com f-string contendo {setor} e {canal}.",
+                    ],
+                },
+            ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Relatório completo enviado! Energia atual: {energia}.",
+            "dicas": [
+                "Use {setor} e {canal} dentro de f\"...\".",
+                "Não esqueça de chamar print(...) para mostrar o resultado.",
             ],
         },
     ],
