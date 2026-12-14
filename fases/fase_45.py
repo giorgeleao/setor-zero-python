@@ -1,101 +1,71 @@
 # -*- coding: utf-8 -*-
-"""Fase 45: Reta Final do Primeiro Setor — Capítulo 45 da reconstrução."""
-import ast
+"""Fase 45 — Contar frequências por categoria usando dicionário."""
 
 
-def _tem_estrutura_combinada(arvore):
-    tem_logica = any(isinstance(no, (ast.For, ast.While, ast.If, ast.FunctionDef)) for no in ast.walk(arvore))
-    tem_dados = any(isinstance(no, (ast.List, ast.Dict, ast.Assign)) for no in ast.walk(arvore))
-    return tem_logica and tem_dados
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "eventos": ["OK", "ERRO", "OK", "AVISO", "OK"]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_estrutura_combinada(arvore):
-        return "Combine dados (variáveis, lista ou dicionário) com lógica (if, for, while ou def)."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o resultado da sua rotina no terminal usando print(...)."
+        return "Monte um dicionário de contagem para eventos e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_estrutura_combinada(arvore):
-        return "Use variáveis/coleções junto com if, for, while ou def para fechar a Fase 45."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "contagem": {"OK": 3, "ERRO": 1, "AVISO": 1}}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
     if len(linhas) < 2:
-        return "Exiba pelo menos 2 linhas de resumo para concluir o Bloco 9."
+        return "Percorra contagem.items() e exiba cada categoria e quantidade com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 45,
-    "titulo": "Reta Final do Primeiro Setor",
-    "boas_vindas_aria": (
-        "Capítulo 45 — Noventa por Cento da Primeira Leva: Chegamos à Fase 45! "
-        "Faltam apenas 5 fases para completar a primeira leva de 50 do Setor Zero. "
-        "Mostre sua autonomia escrevendo uma solução clara e criativa!"
-    ),
-    "regras_ast": [
-        ["Dados + lógica", "Combine variáveis/coleções com if, for, while ou def."],
-        ["Saída visível", "Mostre o resultado no terminal usando print(...)."],
-        ["Liberdade total", "Resolva o problema do seu jeito e conte sua própria história."],
-    ],
+    "titulo": "Histograma de Eventos",
+    "conceito_logica": "Agrupar e contar ocorrências por chave em um dicionário",
+    "boas_vindas_aria": "Fase 45: contar quantas vezes cada categoria aparece é essencial na análise de dados.",
     "missoes": [
         {
-            "titulo": "Rotina Autônoma da Fase 45",
-            "objetivo": "Combine dados e controle de fluxo ('if', 'for', 'while' ou 'def') e exiba no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 225,
-            "sucesso": (
-                "Rotina executada com autonomia! O Setor Zero entrou na reta final "
-                "da primeira leva. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Crie uma lista, dicionário ou variável e aplique 'if', 'for', 'while' ou 'def' do seu jeito.",
-                "Exiba o resultado final usando print(...).",
-            ],
+            "titulo": "Contar frequência de cada evento",
+            "objetivo": "Crie um dicionário vazio freq = {}, conte cada item de eventos e exiba print(freq).",
             "secoes": [
-                {
-                    "titulo": "História • Cena 1: Preparando a Reta Final",
-                    "paragrafos": [
-                        "Com 45 fases no currículo, você já consegue estruturar ideias e traduzi-las para Python com muito mais segurança.",
-                        "ARIA diz: 'Escreva do seu jeito e veja o código responder.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def verificar_lote():\n    lote = [30, 60, 90]\n    for item in lote:\n        if item >= 60:\n            print(f"Lote aprovado: {item}")\n\nverificar_lote()',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com freq[item] = freq.get(item, 0) + 1 dentro de um laço for, você conta todas as categorias de uma vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista eventos registrou [\"OK\", \"ERRO\", \"OK\", \"AVISO\", \"OK\"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tags = ["A", "B", "A"]\nc = {}\nfor t in tags:\n    c[t] = c.get(t, 0) + 1\nprint(c)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte o dicionário de contagem para eventos e imprima com print()."]},
             ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Frequências calculadas! Energia atual: {energia}.",
+            "dicas": ["Use freq[ev] = freq.get(ev, 0) + 1 dentro do for."],
         },
         {
-            "titulo": "Encerramento do Bloco 9",
-            "objetivo": "Crie sua solução de fechamento exibindo pelo menos 2 linhas no terminal com print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 250,
-            "sucesso": (
-                "Bloco 9 concluído! Você alcançou a Fase 45 com empates e "
-                "desempates, contagem por categorias, funções reutilizáveis e "
-                "simulações de estado. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Use dados + ('if', 'for', 'while' ou 'def') e imprima pelo menos 2 linhas com print(...).",
-                "Celebre a chegada à Fase 45 com a sua própria mensagem.",
-            ],
+            "titulo": "Exibir resumo formatado do dicionário",
+            "objetivo": "Percorra contagem.items() e imprima cada chave e valor com print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 2: Quarenta e Cinco Fases Vencidas",
-                    "paragrafos": [
-                        "A Fase 45 deixa o Setor Zero a um passo do fechamento da primeira leva de 50 fases.",
-                        "ARIA comemora: 'Falta só o último bloco para completar 50 fases!'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'marco_45 = {"setor": "Zero", "fase": 45}\nprint(f"Fase {marco_45[\'fase\']} concluída no Setor {marco_45[\'setor\']}")\nprint("Reta final para a Fase 50 iniciada")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Após agrupar dados em um dicionário, .items() permite gerar um relatório linha por linha."]},
+                {"titulo": "História e contexto", "paragrafos": ["Exiba cada categoria de contagem = {\"OK\": 3, \"ERRO\": 1, \"AVISO\": 1}."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'res = {"X": 2, "Y": 5}\nfor k, v in res.items():\n    print(f"{k}: {v}")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Percorra contagem.items() e imprima cada par com print()."]},
             ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Resumo exibido! Energia atual: {energia}.",
+            "dicas": ["Use for k, v in contagem.items(): e print(f\"{k}: {v}\")."],
         },
     ],
 }

@@ -1,104 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 31: Múltiplas Faixas com if, elif e else — Capítulo 31 da reconstrução."""
-import ast
+"""Fase 31 — Fatiamento de textos com [inicio:fim]."""
 
 
-def _tem_if_elif(arvore):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.If) and len(no.orelse) == 1 and isinstance(no.orelse[0], ast.If):
-            return True
-    return False
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo": "SZ-2026-ALFA"}
 
 
-def _eh_numero(val):
-    return isinstance(val, (int, float)) and not isinstance(val, bool)
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if_elif(arvore):
-        return "Use 'if', 'elif' e 'else' para classificar o valor em mais de duas faixas."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba a classificação no terminal usando print(...)."
+        return "Extraia uma fatia do texto codigo (ex.: codigo[:2]) e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if_elif(arvore):
-        return "Use 'if' e 'elif' para tratar os níveis de prioridade ou carga do setor."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo": "SZ-2026-ALFA"}
+
+
+def _ver_m2(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o nível escolhido no terminal com print(...)."
+        return "Extraia o trecho final de codigo (ex.: codigo[-4:]) e exiba com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 31,
-    "titulo": "Múltiplas Faixas com if, elif e else",
-    "boas_vindas_aria": (
-        "Capítulo 31 — Além do Sim ou Não: Na cidade real, nem tudo se divide "
-        "em apenas duas respostas. Vamos usar 'if', 'elif' e 'else' para tratar "
-        "várias faixas de operação com clareza!"
-    ),
-    "regras_ast": [
-        ["if / elif / else", "Use pelo menos um bloco elif para avaliar faixas intermediárias."],
-        ["Ordem das condições", "Organize as comparações do jeito que fizer sentido para sua faixa."],
-        ["Mensagens livres", "Crie os nomes de faixa e avisos que preferir."],
-    ],
+    "titulo": "Recorte de Pacote",
+    "conceito_logica": "Fatiar strings com [inicio:fim]",
+    "boas_vindas_aria": "Fase 31: vamos extrair partes específicas de um código usando fatiamento.",
     "missoes": [
         {
-            "titulo": "Classificando Níveis de Carga",
-            "objetivo": "Use 'if', 'elif' e 'else' para classificar uma variável numérica em faixas e exiba com print.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 150,
-            "sucesso": (
-                "Faixas de carga calibradas! A central agora distingue níveis baixos, "
-                "médios e altos sem confusão. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie carga = 65 e use if carga >= 80: ..., elif carga >= 40: ..., else: ....',
-                "Exiba a classificação com print(...) dentro de cada ramo.",
-            ],
+            "titulo": "Extrair prefixo com [:2]",
+            "objetivo": "Use print(codigo[:2]) para exibir as duas primeiras letras de codigo.",
             "secoes": [
-                {
-                    "titulo": "História • Cena 1: Escalas da Usina",
-                    "paragrafos": [
-                        "Um painel precisa diferenciar carga baixa, moderada e alta para ajustar a resposta do setor.",
-                        "ARIA explica: 'O elif entra quando o if falha, permitindo testar uma nova condição antes do else final.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'temperatura = 28\nif temperatura > 35:\n    print("Faixa quente")\nelif temperatura >= 20:\n    print("Faixa agradável")\nelse:\n    print("Faixa fria")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O fatiamento texto[inicio:fim] recorta um trecho de uma string sem alterar o original."]},
+                {"titulo": "História e contexto", "paragrafos": ["O identificador recebido é codigo = \"SZ-2026-ALFA\". Precisamos ler apenas o prefixo."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tag = "BR-900"\nprint(tag[:2])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba os dois primeiros caracteres de codigo usando fatiamento e print()."]},
             ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Prefixo extraído! Energia atual: {energia}.",
+            "dicas": ["Use codigo[:2] dentro de print()."],
         },
         {
-            "titulo": "Prioridade de Atendimento",
-            "objetivo": "Use 'if', 'elif' e 'else' para definir a prioridade de um chamado e exiba no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 155,
-            "sucesso": (
-                "Escala de prioridade definida! Os chamados agora seguem uma "
-                "hierarquia clara. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Defina um valor (ex.: urgencia = 2) e encadeie if, elif e else.',
-                "Mostre a ação correspondente com print(...).",
-            ],
+            "titulo": "Extrair sufixo com [-4:]",
+            "objetivo": "Use print(codigo[-4:]) para exibir os quatro últimos caracteres de codigo.",
             "secoes": [
-                {
-                    "titulo": "História • Cena 2: Organizando a Urgência",
-                    "paragrafos": [
-                        "Nem todo chamado tem o mesmo peso. Escalonar prioridades ajuda a equipe a agir no que importa primeiro.",
-                        "ARIA diz: 'Com elif, cada caso fica claro e fácil de ler.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'nivel_risco = 1\nif nivel_risco == 1:\n    print("Prioridade máxima")\nelif nivel_risco == 2:\n    print("Prioridade média")\nelse:\n    print("Prioridade baixa")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Índices negativos no fatiamento (como [-4:]) pegam os últimos caracteres até o final da string."]},
+                {"titulo": "História e contexto", "paragrafos": ["Agora leia o sufixo final da variável codigo."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tag = "BR-900"\nprint(tag[-3:])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba os quatro últimos caracteres de codigo com print()."]},
             ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Sufixo extraído! Energia atual: {energia}.",
+            "dicas": ["Use codigo[-4:] dentro de print()."],
         },
     ],
 }

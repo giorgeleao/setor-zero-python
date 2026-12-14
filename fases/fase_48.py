@@ -1,102 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 48: Validação de Etapas e Checklist da Rede — Capítulo 48 da reconstrução."""
-import ast
+"""Fase 48 — Buscar registro específico em lista de dicionários."""
 
 
-def _tem_for_ou_if(arvore):
-    return any(isinstance(no, (ast.For, ast.If)) for no in ast.walk(arvore))
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "catalogo": [
+            {"cod": "R1", "status": "Ativo"},
+            {"cod": "R2", "status": "Manutencao"},
+            {"cod": "R3", "status": "Ativo"},
+        ],
+    }
 
 
-def _tem_colecao_ou_variavel(arvore):
-    return any(isinstance(no, (ast.List, ast.Dict, ast.Assign)) for no in ast.walk(arvore))
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_colecao_ou_variavel(arvore) or not _tem_for_ou_if(arvore):
-        return "Use variáveis ou coleções com 'for' ou 'if' para validar etapas de um checklist."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o andamento da validação no terminal usando print(...)."
+        return "Busque o item com cod == 'R2' em catalogo e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for_ou_if(arvore):
-        return "Use 'for' ou 'if' para conferir as etapas finais do checklist."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if len(linhas) < 2:
-        return "Exiba pelo menos 2 linhas mostrando a conferência das etapas."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "catalogo": [
+            {"cod": "R1", "status": "Ativo"},
+            {"cod": "R2", "status": "Manutencao"},
+            {"cod": "R3", "status": "Ativo"},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função buscar(lista, codigo) que retorne o item ou 'Nao encontrado' e exiba com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 48,
-    "titulo": "Validação de Etapas e Checklist da Rede",
-    "boas_vindas_aria": (
-        "Capítulo 48 — Conferência Antes do Grande Salto: Antes de encerrar o "
-        "primeiro ciclo de 50 fases, vamos montar checklists e validações para "
-        "garantir que nenhuma etapa fique para trás!"
-    ),
-    "regras_ast": [
-        ["Checklist com lógica", "Use for ou if para percorrer e conferir etapas."],
-        ["Conferência visível", "Mostre no terminal o que foi checado ou validado."],
-        ["Etapas livres", "Defina os itens do seu checklist e as mensagens do seu jeito."],
-    ],
+    "titulo": "Localizador de Registro",
+    "conceito_logica": "Implementar busca por identificador com retorno padrão",
+    "boas_vindas_aria": "Fase 48: buscar um item pelo código e devolver aviso caso não exista é padrão em sistemas.",
     "missoes": [
         {
-            "titulo": "Conferindo Itens do Checklist",
-            "objetivo": "Use variáveis ou coleções com 'for' ou 'if' para validar etapas e exibir com print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 240,
-            "sucesso": (
-                "Checklist conferido! As etapas do setor foram verificadas com "
-                "clareza. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie uma lista de etapas (ex.: etapas = ["Energia", "Sensores", "Rotas"]) e percorra com for.',
-                "Exiba cada etapa conferida usando print(...).",
-            ],
+            "titulo": "Localizar código 'R2' no catálogo",
+            "objetivo": "Percorra catalogo com for e exiba o status de \"R2\" usando print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 1: Passando Pelo Checklist",
-                    "paragrafos": [
-                        "Um checklist bem executado evita esquecimentos quando vários sistemas precisam estar prontos.",
-                        "ARIA explica: 'Automatizar a conferência de etapas deixa o processo mais confiável.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'itens_check = ["Porta lógica", "Bateria", "Link"]\nfor item in itens_check:\n    print(f"[OK] {item}")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Para localizar um registro por chave, percorremos a lista e comparamos item[\"cod\"] == alvo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Procure o módulo \"R2\" dentro da lista catalogo."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'lista = [{"id": 1, "ok": True}]\nfor x in lista:\n    if x["id"] == 1:\n        print(x["ok"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Encontre \"R2\" em catalogo e imprima seu status com print()."]},
             ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Registro R2 localizado! Energia atual: {energia}.",
+            "dicas": ["Teste if item[\"cod\"] == \"R2\": dentro do for."],
         },
         {
-            "titulo": "Aprovação Final das Etapas",
-            "objetivo": "Use 'for' ou 'if' para validar o checklist exibindo pelo menos 2 linhas no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 245,
-            "sucesso": (
-                "Etapas aprovadas! O Setor Zero está pronto para a Fase 49. "
-                "Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Use 'for' ou 'if' para checar condições ou itens e exiba pelo menos 2 linhas com print(...).",
-                "Escreva suas próprias mensagens de aprovação.",
-            ],
+            "titulo": "Criar função de busca com fallback",
+            "objetivo": "Defina uma função que retorne o status se achar o código ou \"Nao encontrado\" ao final do laço.",
             "secoes": [
-                {
-                    "titulo": "História • Cena 2: Selo de Conferência",
-                    "paragrafos": [
-                        "Com as verificações concluídas, o setor ganha confiança para avançar às duas últimas fases deste bloco.",
-                        "ARIA diz: 'Você já chegou à Fase 48 — falta muito pouco para a Fase 50!'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'pronto = True\nif pronto:\n    print("Checklist validado com sucesso")\n    print("Liberado para a próxima fase")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Se o return estiver dentro do if no laço, a função encerra assim que acha; o return final só roda se nada foi encontrado."]},
+                {"titulo": "História e contexto", "paragrafos": ["Teste buscar um código inexistente como \"R9\" em catalogo."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def achar(itens, alvo):\n    for it in itens:\n        if it["id"] == alvo:\n            return it["nome"]\n    return "Ausente"\n\nprint(achar([], 9))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Implemente a função de busca sobre catalogo, teste com \"R9\" e exiba com print()."]},
             ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Função de busca concluída! Energia atual: {energia}.",
+            "dicas": ["Coloque return \"Nao encontrado\" fora (após) o laço for."],
         },
     ],
 }

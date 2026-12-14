@@ -1,115 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 33: Acumuladores Condicionais — Capítulo 33 da reconstrução."""
-import ast
+"""Fase 33 — Eliminar repetições com conjuntos set()."""
 
 
-def _tem_for(arvore):
-    return any(isinstance(no, ast.For) for no in ast.walk(arvore))
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "alertas": ["A1", "B2", "A1", "C3", "B2"]}
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
-
-
-def _tem_acumulador(arvore):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.AugAssign) and isinstance(no.op, ast.Add):
-            return True
-        if isinstance(no, ast.Assign) and len(no.targets) == 1 and isinstance(no.targets[0], ast.Name):
-            if isinstance(no.value, ast.BinOp) and isinstance(no.value.op, ast.Add):
-                return True
-    return False
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_for(arvore) or not _tem_if(arvore):
-        return "Use 'for' e 'if' para somar apenas os valores que atendem à condição."
-    if not _tem_acumulador(arvore):
-        return "Acumule a soma usando += (ou var = var + ...) dentro do bloco."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o total acumulado usando print(...)."
+        return "Converta alertas em conjunto usando set(alertas) e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_for(arvore) or not _tem_if(arvore):
-        return "Use 'for' e 'if' para acumular um subtotal ou total condicional."
-    if not _tem_acumulador(arvore):
-        return "Atualize a variável acumuladora com += ou soma."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "alertas": ["A1", "B2", "A1", "C3", "B2"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o valor acumulado no terminal com print(...)."
+        return "Exiba a quantidade de alertas únicos com print(len(set(alertas)))."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 33,
-    "titulo": "Acumuladores Condicionais",
-    "boas_vindas_aria": (
-        "Capítulo 33 — Somando Só o Que Importa: Às vezes não queremos somar "
-        "tudo de uma vez, mas apenas os valores que passam por uma regra. Vamos "
-        "juntar 'for', 'if' e acumulador!"
-    ),
-    "regras_ast": [
-        ["for + if + acumulador", "Some valores apenas quando a condição do if for atendida."],
-        ["Inicialização prévia", "Crie a variável acumuladora (ex.: total = 0) antes do laço."],
-        ["Saída com print(...)", "Mostre o resultado final fora do laço."],
-    ],
+    "titulo": "Filtro de Duplicatas",
+    "conceito_logica": "Remover itens repetidos usando set()",
+    "boas_vindas_aria": "Fase 33: conjuntos (set) guardam apenas valores únicos automaticamente.",
     "missoes": [
         {
-            "titulo": "Soma Condicional de Cargas",
-            "objetivo": "Use 'for', 'if' e um acumulador (+=) para somar valores que atendam à regra e exiba com print.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 160,
-            "sucesso": (
-                "Soma condicional concluída! A central contabilizou apenas o que "
-                "cumpriu o critério definido. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Comece com total_filtrado = 0 antes do laço for.",
-                "Dentro do if, faça total_filtrado += item e, fora do for, use print(total_filtrado).",
-            ],
+            "titulo": "Obter códigos únicos com set()",
+            "objetivo": "Use print(set(alertas)) para eliminar códigos repetidos.",
             "secoes": [
-                {
-                    "titulo": "História • Cena 1: Somando Apenas Leituras Válidas",
-                    "paragrafos": [
-                        "Um lote tem várias leituras, mas só as acima do limite devem entrar no total de energia útil.",
-                        "ARIA explica: 'Colocar o acumulador dentro do if faz ele somar seletivamente.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "valores = [10, 50, 20, 70]\ntotal_util = 0\nfor v in valores:\n    if v >= 50:\n        total_util += v\nprint(total_util)",
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A estrutura set(lista) cria um conjunto sem elementos duplicados."]},
+                {"titulo": "História e contexto", "paragrafos": ["O sensor enviou alertas repetidos: [\"A1\", \"B2\", \"A1\", \"C3\", \"B2\"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'nums = [1, 2, 2, 3]\nprint(set(nums))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Transforme alertas em set() e imprima com print()."]},
             ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Duplicatas removidas! Energia atual: {energia}.",
+            "dicas": ["Use print(set(alertas))."],
         },
         {
-            "titulo": "Balanço Seletivo do Setor",
-            "objetivo": "Use 'for', 'if' e acumulador para calcular outro total condicional e exiba no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 165,
-            "sucesso": (
-                "Balanço seletivo salvo! O painel registrou o total calculado "
-                "com precisão. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Escolha uma lista e uma condição com if, acumulando em uma variável numérica.",
-                "Exiba o total final com print(...) (pode usar f-string).",
-            ],
+            "titulo": "Contar ocorrências únicas com len(set())",
+            "objetivo": "Use print(len(set(alertas))) para mostrar quantos alertas distintos existem.",
             "secoes": [
-                {
-                    "titulo": "História • Cena 2: Fechando o Subtotal do Turno",
-                    "paragrafos": [
-                        "A central precisa somar os aportes de um grupo específico para fechar o balanço do turno.",
-                        "ARIA diz: 'Esse padrão é essencial em relatórios, filtros e automações.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'aportes = [15, 35, 25, 40]\nsubtotal = 0\nfor a in aportes:\n    if a > 20:\n        subtotal += a\nprint(f"Subtotal selecionado: {subtotal}")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar len() com set() informa quantos elementos distintos há em uma coleção."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra quantos tipos distintos de alerta estão ativos em alertas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'letras = ["x", "y", "x"]\nprint(len(set(letras)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba a contagem de itens únicos de alertas usando print()."]},
             ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem única concluída! Energia atual: {energia}.",
+            "dicas": ["Passe set(alertas) dentro de len(...)."],
         },
     ],
 }

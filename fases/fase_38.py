@@ -1,100 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 38: Funções com Listas e Dicionários — Capítulo 38 da reconstrução."""
-import ast
+"""Fase 38 — Criar listas transformadas com list comprehension."""
 
 
-def _tem_funcao_e_colecao(arvore):
-    tem_func = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
-    tem_col = any(isinstance(no, (ast.List, ast.Dict)) for no in ast.walk(arvore))
-    return tem_func and tem_col
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "base": [2, 4, 6, 8]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_funcao_e_colecao(arvore):
-        return "Crie uma função com 'def' e use uma lista [...] ou dicionário {...} para processar dados."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Chame a função e exiba o resultado no terminal usando print(...)."
+        return "Crie uma nova lista usando compreensão de listas [x * 10 for x in base] e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_funcao_e_colecao(arvore):
-        return "Combine função ('def') com lista ou dicionário para gerar o resumo e exiba com print."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if not linhas:
-        return "Exiba o resultado da função no terminal com print(...)."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [10, 55, 70, 25]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre leituras > 40 com list comprehension [x for x in leituras if x > 40] e exiba com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 38,
-    "titulo": "Funções com Listas e Dicionários",
-    "boas_vindas_aria": (
-        "Capítulo 38 — Organizando Dados em Blocos: Quando funções trabalham "
-        "junto com listas e dicionários, o código ganha estrutura de sistema "
-        "de verdade!"
-    ),
-    "regras_ast": [
-        ["def + lista/dicionário", "Use função com def e trabalhe com lista [...] ou dicionário {...}."],
-        ["Execução visível", "Chame a função e mostre o resultado com print(...)."],
-        ["Autoria livre", "Escolha a estrutura e a lógica que fizer mais sentido para você."],
-    ],
+    "titulo": "Gerador Compacto",
+    "conceito_logica": "Transformar e filtrar listas em uma linha com list comprehension",
+    "boas_vindas_aria": "Fase 38: list comprehension é um recurso muito usado no Python real para transformar listas.",
     "missoes": [
         {
-            "titulo": "Função Sobre Lista de Dados",
-            "objetivo": "Crie uma lista e uma função com 'def' que trabalhe com ela, chame e exiba com print.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 185,
-            "sucesso": (
-                "Função integrada à lista! O processamento ficou limpo e fácil "
-                "de reutilizar. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie uma lista como cargas = [20, 30, 50] e uma função def resumo_cargas(): que percorra ou meça.',
-                "Chame a função e exiba o resultado com print(...).",
-            ],
+            "titulo": "Multiplicar elementos em uma linha",
+            "objetivo": "Use [x * 10 for x in base] e exiba a lista resultante com print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 1: Processando Lotes com Função",
-                    "paragrafos": [
-                        "Em vez de soltar contas avulsas no meio do script, encapsular a leitura de uma lista em uma função deixa tudo mais claro.",
-                        "ARIA explica: 'Funções e coleções formam uma dupla poderosa na organização do código.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'setores_ativos = ["Norte", "Sul"]\ndef listar_ativos():\n    return len(setores_ativos)\n\nprint(f"Total ativo: {listar_ativos()}")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A sintaxe [expressao for item in lista] cria uma nova lista aplicando a expressão em cada item."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista base = [2, 4, 6, 8] precisa ser multiplicada por 10."]},
+                {"titulo": "Exemplo neutro", "exemplo": "nums = [1, 2, 3]\ndobros = [n * 2 for n in nums]\nprint(dobros)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Gere a lista multiplicada por 10 via list comprehension e imprima com print()."]},
             ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Lista transformada com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print([x * 10 for x in base])."],
         },
         {
-            "titulo": "Função Sobre Dicionário de Registro",
-            "objetivo": "Crie um dicionário e uma função com 'def' que leia ou atualize dados dele, exibindo com print.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 190,
-            "sucesso": (
-                "Ficha processada por função! A central ganhou mais clareza na "
-                "leitura dos registros. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie um dicionário como usina = {"nome": "Zero", "potencia": 120} e acesse chaves dentro ou fora da função.',
-                "Exiba o resultado com print(...) no terminal.",
-            ],
+            "titulo": "Filtrar itens com if na compreensão de lista",
+            "objetivo": "Use [x for x in leituras if x > 40] e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 2: Consultando Fichas Com Limpeza",
-                    "paragrafos": [
-                        "As fichas da cidade têm vários campos e uma função pode formatar ou consultar o que o painel precisa.",
-                        "ARIA diz: 'Separar dados em dicionário e lógica em função facilita muito a manutenção.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'ficha = {"setor": "Zero", "status": "estável"}\ndef exibir_ficha():\n    print(f"Setor {ficha[\'setor\']} -> {ficha[\'status\']}")\n\nexibir_ficha()',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Adicionar um if ao final da list comprehension filtra apenas os itens que passam na condição."]},
+                {"titulo": "História e contexto", "paragrafos": ["Filtre leituras = [10, 55, 70, 25] mantendo apenas valores acima de 40."]},
+                {"titulo": "Exemplo neutro", "exemplo": "vals = [5, 15, 25]\naltos = [v for v in vals if v > 10]\nprint(altos)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie a lista filtrada de leituras > 40 e exiba com print()."]},
             ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Filtro em list comprehension concluído! Energia atual: {energia}.",
+            "dicas": ["Use [x for x in leituras if x > 40] dentro de print()."],
         },
     ],
 }

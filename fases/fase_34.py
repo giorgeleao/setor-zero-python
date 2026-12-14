@@ -1,103 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 34: Funções com Lógica Interna e Retorno — Capítulo 34 da reconstrução."""
-import ast
+"""Fase 34 — Trabalhar com tuplas e desempacotamento de valores."""
 
 
-def _tem_funcao_com_if_e_return(arvore):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.FunctionDef):
-            tem_if = any(isinstance(sub, ast.If) for sub in ast.walk(no))
-            tem_ret = any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-            if tem_if and tem_ret:
-                return True
-    return False
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "coordenada": (12, 48)}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_funcao_com_if_e_return(arvore):
-        return "Crie uma função com 'def' que tenha 'if' e 'return' dentro dela."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Chame a função e exiba o retorno no terminal usando print(...)."
+        return "Acesse um valor da tupla coordenada (ex.: coordenada[0]) e exiba com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_funcao_com_if_e_return(arvore):
-        return "Crie uma função com 'def', 'if' e 'return' para decidir e devolver uma resposta."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "coordenada": (12, 48)}
+
+
+def _ver_m2(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o retorno da função no terminal usando print(...)."
+        return "Desempacote coordenada em duas variáveis (ex.: x, y = coordenada) e exiba com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 34,
-    "titulo": "Funções com Lógica Interna e Retorno",
-    "boas_vindas_aria": (
-        "Capítulo 34 — Módulos Inteligentes: Quando uma função decide com 'if' "
-        "e devolve o resultado com 'return', o resto do programa recebe uma "
-        "resposta pronta para usar!"
-    ),
-    "regras_ast": [
-        ["def + if + return", "A função deve tomar decisão com if e devolver valor com return."],
-        ["Chamada com print(...)", "Chame a função e exiba o retorno no terminal."],
-        ["Regras livres", "Defina a condição e o valor de retorno do seu jeito."],
-    ],
+    "titulo": "Coordenadas Fixas",
+    "conceito_logica": "Ler tuplas e desempacotar valores em múltiplas variáveis",
+    "boas_vindas_aria": "Fase 34: tuplas guardam pares ou grupos fixos que podem ser desempacotados em uma linha.",
     "missoes": [
         {
-            "titulo": "Decisor Encapsulado com return",
-            "objetivo": "Crie uma função com 'def', 'if' e 'return', chame-a e exiba o retorno com print(...).",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 165,
-            "sucesso": (
-                "Decisor encapsulado ativo! Sua função avaliou a condição e "
-                "devolveu o resultado limpo. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Escreva def avaliar_setor(): com um if e return "..." dentro.',
-                "Fora da função, use print(avaliar_setor()).",
-            ],
+            "titulo": "Ler posição em uma tupla",
+            "objetivo": "Exiba coordenada[0] ou coordenada[1] usando print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 1: Centralizando uma Decisão",
-                    "paragrafos": [
-                        "Em vez de espalhar a mesma regra em vários pontos, uma função avalia e devolve a resposta certa.",
-                        "ARIA explica: 'Combinar if e return dentro de def deixa a função clara e reutilizável.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def checar_meta():\n    atual = 85\n    if atual >= 80:\n        return "Meta atingida"\n    return "Abaixo da meta"\n\nprint(checar_meta())',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Tuplas usam parênteses (...) e funcionam como listas imutáveis, acessadas por índice [0], [1], etc."]},
+                {"titulo": "História e contexto", "paragrafos": ["A antena está posicionada em coordenada = (12, 48)."]},
+                {"titulo": "Exemplo neutro", "exemplo": "ponto = (5, 9)\nprint(ponto[0])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Mostre um dos eixos de coordenada usando print()."]},
             ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Eixo lido da tupla! Energia atual: {energia}.",
+            "dicas": ["Use coordenada[0] ou coordenada[1] dentro de print()."],
         },
         {
-            "titulo": "Calculador Condicional com return",
-            "objetivo": "Crie uma função com 'def', 'if' e 'return' que calcule ou escolha um valor e exiba com print.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 170,
-            "sucesso": (
-                "Calculador condicional pronto! O retorno da função foi exibido "
-                "com clareza na central. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Crie uma função com 'def', 'if' e 'return' (pode retornar número ou texto).",
-                "Chame a função dentro de print(...) para mostrar o resultado.",
-            ],
+            "titulo": "Desempacotar coordenada em x e y",
+            "objetivo": "Faça x, y = coordenada e imprima x e y com print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 2: Resposta Direta Para o Painel",
-                    "paragrafos": [
-                        "O painel de controle precisa de uma função que avalie um cenário e devolva o resultado final.",
-                        "ARIA diz: 'Você está escrevendo blocos cada vez mais próximos de código profissional.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": "def bonus_carga():\n    base = 50\n    if base >= 50:\n        return base + 15\n    return base\n\nprint(bonus_carga())",
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O desempacotamento atribui cada item de uma tupla ou lista a uma variável de uma só vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe coordenada em duas variáveis (x e y) para o radar."]},
+                {"titulo": "Exemplo neutro", "exemplo": "par = (10, 20)\na, b = par\nprint(a, b)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Desempacote coordenada em x, y e exiba com print()."]},
             ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Coordenadas desempacotadas! Energia atual: {energia}.",
+            "dicas": ["Escreva x, y = coordenada e depois print(x, y)."],
         },
     ],
 }

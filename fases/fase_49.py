@@ -1,100 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 49: Simulação Integrada de um Módulo — Capítulo 49 da reconstrução."""
-import ast
+"""Fase 49 — Construir um pipeline de limpeza, filtro e soma."""
 
 
-def _tem_logica_e_dados(arvore):
-    tem_logica = any(isinstance(no, (ast.For, ast.While, ast.If, ast.FunctionDef)) for no in ast.walk(arvore))
-    tem_dados = any(isinstance(no, (ast.List, ast.Dict, ast.Assign)) for no in ast.walk(arvore))
-    return tem_logica and tem_dados
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "brutos": [" 40 ", "85", " -10 ", "60"]}
 
 
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_logica_e_dados(arvore):
-        return "Combine dados (variáveis, lista ou dicionário) com lógica ('if', 'for', 'while' ou 'def') para simular o módulo."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o funcionamento do módulo no terminal usando print(...)."
+        return "Converta os textos de brutos em inteiros e exiba a lista limpa com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_logica_e_dados(arvore):
-        return "Use dados e lógica combinados para fechar a simulação da Fase 49."
-    linhas = [linha.strip() for linha in saida.splitlines() if linha.strip()]
-    if len(linhas) < 2:
-        return "Exiba pelo menos 2 linhas mostrando o resultado da simulação do módulo."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "brutos": [" 40 ", "85", " -10 ", "60"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Converta brutos para int, ignore valores negativos e exiba a soma dos válidos com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 49,
-    "titulo": "Simulação Integrada de um Módulo",
-    "boas_vindas_aria": (
-        "Capítulo 49 — Ensaio Geral do Setor: Estamos na penúltima fase da "
-        "primeira leva! Vamos simular um módulo inteiro da cidade reunindo "
-        "dados, decisões, repetições ou funções do seu jeito."
-    ),
-    "regras_ast": [
-        ["Dados + lógica", "Combine variáveis/coleções com if, for, while ou def."],
-        ["Simulação visível", "Mostre o comportamento do módulo no terminal com print(...)."],
-        ["Criação livre", "Escolha qual módulo da cidade você quer simular e como ele reage."],
-    ],
+    "titulo": "Pipeline de Dados",
+    "conceito_logica": "Encadear limpeza (.strip), conversão (int), filtro e soma",
+    "boas_vindas_aria": "Fase 49: estamos a um passo do núcleo final da Cidade 01!",
     "missoes": [
         {
-            "titulo": "Simulando o Módulo em Operação",
-            "objetivo": "Combine dados e lógica ('if', 'for', 'while' ou 'def') para simular um módulo e exibir.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 245,
-            "sucesso": (
-                "Módulo simulado com sucesso! O ensaio geral respondeu com "
-                "clareza. Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Por exemplo: crie um dicionário ou lista de leituras e use 'for', 'if' ou 'def' para processar.",
-                "Exiba a saída do módulo usando print(...).",
-            ],
+            "titulo": "Converter textos limpos para inteiros",
+            "objetivo": "Use [int(x.strip()) for x in brutos] e exiba a lista de números com print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 1: O Módulo Sob Teste",
-                    "paragrafos": [
-                        "Antes do fechamento oficial do bloco, um módulo crítico passa por um ensaio completo na central.",
-                        "ARIA diz: 'Aqui você junta vários conceitos naturais no mesmo código.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def simular_estacao():\n    leituras = [45, 70, 60]\n    for l in leituras:\n        if l >= 60:\n            print(f"Estação em ritmo forte: {l}")\n\nsimular_estacao()',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Dados reais chegam como strings com espaços; int(texto.strip()) limpa e converte para número."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista brutos contém [\" 40 \", \"85\", \" -10 \", \"60\"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'raw = [" 10 ", "20"]\nnums = [int(v.strip()) for v in raw]\nprint(nums)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Converta brutos para uma lista de inteiros e imprima com print()."]},
             ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Dados convertidos! Energia atual: {energia}.",
+            "dicas": ["Use [int(x.strip()) for x in brutos] dentro de print()."],
         },
         {
-            "titulo": "Prontidão Para a Fase 50",
-            "objetivo": "Crie uma solução combinando dados e lógica que exiba pelo menos 2 linhas no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 255,
-            "sucesso": (
-                "Ensaio geral aprovado! O Setor Zero está pronto para a Fase 50. "
-                "Energia atual: {energia}."
-            ),
-            "dicas": [
-                "Use dados + ('if', 'for', 'while' ou 'def') e exiba pelo menos 2 linhas com print(...).",
-                "Conte o que o módulo simulou com as suas próprias palavras.",
-            ],
+            "titulo": "Filtrar positivos e somar o resultado",
+            "objetivo": "Converta brutos para int, filtre > 0 e exiba a soma com print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 2: Último Passo Antes do Marco 50",
-                    "paragrafos": [
-                        "O ensaio foi bem-sucedido e a central abre caminho para o grande marco da Fase 50.",
-                        "ARIA comemora: 'A próxima fase fecha o nosso primeiro bloco de 50!'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'modulo_ok = {"fase": 49, "status": "pronto"}\nprint(f"Módulo da fase {modulo_ok[\'fase\']} verificado")\nprint("Aguardando liberação da Fase 50")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encadear conversão, filtro (n > 0) e agregação (sum) forma um pipeline completo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descarte o valor negativo (-10) de brutos e some apenas os números positivos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'raw = ["5", "-2", "15"]\nvalidos = [int(x) for x in raw if int(x) > 0]\nprint(sum(validos))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule a soma dos valores positivos de brutos e imprima com print()."]},
             ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Pipeline executado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Converta cada item com int(x.strip()), mantenha os > 0 e use sum()."],
         },
     ],
 }

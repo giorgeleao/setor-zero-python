@@ -1,101 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 39: Seleção de Ações por Comando ou Estado — Capítulo 39 da reconstrução."""
-import ast
+"""Fase 39 — Validar listas de condições com any() e all()."""
 
 
-def _tem_if(arvore):
-    return any(isinstance(no, ast.If) for no in ast.walk(arvore))
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "sensores_ok": [True, True, False]}
 
 
-def _tem_funcao_ou_laco(arvore):
-    return any(isinstance(no, (ast.FunctionDef, ast.For, ast.While)) for no in ast.walk(arvore))
-
-
-def _verificar_m1(arvore, saida, env, ini):
-    if not _tem_if(arvore):
-        return "Use 'if' (e 'elif'/'else' se quiser) para selecionar a ação conforme o comando ou estado."
+def _ver_m1(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba a ação executada no terminal usando print(...)."
+        return "Use any(sensores_ok) ou all(sensores_ok) e exiba o resultado com print()."
     return None
 
 
-def _verificar_m2(arvore, saida, env, ini):
-    if not _tem_if(arvore) and not _tem_funcao_ou_laco(arvore):
-        return "Combine 'if' com função ('def') ou laço ('for'/'while') para executar o fluxo escolhido."
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "cargas": [60, 75, 80]}
+
+
+def _ver_m2(arvore, saida, env, ini):
     if not saida.strip():
-        return "Exiba o resultado da execução no terminal com print(...)."
+        return "Verifique com all(c >= 50 for c in cargas) se todas as cargas são >= 50 e exiba com print()."
     return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 39,
-    "titulo": "Seleção de Ações por Comando ou Estado",
-    "boas_vindas_aria": (
-        "Capítulo 39 — Painel de Comandos: Quase todo sistema reage a um "
-        "comando, modo ou estado escolhido. Vamos montar fluxos que respondem "
-        "ao comando definido por você!"
-    ),
-    "regras_ast": [
-        ["Seleção com if", "Use if (e elif/else) para direcionar o comportamento do sistema."],
-        ["Ação visível", "Mostre no terminal qual ação foi disparada."],
-        ["Comandos livres", "Escolha os nomes dos comandos, modos ou estados que preferir."],
-    ],
+    "titulo": "Checagem Global",
+    "conceito_logica": "Verificar grupos de condições com any() e all()",
+    "boas_vindas_aria": "Fase 39: any() testa se pelo menos um item é verdadeiro; all() exige que todos sejam.",
     "missoes": [
         {
-            "titulo": "Executando Comando do Painel",
-            "objetivo": "Crie uma variável de comando ou modo e use 'if' para executar e exibir a ação correspondente.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m1,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 190,
-            "sucesso": (
-                "Comando executado! O painel respondeu exatamente ao modo "
-                "selecionado. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie comando = "diagnostico" e use if comando == "diagnostico": para exibir sua mensagem.',
-                "Você pode adicionar elif e else para outros comandos.",
-            ],
+            "titulo": "Testar sensores com any() e all()",
+            "objetivo": "Imprima any(sensores_ok) e/ou all(sensores_ok) usando print().",
             "secoes": [
-                {
-                    "titulo": "História • Cena 1: O Console de Operação",
-                    "paragrafos": [
-                        "O operador envia um comando para o console e o sistema precisa escolher a rotina certa.",
-                        "ARIA explica: 'Mapear comandos e estados com if/elif é a base de menus, bots e automações.'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'modo = "inspecao"\nif modo == "inspecao":\n    print("Iniciando inspeção dos relés")\nelse:\n    print("Modo padrão ativo")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["any(lista) devolve True se ao menos um elemento for verdadeiro; all(lista) devolve True só se todos forem."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista sensores_ok marca [True, True, False]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "flags = [True, False]\nprint(any(flags))\nprint(all(flags))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba o resultado de any(sensores_ok) e all(sensores_ok) com print()."]},
             ],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Checagem booleana executada! Energia atual: {energia}.",
+            "dicas": ["Chame print(any(sensores_ok)) e print(all(sensores_ok))."],
         },
         {
-            "titulo": "Fluxo Completo de Resposta",
-            "objetivo": "Combine 'if' com função ('def') ou laço para responder a um estado e exibir no terminal.",
-            "inicial": lambda ctx: {},
-            "verificar": _verificar_m2,
-            "energia_final": lambda env, ini, saida: ini.get("energia", 0) + 195,
-            "sucesso": (
-                "Fluxo de resposta concluído! A cidade executou a ação com "
-                "segurança e clareza. Energia atual: {energia}."
-            ),
-            "dicas": [
-                'Crie uma função ou laço junto com if para tratar o estado escolhido e exiba com print(...).',
-                "Use sua própria criatividade para nomear comandos e respostas.",
-            ],
+            "titulo": "Validar todas as cargas com all()",
+            "objetivo": "Use print(all(c >= 50 for c in cargas)) para confirmar se todas atingiram 50.",
             "secoes": [
-                {
-                    "titulo": "História • Cena 2: Automatizando Respostas da Central",
-                    "paragrafos": [
-                        "Com respostas organizadas por estado, o Setor Zero ganha agilidade para lidar com diferentes situações.",
-                        "ARIA diz: 'Você está pronto para fechar o Bloco 8 com chave de ouro!'",
-                    ],
-                },
-                {
-                    "titulo": "Exemplo sem spoiler",
-                    "exemplo": 'def rodar_acao(acao):\n    if acao == "relatorio":\n        print("Gerando relatório do setor")\n    else:\n        print("Ação alternativa executada")\n\nrodar_acao("relatorio")',
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Você pode colocar uma expressão geradora dentro de all() para validar todos os itens de uma lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique se todas as entradas de cargas = [60, 75, 80] são maiores ou iguais a 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "notas = [7, 8, 9]\nprint(all(n >= 6 for n in notas))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba com print() se todas as cargas são >= 50 usando all()."]},
             ],
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Todas as cargas validadas! Energia atual: {energia}.",
+            "dicas": ["Use all(c >= 50 for c in cargas) dentro de print()."],
         },
     ],
 }
