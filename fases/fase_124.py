@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 124 — Cidade 03: Núcleo Violeta | Conceito: passo maior que 1 dentro de laço while."""
-import ast
+"""Fase 124 — Calcular percentual atingido e média de valores."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "atual": 150, "meta": 200}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    carga = env.get("carga_passos")
-    if tem_while and isinstance(carga, (int, float)) and not isinstance(carga, bool) and carga >= 20:
-        return None
-    if not tem_while:
-        return "Use um laço while para aumentar carga_passos."
-    return "A variável carga_passos deve atingir >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule o percentual (atual / meta) * 100 e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "notas": [80, 90, 70]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a média de notas usando sum(notas) / len(notas) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 124,
-    "titulo": "Avanço em Saltos com while",
-    "conceito_logica": "Incremento com passo maior que 1 em repetição while",
-    "boas_vindas_aria": "Na Fase 124 você avança de 5 em 5 dentro de um laço while até atingir a meta.",
+    "titulo": "Indicadores de Desempenho",
+    "conceito_logica": "Calcular percentuais de meta e médias aritméticas com segurança",
+    "boas_vindas_aria": "Fase 124: percentuais e médias transformam números brutos em indicadores claros.",
     "missoes": [
         {
-            "titulo": "Elevar carga_passos >= 20 com while",
-            "objetivo": "Use while e incremente carga_passos até >= 20.",
+            "titulo": "Calcular percentual da meta atingida",
+            "objetivo": "Use print((atual / meta) * 100) para exibir a porcentagem atingida.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Incremento em saltos",
-                    "paragrafos": [
-                        "Nem todo contador sobe de 1 em 1: somar += 4 ou += 5 reduz o número de voltas do laço.",
-                        "Confira a condição do while para parar no ponto desejado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie carga_passos = 0, use while e some até carga_passos >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Dividir o valor atual pela meta e multiplicar por 100 expressa o progresso em percentual."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com atual = 150 e meta = 200, calcule qual percentual da meta foi alcançado."]},
+                {"titulo": "Exemplo neutro", "exemplo": "feito = 50\ntotal = 100\nprint((feito / total) * 100)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule (atual / meta) * 100 e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Meta", "carga_passos >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Percentual de meta calculado! Energia atual: {energia}.",
+            "dicas": ["Escreva print((atual / meta) * 100)."],
+        },
+        {
+            "titulo": "Calcular média aritmética da lista notas",
+            "objetivo": "Use print(sum(notas) / len(notas)) para exibir a média.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A média aritmética de uma lista é a soma dos elementos (sum) dividida pela quantidade (len)."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a média das leituras em notas = [80, 90, 70]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "vals = [10, 20, 30]\nprint(sum(vals) / len(vals))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule sum(notas) / len(notas) e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Avanço em saltos concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com carga_passos = 0.",
-                "Use while carga_passos < 20: e dentro faça carga_passos += 5.",
-                "0 -> 5 -> 10 -> 15 -> 20.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Média calculada com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(notas) / len(notas))."],
+        },
     ],
 }

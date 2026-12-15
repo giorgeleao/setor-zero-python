@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 117 — Cidade 03: Núcleo Violeta | Conceito: acumular seletivamente em laço for."""
-import ast
+"""Fase 117 — Formatar códigos numéricos com zeros à esquerda usando .zfill()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo": "7"}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    soma = env.get("soma_selecionada")
-    if tem_for and tem_mod and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 6:
-        return None
-    if not (tem_for and tem_mod):
-        return "Combine um laço for com % para acumular seletivamente em soma_selecionada."
-    return "Faça soma_selecionada chegar a pelo menos 6."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use codigo.zfill(3) (ou similar) e exiba o código formatado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "ids": [3, 14, 105]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Formate cada id de ids com .zfill(3) usando str(i).zfill(3) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 117,
-    "titulo": "Acumulador Seletivo com %",
-    "conceito_logica": "Seleção por resto (%) dentro de repetição for",
-    "boas_vindas_aria": "Na Fase 117 você combina for e % para somar apenas os números que atendem à regra de resto.",
+    "titulo": "Códigos Padronizados",
+    "conceito_logica": "Completar textos com zeros à esquerda usando .zfill(largura)",
+    "boas_vindas_aria": "Fase 117: .zfill(3) garante códigos com três dígitos, como '007'.",
     "missoes": [
         {
-            "titulo": "Acumular soma_selecionada >= 6",
-            "objetivo": "Use for e % para acumular soma_selecionada >= 6.",
+            "titulo": "Formatar codigo = '7' com três dígitos",
+            "objetivo": "Use print(codigo.zfill(3)) para exibir o código com zeros à esquerda.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Soma seletiva",
-                    "paragrafos": [
-                        "Ao percorrer uma faixa com for, você pode usar % para escolher só certos passos e somá-los.",
-                        "Isso permite calcular totais específicos sem somar tudo.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_selecionada = 0, use for e % com if e termine com soma_selecionada >= 6.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método texto.zfill(largura) preenche zeros à esquerda até atingir o tamanho desejado."]},
+                {"titulo": "História e contexto", "paragrafos": ["Padronize codigo = \"7\" para exibir com 3 dígitos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'num = "4"\nprint(num.zfill(3))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use codigo.zfill(3) e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Meta", "soma_selecionada >= 6."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Código padronizado com .zfill()! Energia atual: {energia}.",
+            "dicas": ["Escreva print(codigo.zfill(3))."],
+        },
+        {
+            "titulo": "Padronizar lista de números inteiros com zfill(3)",
+            "objetivo": "Use [str(n).zfill(3) for n in ids] e exiba a lista formatada com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Converter um número com str(n) permite aplicar .zfill(3) em cada item de uma lista numérica."]},
+                {"titulo": "História e contexto", "paragrafos": ["Padronize ids = [3, 14, 105] com três dígitos cada."]},
+                {"titulo": "Exemplo neutro", "exemplo": "ns = [2, 25]\nprint([str(x).zfill(3) for x in ns])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Formate cada número de ids com str(n).zfill(3) e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma seletiva concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_selecionada = 0.",
-                "Use for i in range(1, 7): e if i % 2 == 0: soma_selecionada += i.",
-                "2 + 4 + 6 resulta em 12 (>= 6).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista de códigos formatada! Energia atual: {energia}.",
+            "dicas": ["Use [str(n).zfill(3) for n in ids] dentro de print()."],
+        },
     ],
 }

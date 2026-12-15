@@ -1,69 +1,73 @@
 # -*- coding: utf-8 -*-
-"""Fase 147 — Cidade 03 | Conceito: função com return calculando média."""
-import ast
+"""Fase 147 — Inverter condições com not e validar estados bloqueados."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "bloqueado": False, "carga": 70}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_div_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(d, ast.BinOp) and isinstance(d.op, ast.Div) for d in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_div_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 15:
-        return None
-    if not tem_func_div_ret:
-        return "Crie uma função com def que faça divisão (/) e devolva com return."
-    return "Chame a função para que resultado seja >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use 'not bloqueado and carga > 50' (ou condição com not) e exiba o resultado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "flags": [True, False, True, False],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte quantos itens em flags são False usando sum(1 for f in flags if not f) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 147,
-    "titulo": "Função de Média com return",
-    "conceito_logica": "Encapsular cálculo de média e retorno em função def",
-    "boas_vindas_aria": "Na Fase 147 você cria uma função que calcula uma média e devolve o valor com return.",
+    "titulo": "Operador NOT",
+    "conceito_logica": "Negar valores booleanos com not em expressões e filtros",
+    "boas_vindas_aria": "Fase 147: not bloqueado deixa a regra mais clara do que escrever bloqueado == False.",
     "missoes": [
         {
-            "titulo": "Criar função com / e return >= 15",
-            "objetivo": "Defina função com / e return (>= 15) e chame a função.",
+            "titulo": "Checar liberação com not bloqueado and carga > 50",
+            "objetivo": "Use print(not bloqueado and carga > 50) para testar a condição de operação.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Média dentro de def",
-                    "paragrafos": [
-                        "Colocar o cálculo de média dentro de uma função deixa o código mais organizado e fácil de reutilizar.",
-                        "Ao chamar a função, o retorno fica disponível em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def que calcule uma média >= 15 usando / e return, e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O operador not inverte um booleano: not False vira True."]},
+                {"titulo": "História e contexto", "paragrafos": ["Temos bloqueado = False e carga = 70. Verifique se o canal está livre e acima de 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "pausado = False\nnivel = 40\nprint(not pausado and nivel > 20)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba not bloqueado and carga > 50 usando print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter / e return."],
-                ["Resultado", "Chame a função para resultado >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Condição com not avaliada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(not bloqueado and carga > 50)."],
+        },
+        {
+            "titulo": "Contar quantos valores de flags são False com not f",
+            "objetivo": "Use print(sum(1 for f in flags if not f)) para contar os falsos.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar if not f dentro de um gerador seleciona apenas os elementos falsos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Conte quantos valores em flags = [True, False, True, False] são False."]},
+                {"titulo": "Exemplo neutro", "exemplo": "bs = [True, False, False]\nprint(sum(1 for b in bs if not b))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Conte os itens falsos de flags com not f e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função de média executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def media_setor(): return (20 + 40) / 2.",
-                "Fora da função, chame media_setor().",
-                "(20 + 40) / 2 devolve 30 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Quantidade de flags falsas exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(1 for f in flags if not f))."],
+        },
     ],
 }

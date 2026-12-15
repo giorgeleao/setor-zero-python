@@ -1,73 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 149 — Cidade 03 | Conceito: atualizar contador e acumulador no mesmo laço for."""
-import ast
+"""Fase 149 — Processar itens em ordem de chegada (FIFO) com .pop(0)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "fila": ["REQ-1", "REQ-2", "REQ-3"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    cont = env.get("passos_contados")
-    soma = env.get("soma_passos")
-    if (
-        tem_for
-        and isinstance(cont, int)
-        and not isinstance(cont, bool)
-        and cont >= 3
-        and isinstance(soma, (int, float))
-        and not isinstance(soma, bool)
-        and soma >= 12
-    ):
-        return None
-    if not tem_for:
-        return "Use um laço for para atualizar passos_contados e soma_passos."
-    return "Deixe passos_contados >= 3 e soma_passos >= 12."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Remova e exiba o primeiro item da fila com fila.pop(0) usando print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "fila": ["REQ-1", "REQ-2", "REQ-3"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Após chamar fila.pop(0), exiba o que restou na fila com print(fila)."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 149,
-    "titulo": "Contador e Acumulador Juntos",
-    "conceito_logica": "Manter contador e acumulador simultâneos dentro de for",
-    "boas_vindas_aria": "Na Fase 149 você atualiza um contador e um acumulador juntos dentro do mesmo laço for.",
+    "titulo": "Fila de Atendimento",
+    "conceito_logica": "Processar elementos na ordem FIFO (primeiro que entra, primeiro que sai)",
+    "boas_vindas_aria": "Fase 149: fila.pop(0) retira o primeiro item da frente para processamento imediato.",
     "missoes": [
         {
-            "titulo": "Atualizar passos_contados (>= 3) e soma_passos (>= 12)",
-            "objetivo": "Use for para deixar passos_contados >= 3 e soma_passos >= 12.",
+            "titulo": "Retirar e exibir o primeiro pedido de fila com .pop(0)",
+            "objetivo": "Use print(fila.pop(0)) para atender o primeiro item da fila.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Duas métricas no mesmo laço",
-                    "paragrafos": [
-                        "Em um único laço for, você pode atualizar mais de uma variável — por exemplo, quantos passos ocorreram e qual a soma acumulada.",
-                        "Isso evita percorrer a mesma faixa duas vezes.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie passos_contados = 0 e soma_passos = 0, use for e atualize ambos.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Chamar lista.pop(0) remove e retorna o elemento no índice 0 (o primeiro da fila)."]},
+                {"titulo": "História e contexto", "paragrafos": ["A fila de requisições tem [\"REQ-1\", \"REQ-2\", \"REQ-3\"]. Atenda o primeiro."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tarefas = ["T1", "T2"]\nprint(tarefas.pop(0))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba fila.pop(0) usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Use for."],
-                ["Métricas", "passos_contados >= 3 e soma_passos >= 12."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Primeiro item da fila atendido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(fila.pop(0))."],
+        },
+        {
+            "titulo": "Exibir fila restante após remover o primeiro item",
+            "objetivo": "Faça fila.pop(0) e exiba print(fila) com os itens restantes.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Como .pop(0) altera a lista no lugar, exibir fila em seguida mostra quem permanece aguardando."]},
+                {"titulo": "História e contexto", "paragrafos": ["Remova o primeiro item de fila e mostre a fila restante."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tarefas = ["T1", "T2", "T3"]\ntarefas.pop(0)\nprint(tarefas)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Chame fila.pop(0) e depois imprima fila com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contador e acumulador atualizados! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com passos_contados = 0 e soma_passos = 0.",
-                "Use for v in range(3, 7): e dentro faça passos_contados += 1 e soma_passos += v.",
-                "4 passos e soma 3 + 4 + 5 + 6 = 18.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Fila restante exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva fila.pop(0) em uma linha e print(fila) na seguinte."],
+        },
     ],
 }

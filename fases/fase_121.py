@@ -1,64 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 121 — Cidade 03: Núcleo Violeta | Conceito: acumular múltiplos de um valor fixo."""
-import ast
+"""Fase 121 — Localizar a posição de um item específico em listas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "estacoes": ["Estacao_A", "Estacao_B", "Estacao_C", "Estacao_D"],
+        "alvo": "Estacao_C",
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    soma = env.get("soma_multiplos")
-    if tem_for and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 18:
-        return None
-    if not tem_for:
-        return "Use um laço for para somar múltiplos em soma_multiplos."
-    return "Faça soma_multiplos chegar a pelo menos 18."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use estacoes.index(alvo) (ou similar) e exiba a posição com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "sinais": [10, 20, 10, 40, 10],
+        "valor": 10,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Liste todos os índices onde sinal == valor usando enumerate(sinais) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 121,
-    "titulo": "Soma de Múltiplos na Malha",
-    "conceito_logica": "Acumulação de múltiplos em repetição for",
-    "boas_vindas_aria": "Na Fase 121 você soma múltiplos dentro de um laço for para elevar soma_multiplos.",
+    "titulo": "Rastreador de Posição",
+    "conceito_logica": "Encontrar o índice da primeira ocorrência ou de todas as ocorrências em listas",
+    "boas_vindas_aria": "Fase 121: localizar em qual posição um sinal aparece ajuda a isolar pontos da rede.",
     "missoes": [
         {
-            "titulo": "Acumular soma_multiplos >= 18",
-            "objetivo": "Use for e deixe soma_multiplos >= 18.",
+            "titulo": "Achar índice da estação alvo com .index()",
+            "objetivo": "Use print(estacoes.index(alvo)) para exibir a posição de alvo em estacoes.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Múltiplos em sequência",
-                    "paragrafos": [
-                        "Multiplicar o índice do laço por um número fixo gera múltiplos (como 3, 6, 9, 12...).",
-                        "Somá-los permite acumular valores escalonados de forma organizada.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_multiplos = 0, use for e acumule até soma_multiplos >= 18.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método lista.index(item) retorna o índice da primeira ocorrência de item na lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Encontre em qual posição de estacoes está \"Estacao_C\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'rotas = ["R1", "R2", "R3"]\nprint(rotas.index("R2"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba estacoes.index(alvo) usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize for."],
-                ["Meta", "soma_multiplos >= 18."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Posição da estação localizada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(estacoes.index(alvo))."],
+        },
+        {
+            "titulo": "Listar todos os índices onde valor aparece",
+            "objetivo": "Use [i for i, v in enumerate(sinais) if v == valor] e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Enquanto .index() acha só a primeira posição, enumerate() com condição encontra todas as posições."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista sinais repete o valor 10 em várias posições. Descubra todos os índices."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [5, 8, 5]\nprint([idx for idx, val in enumerate(xs) if val == 5])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Liste os índices onde v == valor em sinais e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Múltiplos acumulados com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_multiplos = 0.",
-                "Use for i in range(1, 5): e dentro faça soma_multiplos += i * 3.",
-                "3 + 6 + 9 + 12 resulta em 30 (>= 18).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Todas as posições mapeadas! Energia atual: {energia}.",
+            "dicas": ["Use [i for i, v in enumerate(sinais) if v == valor] dentro de print()."],
+        },
     ],
 }

@@ -1,65 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 148 — Cidade 03 | Conceito: contar múltiplos com % == 0 em laço for."""
-import ast
+"""Fase 148 — Agrupar itens em listas por categoria dentro de um dicionário."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "itens": [
+            ("Norte", 20),
+            ("Sul", 30),
+            ("Norte", 40),
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    qtd = env.get("qtd_multiplos")
-    if tem_for and tem_mod and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 3:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para contar múltiplos em qtd_multiplos."
-    return "A variável qtd_multiplos deve ser inteira e >= 3."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Agrupe os valores por categoria em um dicionário de listas (setdefault) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "itens": [
+            ("Norte", 20),
+            ("Sul", 30),
+            ("Norte", 40),
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule e exiba a média ou soma dos valores agrupados de 'Norte' com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 148,
-    "titulo": "Contagem de Múltiplos com %",
-    "conceito_logica": "Contador de múltiplos exatos (% == 0) dentro de laço for",
-    "boas_vindas_aria": "Na Fase 148 você conta quantos números de uma faixa são múltiplos exatos usando %.",
+    "titulo": "Agrupador em Listas",
+    "conceito_logica": "Coletar múltiplos valores por chave em listas usando .setdefault(chave, []).append(val)",
+    "boas_vindas_aria": "Fase 148: .setdefault(chave, []) cria uma lista na primeira vez que a chave aparece.",
     "missoes": [
         {
-            "titulo": "Contar qtd_multiplos >= 3 com for e %",
-            "objetivo": "Use for e % para contar pelo menos 3 múltiplos em qtd_multiplos.",
+            "titulo": "Agrupar valores de itens por categoria em dicionário",
+            "objetivo": "Use grupos = {} e para cada cat, val em itens: grupos.setdefault(cat, []).append(val); exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contar múltiplos",
-                    "paragrafos": [
-                        "Quando o resto da divisão por um divisor é zero, o número é múltiplo exato daquele divisor.",
-                        "Some +1 no contador sempre que o if for verdadeiro.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie qtd_multiplos = 0, use for e % e conte pelo menos 3 múltiplos.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método dic.setdefault(chave, []).append(valor) garante uma lista para cada chave e adiciona o valor."]},
+                {"titulo": "História e contexto", "paragrafos": ["Agrupe os números por região a partir de itens = [(\"Norte\", 20), (\"Sul\", 30), (\"Norte\", 40)]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'pares = [("A", 1), ("B", 2), ("A", 3)]\nd = {}\nfor k, v in pares:\n    d.setdefault(k, []).append(v)\nprint(d)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Agrupe itens por categoria em um dicionário e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Contador", "qtd_multiplos inteiro >= 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Valores agrupados em listas! Energia atual: {energia}.",
+            "dicas": ["Use grupos.setdefault(cat, []).append(val) dentro do laço for."],
+        },
+        {
+            "titulo": "Somar valores agrupados de 'Norte'",
+            "objetivo": "Agrupe os valores em grupos e exiba print(sum(grupos.get(\"Norte\", []))).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com os valores agrupados em lista, sum(grupos[\"Norte\"]) calcula o total daquela categoria."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre a soma dos valores agrupados para \"Norte\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'pares = [("A", 1), ("A", 3)]\nd = {}\nfor k, v in pares:\n    d.setdefault(k, []).append(v)\nprint(sum(d["A"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Agrupe os itens e imprima a soma de \"Norte\" com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Múltiplos contados com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com qtd_multiplos = 0.",
-                "Use for n in range(1, 10): e if n % 3 == 0: qtd_multiplos += 1.",
-                "3, 6 e 9 são múltiplos de 3 (total 3).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma da categoria 'Norte' exibida! Energia atual: {energia}.",
+            "dicas": ["Após preencher grupos, chame print(sum(grupos[\"Norte\"]))."],
+        },
     ],
 }

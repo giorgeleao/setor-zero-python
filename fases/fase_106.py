@@ -1,69 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 106 — Cidade 03: Núcleo Violeta | Conceito: condição composta com and no while."""
-import ast
+"""Fase 106 — Inverter chaves e valores de um dicionário para busca reversa."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "codigos": {"Norte": "Z1", "Sul": "Z2", "Leste": "Z3"}}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while_and = any(
-        isinstance(no, ast.While)
-        and isinstance(no.test, ast.BoolOp)
-        and isinstance(no.test.op, ast.And)
-        for no in ast.walk(arvore)
-    )
-    passos = env.get("etapas_while")
-    if tem_while_and and isinstance(passos, int) and not isinstance(passos, bool) and passos >= 3:
-        return None
-    if not tem_while_and:
-        return "Coloque uma condição com and diretamente no while (ex.: while etapas_while < 4 and limite > 0:)."
-    return "A variável etapas_while deve ser inteira e >= 3 ao final."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Inverta o dicionário codigos usando {v: k for k, v in codigos.items()} e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "codigos": {"Norte": "Z1", "Sul": "Z2", "Leste": "Z3"}}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use o dicionário invertido para consultar o nome correspondente a 'Z2' e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 106,
-    "titulo": "Condição Dupla no while",
-    "conceito_logica": "Critério composto com and na condição de continuidade do while",
-    "boas_vindas_aria": "Na Fase 106 o while só continua enquanto duas condições forem verdadeiras ao mesmo tempo.",
+    "titulo": "Mapa Reverso",
+    "conceito_logica": "Inverter chave e valor em dicionários com {v: k for k, v in d.items()}",
+    "boas_vindas_aria": "Fase 106: inverter um dicionário permite buscar pelo código e descobrir o nome na hora.",
     "missoes": [
         {
-            "titulo": "Usar and na condição do while",
-            "objetivo": "Escreva um while com and e deixe etapas_while >= 3.",
+            "titulo": "Criar dicionário invertido de codigos",
+            "objetivo": "Use inverso = {v: k for k, v in codigos.items()} e exiba inverso com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Dupla condição no while",
-                    "paragrafos": [
-                        "Um while pode exigir dois critérios simultâneos usando and na própria linha do while.",
-                        "Assim que qualquer uma das condições ficar falsa, o laço encerra.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie variáveis de controle, use while ... and ...: e termine com etapas_while >= 3.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Percorrer .items() e montar {v: k for k, v in dic.items()} troca chaves e valores de lugar."]},
+                {"titulo": "História e contexto", "paragrafos": ["O dicionário codigos liga nomes de regiões aos códigos \"Z1\", \"Z2\" e \"Z3\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'mapa = {"A": 1, "B": 2}\nrev = {v: k for k, v in mapa.items()}\nprint(rev)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Inverta codigos com dict comprehension e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "while deve ter condição composta com and."],
-                ["Contador", "etapas_while inteiro >= 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Dicionário invertido criado! Energia atual: {energia}.",
+            "dicas": ["Use {v: k for k, v in codigos.items()}."],
+        },
+        {
+            "titulo": "Consultar região pelo código 'Z2'",
+            "objetivo": "Com o dicionário invertido, exiba inverso[\"Z2\"] usando print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com o mapa invertido pronto, a consulta reversa vira um acesso direto por chave."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra qual região corresponde ao código \"Z2\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'mapa = {"A": 1, "B": 2}\nrev = {v: k for k, v in mapa.items()}\nprint(rev[2])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Inverta codigos e exiba inverso[\"Z2\"] com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Condição dupla no while validada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina etapas_while = 0 e reserva = 10.",
-                "Use while etapas_while < 4 and reserva > 0:.",
-                "Dentro do laço, faça etapas_while += 1 e reserva -= 2.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Consulta reversa concluída! Energia atual: {energia}.",
+            "dicas": ["Acesse inverso[\"Z2\"] dentro de print()."],
+        },
     ],
 }

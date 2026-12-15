@@ -1,71 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 112 — Cidade 03: Núcleo Violeta | Conceito: contagem regressiva com for e range(..., -1)."""
-import ast
+"""Fase 112 — Avaliar coleções inteiras com any() e all()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "cargas": [40, 55, 120, 35]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_range_3 = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "range"
-        and len(no.args) == 3
-        for no in ast.walk(arvore)
-    )
-    restante = env.get("ciclos_restantes")
-    if tem_for and tem_range_3 and isinstance(restante, int) and not isinstance(restante, bool) and restante <= 2:
-        return None
-    if not (tem_for and tem_range_3):
-        return "Use um laço for com range(inicio, fim, -1) para contagem regressiva."
-    return "Atualize ciclos_restantes no laço até chegar a 2 ou menos."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use any(c > 100 for c in cargas) (ou similar) e exiba o resultado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "cargas": [40, 55, 120, 35]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use all(c > 0 for c in cargas) (ou similar) e exiba o resultado com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 112,
-    "titulo": "Regressão com for e Passo -1",
-    "conceito_logica": "Contagem regressiva controlada por for e range() com passo -1",
-    "boas_vindas_aria": "Na Fase 112 você usa for com passo -1 para percorrer uma contagem de trás para frente.",
+    "titulo": "Sentinela Coletivo",
+    "conceito_logica": "Verificar se algum (any) ou todos (all) os itens atendem a uma condição",
+    "boas_vindas_aria": "Fase 112: any() retorna True se ao menos um item passar; all() exige que todos passem.",
     "missoes": [
         {
-            "titulo": "Atualizar ciclos_restantes em for decrescente",
-            "objetivo": "Use for com range(..., -1) e deixe ciclos_restantes <= 2.",
+            "titulo": "Detectar se alguma carga passa de 100 com any()",
+            "objetivo": "Use print(any(c > 100 for c in cargas)) para testar se existe pico acima de 100.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: for decrescente",
-                    "paragrafos": [
-                        "Usar -1 como terceiro argumento de range() faz o índice diminuir de 1 em 1 a cada volta.",
-                        "É útil para simular contagens regressivas em ordem decrescente.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie ciclos_restantes = 6, use for c in range(6, 1, -1): e faça ciclos_restantes = c.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A função any(condicao for x in seq) devolve True assim que encontra pelo menos um item verdadeiro."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista cargas tem [40, 55, 120, 35]. Confira se algum valor ultrapassa 100."]},
+                {"titulo": "Exemplo neutro", "exemplo": "vals = [10, 20, 5]\nprint(any(v > 15 for v in vals))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use any() para verificar se alguma carga é > 100 e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Use for com range() de 3 argumentos."],
-                ["Resultado", "ciclos_restantes inteiro <= 2."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Verificação com any() concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(any(c > 100 for c in cargas))."],
+        },
+        {
+            "titulo": "Confirmar se todas as cargas são positivas com all()",
+            "objetivo": "Use print(all(c > 0 for c in cargas)) para confirmar que todos os valores são maiores que 0.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A função all(condicao for x in seq) retorna True somente se todos os elementos satisfizerem a condição."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique se todas as leituras de cargas estão acima de zero."]},
+                {"titulo": "Exemplo neutro", "exemplo": "vals = [10, 20, 5]\nprint(all(v > 0 for v in vals))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use all() para conferir se todas as cargas são > 0 e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contagem regressiva com for concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com ciclos_restantes = 6.",
-                "Use for c in range(6, 1, -1): e dentro faça ciclos_restantes = c.",
-                "O último valor de c antes de parar em 1 é 2.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Verificação com all() concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(all(c > 0 for c in cargas))."],
+        },
     ],
 }

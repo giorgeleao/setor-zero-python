@@ -1,87 +1,105 @@
 # -*- coding: utf-8 -*-
-"""Fase 130 — Cidade 03: Núcleo Violeta | Conceito: encerrar Cidade 03 unindo def/return, laço, if e print."""
-import ast
+"""Fase 130 — Checkpoint intermediário da Cidade 03."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "pares": [("Setor_1", 50), ("Setor_2", 90), ("Setor_3", 70)],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    nucleo = env.get("nucleo_violeta_final")
-    if (
-        tem_func_ret
-        and tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(nucleo, (int, float))
-        and not isinstance(nucleo, bool)
-        and nucleo >= 30
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not (tem_func_ret and tem_loop and tem_if):
-        return "Combine função com return (def/return), laço (for/while) e decisão if."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Exiba o encerramento com print(...)."
-    return "Faça nucleo_violeta_final atingir pelo menos 30."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use any(carga >= 80 for _, carga in pares) (ou similar) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 15
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "pares": [("Setor_1", 50), ("Setor_2", 90), ("Setor_3", 70)],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a soma total das cargas em pares usando sum(c for _, c in pares) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "total": 210, "meta": 180}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função que retorne e exiba se total >= meta com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 130,
-    "titulo": "Encerramento do Núcleo Violeta",
-    "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 130 você fecha a Cidade 03 unindo função com return, repetição, decisão e print().",
+    "titulo": "Base Operacional 03",
+    "conceito_logica": "Integrar desempacotamento, checagem booleana, soma e função",
+    "boas_vindas_aria": "Fase 130: checkpoint avançado da Cidade 03! Complete as 3 missões.",
     "missoes": [
         {
-            "titulo": "Consolidar nucleo_violeta_final >= 30",
-            "objetivo": "Use def + return, laço, if e print() com nucleo_violeta_final >= 30.",
+            "titulo": "Verificar se há setor com carga >= 80",
+            "objetivo": "Use print(any(carga >= 80 for _, carga in pares)) para verificar o pico.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Fechamento de setor",
-                    "paragrafos": [
-                        "Encerrar um setor integrando função com retorno, laço, decisão e print() consolida os fundamentos da lógica.",
-                        "Confira cada etapa para garantir resultado >= 30 e saída exibida.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use def + return, laço e if para alcançar nucleo_violeta_final >= 30 e exiba com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar desempacotamento com any() verifica rapidamente se algum par atinge o patamar desejado."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confira em pares se existe algum setor com carga igual ou superior a 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [("A", 10), ("B", 40)]\nprint(any(v >= 30 for _, v in itens))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use any() com carga >= 80 em pares e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Inclua def + return, laço (for/while), if e print()."],
-                ["Resultado", "nucleo_violeta_final >= 30 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Verificação de pico concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(any(carga >= 80 for _, carga in pares))."],
+        },
+        {
+            "titulo": "Somar carga total de pares",
+            "objetivo": "Use print(sum(c for _, c in pares)) para exibir a soma de todas as cargas.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Desempacotar (_, c) dentro de sum() soma apenas o campo numérico de cada tupla."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule o total de carga somando todos os setores em pares."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [("A", 10), ("B", 40)]\nprint(sum(v for _, v in itens))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Some as cargas de pares e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Núcleo Violeta encerrado com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina nucleo_violeta_final = 0, use for i in range(6): e if i >= 0: nucleo_violeta_final += 5.",
-                "Crie uma função com def e return, chame-a e use print(nucleo_violeta_final).",
-                "Ao final, nucleo_violeta_final chega a 30.",
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma das cargas exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(c for _, c in pares))."],
+        },
+        {
+            "titulo": "Validar meta operacional com função",
+            "objetivo": "Defina uma função que compare total e meta e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular comparações em funções torna o código reutilizável e fácil de manter."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com total = 210 e meta = 180, valide se a meta foi atingida."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def atingiu(valor, alvo):\n    return valor >= alvo\n\nprint(atingiu(50, 40))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com total e meta e exiba com print()."]},
             ],
-        }
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
+            "sucesso": "Base Operacional 03 concluída! Energia atual: {energia}.",
+            "dicas": ["Defina uma função que compare total e meta e chame print(...) com o retorno."],
+        },
     ],
 }

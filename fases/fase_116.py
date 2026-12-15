@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 116 — Cidade 03: Núcleo Violeta | Conceito: testar paridade com % 2."""
-import ast
+"""Fase 116 — Retornar mais de um valor em tupla a partir de uma função."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [30, 80, 50, 90]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    paridade = env.get("paridade")
-    if tem_mod and tem_if and isinstance(paridade, str) and len(paridade.strip()) > 0:
-        return None
-    if not (tem_mod and tem_if):
-        return "Use % 2 dentro de uma condição if para classificar paridade."
-    return "Defina a variável paridade com um texto (ex.: 'par' ou 'impar')."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função que retorne (minimo, maximo) de uma lista, chame com leituras e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [30, 80, 50, 90]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Desempacote os dois valores retornados pela função e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 116,
-    "titulo": "Classificação Par ou Ímpar (% 2)",
-    "conceito_logica": "Teste de paridade usando resto da divisão por 2 (% 2)",
-    "boas_vindas_aria": "Na Fase 116 você usa % 2 para descobrir se um número é par ou ímpar.",
+    "titulo": "Retorno Duplo",
+    "conceito_logica": "Retornar tuplas de múltiplos valores em funções e desempacotá-las",
+    "boas_vindas_aria": "Fase 116: uma função pode devolver dois ou mais valores juntos e você desempacota na chamada.",
     "missoes": [
         {
-            "titulo": "Classificar paridade usando % 2",
-            "objetivo": "Use % 2 e if para definir paridade como texto.",
+            "titulo": "Retornar (minimo, maximo) em função",
+            "objetivo": "Defina extremos(lista) retornando min(lista), max(lista), chame com leituras e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Paridade com % 2",
-                    "paragrafos": [
-                        "Dividir um número inteiro por 2 e olhar o resto (%) revela sua paridade: resto 0 indica par; resto 1 indica ímpar.",
-                        "Esse teste aparece em alternância de turnos, índices e distribuição em filas.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, teste o resto com % 2 em um if e defina paridade (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Escrever return a, b em Python devolve uma tupla com os dois valores de uma vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["Obtenha o menor e o maior valor de leituras = [30, 80, 50, 90]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def limites(xs):\n    return min(xs), max(xs)\n\nprint(limites([4, 9, 2]))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função que retorna menor e maior, chame com leituras e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use % e if."],
-                ["Variável", "paridade deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Tupla de extremos retornada! Energia atual: {energia}.",
+            "dicas": ["Use return min(lista), max(lista) dentro da função."],
+        },
+        {
+            "titulo": "Desempacotar retorno duplo em duas variáveis",
+            "objetivo": "Faça menor, maior = extremos(leituras) e exiba menor e maior com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Receber o retorno em menor, maior = func(...) já separa cada valor em sua própria variável."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe o mínimo e o máximo de leituras em variáveis próprias e exiba ambos."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def limites(xs):\n    return min(xs), max(xs)\n\nlo, hi = limites([4, 9, 2])\nprint(lo, hi)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Desempacote o retorno em duas variáveis e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Paridade verificada com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina num = 8.",
-                'Use if num % 2 == 0: paridade = "par" else: paridade = "impar".',
-                "8 % 2 é igual a 0, então é par.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Retorno duplo desempacotado! Energia atual: {energia}.",
+            "dicas": ["Atribua duas variáveis à chamada da função e imprima com print()."],
+        },
     ],
 }

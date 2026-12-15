@@ -1,65 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 133 — Cidade 03 | Conceito: multiplicação e divisão combinadas para escala."""
-import ast
+"""Fase 133 — Comparar duas listas de recursos com conjuntos."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "ativos": ["S1", "S2", "S3"],
+        "autorizados": ["S2", "S3", "S4"],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    tem_div = any(isinstance(no, ast.BinOp) and isinstance(no.op, (ast.Div, ast.FloorDiv)) for no in ast.walk(arvore))
-    escala = env.get("escala_setor4")
-    if tem_mult and tem_div and isinstance(escala, (int, float)) and not isinstance(escala, bool) and escala >= 15:
-        return None
-    if not (tem_mult and tem_div):
-        return "Use multiplicação (*) e divisão (/ ou //) para calcular escala_setor4."
-    return "A variável escala_setor4 deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Encontre os itens presentes em ambos usando set(ativos) & set(autorizados) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "ativos": ["S1", "S2", "S3"],
+        "autorizados": ["S2", "S3", "S4"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Encontre os itens em ativos que não estão em autorizados com set(ativos) - set(autorizados) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 133,
-    "titulo": "Ajuste de Escala (* e /)",
-    "conceito_logica": "Combinação de multiplicação e divisão para normalizar valores",
-    "boas_vindas_aria": "Na Fase 133 você ajusta a escala de um sinal combinando multiplicação e divisão.",
+    "titulo": "Confronto de Listas",
+    "conceito_logica": "Comparar listas convertendo para set e aplicando interseção (&) e diferença (-)",
+    "boas_vindas_aria": "Fase 133: converter listas em conjuntos revela rapidamente o que coincide e o que sobra.",
     "missoes": [
         {
-            "titulo": "Calcular escala_setor4 >= 15",
-            "objetivo": "Use * e / (ou //) para obter escala_setor4 >= 15.",
+            "titulo": "Achar recursos ativos e autorizados ao mesmo tempo",
+            "objetivo": "Use print(set(ativos) & set(autorizados)) para exibir a interseção.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Normalização de escala",
-                    "paragrafos": [
-                        "Multiplicar e dividir na mesma expressão ajuda a converter unidades ou ajustar faixas de leitura.",
-                        "Verifique a ordem das operações com parênteses se precisar.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule escala_setor4 usando * e divisão e deixe o valor >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A interseção (&) entre dois conjuntos retorna apenas os elementos presentes em ambos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Compare ativos = [\"S1\", \"S2\", \"S3\"] com autorizados = [\"S2\", \"S3\", \"S4\"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'a = ["x", "y"]\nb = ["y", "z"]\nprint(set(a) & set(b))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba set(ativos) & set(autorizados) usando print()."]},
             ],
-            "regras_ast": [
-                ["Operações", "Use * e / (ou //)."],
-                ["Resultado", "escala_setor4 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Interseção de recursos obtida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(set(ativos) & set(autorizados))."],
+        },
+        {
+            "titulo": "Achar recursos ativos fora da lista de autorizados",
+            "objetivo": "Use print(set(ativos) - set(autorizados)) para exibir os itens exclusivos de ativos.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A diferença (-) entre conjuntos retorna o que existe no primeiro e não aparece no segundo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Identifique quais itens de ativos não constam em autorizados."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'a = ["x", "y"]\nb = ["y", "z"]\nprint(set(a) - set(b))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba set(ativos) - set(autorizados) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Escala calculada com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Experimente escala_setor4 = (40 * 3) / 4.",
-                "40 * 3 = 120 e 120 / 4 = 30 (>= 15).",
-                "Confira o nome da variável: escala_setor4.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Diferença entre listas calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(set(ativos) - set(autorizados))."],
+        },
     ],
 }

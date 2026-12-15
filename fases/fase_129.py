@@ -1,68 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 129 — Cidade 03: Núcleo Violeta | Conceito: if/else dentro de laço for."""
-import ast
+"""Fase 129 — Montar diagnósticos textuais a partir de regras e limiares."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "pressao": 95, "limite": 80}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for_if_else = any(
-        isinstance(no, ast.For)
-        and any(isinstance(sub, ast.If) and len(sub.orelse) > 0 for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    pontos = env.get("pontos_ciclo")
-    if tem_for_if_else and isinstance(pontos, (int, float)) and not isinstance(pontos, bool) and pontos >= 10:
-        return None
-    if not tem_for_if_else:
-        return "Coloque uma estrutura if / else dentro de um laço for."
-    return "A variável pontos_ciclo deve atingir >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use if / else para exibir um diagnóstico com print() comparando pressao e limite."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [70, 85, 60, 92], "limite": 80}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Monte uma lista de diagnósticos ('ALTO' ou 'OK') para cada valor de leituras e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 129,
-    "titulo": "Decisão if / else Dentro do for",
-    "conceito_logica": "Ramificação if / else a cada passo de um laço for",
-    "boas_vindas_aria": "Na Fase 129 você coloca if / else dentro de um laço for para tratar cada passo de um jeito.",
+    "titulo": "Diagnóstico de Rede",
+    "conceito_logica": "Traduzir comparações numéricas em mensagens de diagnóstico claras",
+    "boas_vindas_aria": "Fase 129: transformar números em diagnósticos ajuda a operar a cidade com rapidez.",
     "missoes": [
         {
-            "titulo": "Usar if / else dentro de for para pontos_ciclo >= 10",
-            "objetivo": "Use for com if/else interno e deixe pontos_ciclo >= 10.",
+            "titulo": "Diagnosticar pressao em relação ao limite",
+            "objetivo": "Se pressao > limite, exiba \"Pressao acima do limite\"; senão, \"Pressao normal\" com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Decisão por iteração",
-                    "paragrafos": [
-                        "Ter um if / else dentro do for permite que cada volta do laço escolha entre duas ações.",
-                        "Lembre-se de indenter o if dentro do for e o corpo dentro do if/else.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie pontos_ciclo = 0, use for com if/else interno e termine com pontos_ciclo >= 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Comparar uma medição contra um limite com if / else traduz números em orientação direta."]},
+                {"titulo": "História e contexto", "paragrafos": ["Temos pressao = 95 e limite = 80. Gere o diagnóstico correspondente."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'nivel = 50\nmaximo = 60\nif nivel > maximo:\n    print("Acima")\nelse:\n    print("Dentro")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Compare pressao e limite com if / else e imprima o diagnóstico com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "if / else deve estar dentro de um for."],
-                ["Meta", "pontos_ciclo >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Diagnóstico emitido! Energia atual: {energia}.",
+            "dicas": ["Use if pressao > limite: para imprimir a mensagem de alerta e else: para o caso normal."],
+        },
+        {
+            "titulo": "Gerar lista de diagnósticos ('ALTO' / 'OK') para leituras",
+            "objetivo": "Use [\"ALTO\" if v > limite else \"OK\" for v in leituras] e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar a regra de limiar em cada elemento de uma lista produz um vetor de diagnósticos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Classifique cada item de leituras = [70, 85, 60, 92] contra limite = 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'vals = [10, 30]\ncorte = 20\nprint(["ALTO" if x > corte else "OK" for x in vals])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Gere a lista de diagnósticos para leituras e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Decisão dentro do laço concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com pontos_ciclo = 0.",
-                "Use for i in range(1, 5): e dentro if i % 2 == 0: pontos_ciclo += 5 else: pontos_ciclo += 2.",
-                "2 + 5 + 2 + 5 resulta em 14 (>= 10).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Vetor de diagnósticos pronto! Energia atual: {energia}.",
+            "dicas": ["Use [\"ALTO\" if v > limite else \"OK\" for v in leituras] dentro de print()."],
+        },
     ],
 }

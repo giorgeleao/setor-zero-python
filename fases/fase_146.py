@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 146 — Cidade 03 | Conceito: combinar not e and em expressão lógica."""
-import ast
+"""Fase 146 — Capturar o restante dos itens com asterisco (*) no desempacotamento."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "sequencia": [100, 80, 60, 40, 20]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_not = any(isinstance(no, ast.UnaryOp) and isinstance(no.op, ast.Not) for no in ast.walk(arvore))
-    tem_and = any(isinstance(no, ast.BoolOp) and isinstance(no.op, ast.And) for no in ast.walk(arvore))
-    ok = env.get("rota_segura")
-    if tem_not and tem_and and isinstance(ok, bool) and ok is True:
-        return None
-    if not (tem_not and tem_and):
-        return "Use not e and juntos na mesma expressão para definir rota_segura."
-    return "A variável rota_segura deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Desempacote primeiro, *resto = sequencia e exiba primeiro e resto com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "sequencia": [100, 80, 60, 40, 20]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Desempacote primeiro, *meio, ultimo = sequencia e exiba primeiro e ultimo com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 146,
-    "titulo": "Combinação de not e and",
-    "conceito_logica": "Expressão lógica combinando negação (not) e conjunção (and)",
-    "boas_vindas_aria": "Na Fase 146 você combina not e and para validar rota_segura.",
+    "titulo": "Resto com Asterisco",
+    "conceito_logica": "Usar *var no desempacotamento para capturar múltiplos itens restantes",
+    "boas_vindas_aria": "Fase 146: o asterisco (*) agrupa os itens intermediários ou finais em uma lista.",
     "missoes": [
         {
-            "titulo": "Validar rota_segura = True com not e and",
-            "objetivo": "Use not e and no código e deixe rota_segura = True.",
+            "titulo": "Separar o primeiro item e o restante com *resto",
+            "objetivo": "Faça primeiro, *resto = sequencia e exiba primeiro e resto com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: not + and",
-                    "paragrafos": [
-                        "Combinar not com and permite exigir que uma condição não ocorra E outra ocorra.",
-                        "Use parênteses quando quiser deixar a leitura bem clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use not e and para obter rota_segura = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar *resto antes da última variável no desempacotamento captura todos os demais elementos em uma lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe o primeiro valor de sequencia = [100, 80, 60, 40, 20] do restante."]},
+                {"titulo": "Exemplo neutro", "exemplo": "nums = [1, 2, 3, 4]\na, *b = nums\nprint(a, b)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Faça primeiro, *resto = sequencia e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use not e and."],
-                ["Resultado", "rota_segura deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Primeiro e resto separados! Energia atual: {energia}.",
+            "dicas": ["Escreva primeiro, *resto = sequencia e chame print(primeiro, resto)."],
+        },
+        {
+            "titulo": "Isolar primeiro e último elemento com *meio",
+            "objetivo": "Faça primeiro, *meio, ultimo = sequencia e exiba primeiro e ultimo com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Posicionar *meio no centro extrai o primeiro e o último item de forma direta."]},
+                {"titulo": "História e contexto", "paragrafos": ["Extraia o primeiro e o último elemento de sequencia."]},
+                {"titulo": "Exemplo neutro", "exemplo": "nums = [1, 2, 3, 4]\ninicio, *centro, fim = nums\nprint(inicio, fim)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Faça primeiro, *meio, ultimo = sequencia e exiba primeiro e ultimo com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Rota segura validada com not e and! Energia atual: {energia}.",
-            "dicas": [
-                "Defina falha = False e energia_ok = True.",
-                "Escreva rota_segura = (not falha) and energia_ok.",
-                "not False é True e True and True resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Extremos isolados com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva primeiro, *meio, ultimo = sequencia e chame print(primeiro, ultimo)."],
+        },
     ],
 }

@@ -1,65 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 144 — Cidade 03 | Conceito: somar números pares em faixa com range()."""
-import ast
+"""Fase 144 — Contar frequências de itens em um dicionário com .get()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "eventos": ["ok", "alerta", "ok", "ok", "alerta"],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    soma = env.get("soma_pares")
-    if tem_for and tem_mod and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 12:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para somar apenas números pares em soma_pares."
-    return "Faça soma_pares chegar a pelo menos 12."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Monte um dicionário de contagem para eventos usando .get(ev, 0) + 1 e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "eventos": ["ok", "alerta", "ok", "ok", "alerta"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte quantas vezes 'ok' apareceu em eventos e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 144,
-    "titulo": "Soma de Pares na Malha",
-    "conceito_logica": "Filtrar e somar números pares com % 2 == 0 em for",
-    "boas_vindas_aria": "Na Fase 144 você percorre uma faixa com for e soma apenas os números pares em soma_pares.",
+    "titulo": "Contador de Frequência",
+    "conceito_logica": "Acumular ocorrências por chave usando contagem[k] = contagem.get(k, 0) + 1",
+    "boas_vindas_aria": "Fase 144: contar ocorrências em dicionário resume grandes listas em um mapa compacto.",
     "missoes": [
         {
-            "titulo": "Acumular soma_pares >= 12",
-            "objetivo": "Use for e % para somar pares e deixar soma_pares >= 12.",
+            "titulo": "Montar dicionário de frequência de eventos",
+            "objetivo": "Use um laço for com contagem[ev] = contagem.get(ev, 0) + 1 e exiba contagem com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Soma de pares",
-                    "paragrafos": [
-                        "Combinar for com if n % 2 == 0: filtra apenas os valores pares da sequência.",
-                        "Em seguida, somamos esses valores em soma_pares.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_pares = 0, use for e % e termine com soma_pares >= 12.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Fazer contagem[ev] = contagem.get(ev, 0) + 1 cria a chave com 0 na primeira vez e soma 1 a cada ocorrência."]},
+                {"titulo": "História e contexto", "paragrafos": ["Conte quantas vezes cada evento ocorre em eventos = [\"ok\", \"alerta\", \"ok\", \"ok\", \"alerta\"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = ["x", "y", "x"]\nfreq = {}\nfor i in itens:\n    freq[i] = freq.get(i, 0) + 1\nprint(freq)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte o dicionário de contagem de eventos e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Meta", "soma_pares >= 12."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa de frequências gerado! Energia atual: {energia}.",
+            "dicas": ["Inicialize freq = {} e faça freq[ev] = freq.get(ev, 0) + 1 dentro do for."],
+        },
+        {
+            "titulo": "Exibir quantidade de ocorrências de 'ok'",
+            "objetivo": "Monte o dicionário de contagem e exiba print(contagem.get(\"ok\", 0)).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Depois de montar o dicionário de frequência, acessar contagem.get(\"ok\", 0) lê o total daquele evento."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre quantas vezes \"ok\" apareceu em eventos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = ["a", "b", "a"]\nfreq = {}\nfor i in itens:\n    freq[i] = freq.get(i, 0) + 1\nprint(freq.get("a", 0))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Conte os eventos e imprima o total de \"ok\" com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma de pares concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_pares = 0.",
-                "Use for n in range(2, 9): e if n % 2 == 0: soma_pares += n.",
-                "2 + 4 + 6 + 8 resulta em 20 (>= 12).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem de 'ok' exibida! Energia atual: {energia}.",
+            "dicas": ["Após preencher contagem, exiba contagem.get(\"ok\", 0) com print()."],
+        },
     ],
 }

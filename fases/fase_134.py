@@ -1,67 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 134 — Cidade 03 | Conceito: not aplicado a comparação entre parênteses."""
-import ast
+"""Fase 134 — Compor funções simples para resolver etapas maiores."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "valor": 40}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_not_comp = any(
-        isinstance(no, ast.UnaryOp) and isinstance(no.op, ast.Not) and isinstance(no.operand, ast.Compare)
-        for no in ast.walk(arvore)
-    )
-    ok = env.get("fora_de_alerta")
-    if tem_not_comp and isinstance(ok, bool) and ok is True:
-        return None
-    if not tem_not_comp:
-        return "Use not sobre uma comparação entre parênteses, ex.: not (falha > 0)."
-    return "A variável fora_de_alerta deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina duas funções (ex.: dobrar e somar_dez) e use o resultado de uma na outra exibindo com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [10, 20, 30]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que calcule o total e outra que aplique um fator, chame com leituras e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 134,
-    "titulo": "Negação de Comparação com not",
-    "conceito_logica": "Inversão de expressão comparativa usando not (...)",
-    "boas_vindas_aria": "Na Fase 134 você aplica not diretamente sobre uma comparação entre parênteses.",
+    "titulo": "Encadeamento de Funções",
+    "conceito_logica": "Dividir lógica em funções pequenas e encadear o retorno de uma na outra",
+    "boas_vindas_aria": "Fase 134: funções curtas e focadas são fáceis de testar e combinar.",
     "missoes": [
         {
-            "titulo": "Definir fora_de_alerta = True com not (...)",
-            "objetivo": "Use not (...) sobre uma comparação e deixe fora_de_alerta = True.",
+            "titulo": "Encadear duas funções numéricas simples",
+            "objetivo": "Defina dobrar(x) e somar_dez(x), aplique ambas a valor e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Negar uma comparação",
-                    "paragrafos": [
-                        "Colocar uma comparação entre parênteses e usar not na frente inverte o resultado booleano.",
-                        "Se a comparação dentro dos parênteses for False, not (...) vira True.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável, use not (...) em uma comparação falsa e defina fora_de_alerta = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar o retorno de uma função como entrada para outra compõe transformações em etapas claras."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com valor = 40, dobre o valor e depois some 10 usando funções."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def triplo(n):\n    return n * 3\n\ndef mais_cinco(n):\n    return n + 5\n\nprint(mais_cinco(triplo(4)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina dobrar(x) e somar_dez(x), encadeie em valor e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Use not sobre uma comparação."],
-                ["Resultado", "fora_de_alerta deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Funções encadeadas com sucesso! Energia atual: {energia}.",
+            "dicas": ["Chame somar_dez(dobrar(valor)) dentro de print()."],
+        },
+        {
+            "titulo": "Combinar soma de lista com função de fator",
+            "objetivo": "Defina total_lista(xs) e aplicar_fator(val, fator=2), chame com leituras e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Separar agregação (sum) e ajuste (fator) mantém cada responsabilidade isolada."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some leituras = [10, 20, 30] e aplique fator 2 por meio de funções."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def soma_all(seq):\n    return sum(seq)\n\ndef escala(v, k=3):\n    return v * k\n\nprint(escala(soma_all([2, 3])))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina as duas funções, aplique a leituras e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Negação de comparação validada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina falha = 0.",
-                "Escreva fora_de_alerta = not (falha > 0).",
-                "Como falha > 0 é False, not (False) vira True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Composição com lista concluída! Energia atual: {energia}.",
+            "dicas": ["Chame aplicar_fator(total_lista(leituras), 2) dentro de print()."],
+        },
     ],
 }

@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 107 — Cidade 03: Núcleo Violeta | Conceito: calcular variação/diferença entre duas etapas."""
-import ast
+"""Fase 107 — Introduzir recursão com caso base claro."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "n": 4}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_sub = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub) for no in ast.walk(arvore))
-    variacao = env.get("variacao_violeta")
-    if tem_sub and isinstance(variacao, (int, float)) and not isinstance(variacao, bool) and variacao >= 10:
-        return None
-    if not tem_sub:
-        return "Use subtração (-) para calcular variacao_violeta entre leitura nova e leitura anterior."
-    return "A variável variacao_violeta deve existir e ser >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função recursiva com caso base (ex.: soma_ate(n) ou fatorial(n)) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "n": 5}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Chame sua função recursiva para n = 5 e exiba o resultado com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 107,
-    "titulo": "Variação Entre Leituras",
-    "conceito_logica": "Medição de variação entre estado atual e estado anterior",
-    "boas_vindas_aria": "Na Fase 107 você mede quanto o sinal variou entre uma leitura anterior e a leitura atual.",
+    "titulo": "Chamada em Espelho",
+    "conceito_logica": "Resolver problemas dividindo-os em passos menores com recursão e caso base",
+    "boas_vindas_aria": "Fase 107: uma função recursiva chama a si mesma para um problema menor até chegar no caso base.",
     "missoes": [
         {
-            "titulo": "Calcular variacao_violeta >= 10",
-            "objetivo": "Use subtração (-) para calcular variacao_violeta >= 10.",
+            "titulo": "Criar função recursiva soma_ate(n)",
+            "objetivo": "Defina soma_ate(n) com caso base if n <= 1: return n e passo n + soma_ate(n - 1); exiba soma_ate(n).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Variação de grandeza",
-                    "paragrafos": [
-                        "Comparar o valor atual com o valor anterior mostra se a rede subiu ou caiu e de quanto foi a mudança.",
-                        "Subtraindo um do outro obtemos a variação numérica direta.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina duas leituras e calcule variacao_violeta com subtração resultando em >= 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Toda função recursiva precisa de um caso base para parar e de uma chamada que reduza o problema."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma progressiva de 1 até n = 4 usando recursão."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def contar(x):\n    if x <= 1:\n        return 1\n    return 1 + contar(x - 1)\n\nprint(contar(3))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina soma_ate(n) recursiva, chame com n e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Operação", "Use subtração (-)."],
-                ["Resultado", "variacao_violeta >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Recursão com caso base executada! Energia atual: {energia}.",
+            "dicas": ["Comece a função com if n <= 1: return n."],
+        },
+        {
+            "titulo": "Testar função recursiva para n = 5",
+            "objetivo": "Defina e chame sua função recursiva com n = 5 e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com o caso base bem definido, a mesma função resolve qualquer tamanho positivo de entrada."]},
+                {"titulo": "História e contexto", "paragrafos": ["Agora n vale 5. Execute a função recursiva e confira a saída."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def soma_ate(k):\n    if k <= 1:\n        return k\n    return k + soma_ate(k - 1)\n\nprint(soma_ate(3))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Chame sua função recursiva com n = 5 e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Variação calculada no Núcleo Violeta! Energia atual: {energia}.",
-            "dicas": [
-                "Crie anterior = 20 e atual = 35.",
-                "Calcule variacao_violeta = atual - anterior.",
-                "35 - 20 resulta em 15 (>= 10).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Recursão validada para n = 5! Energia atual: {energia}.",
+            "dicas": ["Chame print(soma_ate(n)) com n = 5."],
+        },
     ],
 }

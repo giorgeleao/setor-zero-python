@@ -1,68 +1,83 @@
 # -*- coding: utf-8 -*-
-"""Fase 101 — Cidade 03: Núcleo Violeta | Conceito: variáveis de estado e leitura inicial."""
-import ast
+"""Fase 101 — Abertura da Cidade 03: acessar e percorrer listas de listas (matrizes)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "cidade": "Cidade 03",
+        "grade": [
+            [10, 20, 30],
+            [40, 50, 60],
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "pulso_violeta" for t in no.targets)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("pulso_violeta")
-    if tem_assign and isinstance(val, int) and not isinstance(val, bool) and val >= 15:
-        return None
-    if not tem_assign:
-        return "Crie a variável pulso_violeta e atribua um número inteiro a ela."
-    return "A variável pulso_violeta deve ser um número inteiro >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Acesse um elemento da matriz grade usando dois índices (ex.: grade[1][2]) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "grade": [
+            [10, 20, 30],
+            [40, 50, 60],
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some todos os valores da matriz grade (ex.: sum(sum(linha) for linha in grade)) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 101,
-    "titulo": "Pulso do Núcleo Violeta",
-    "conceito_logica": "Variáveis de estado e leitura inicial em novo setor",
-    "boas_vindas_aria": "Bem-vindo à Cidade 03 — Núcleo Violeta! Na Fase 101 você inicia a leitura da rede com pulso_violeta.",
+    "titulo": "Malha da Cidade 03",
+    "conceito_logica": "Navegar em listas de listas (matrizes) usando dois índices [linha][coluna]",
+    "boas_vindas_aria": "Fase 101: bem-vindo à Cidade 03! Aqui vamos dominar estruturas em grade, tabelas e agrupamentos.",
     "missoes": [
         {
-            "titulo": "Registrar pulso_violeta >= 15",
-            "objetivo": "Defina pulso_violeta como número inteiro >= 15.",
+            "titulo": "Ler célula específica da matriz grade",
+            "objetivo": "Use print(grade[1][2]) para acessar o último elemento da segunda linha.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Estado inicial do setor",
-                    "paragrafos": [
-                        "Ao entrar em um novo setor, organizamos os dados principais em variáveis com nomes claros.",
-                        "Um bom nome facilita ler o programa depois sem precisar adivinhar o que o número significa.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie a variável pulso_violeta com valor inteiro maior ou igual a 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Uma lista de listas funciona como uma tabela: grade[linha][coluna] acessa a linha e depois a coluna."]},
+                {"titulo": "História e contexto", "paragrafos": ["A malha energética da Cidade 03 está organizada em grade = [[10, 20, 30], [40, 50, 60]]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "tabela = [[1, 2], [3, 4]]\nprint(tabela[1][0])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba grade[1][2] usando print()."]},
             ],
-            "regras_ast": [
-                ["Variável", "Atribua um inteiro a pulso_violeta."],
-                ["Meta", "pulso_violeta >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Célula da malha lida com precisão! Energia atual: {energia}.",
+            "dicas": ["O índice 1 é a segunda linha e o índice 2 é o terceiro item dela."],
+        },
+        {
+            "titulo": "Somar todos os valores da matriz grade",
+            "objetivo": "Use print(sum(sum(linha) for linha in grade)) para somar toda a malha.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar sum() em cada linha interna e depois sum() no resultado soma toda a matriz."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a energia total distribuída em todas as células de grade."]},
+                {"titulo": "Exemplo neutro", "exemplo": "tabela = [[2, 3], [4, 5]]\nprint(sum(sum(l) for l in tabela))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Some todos os números de grade e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Núcleo Violeta inicializado! Energia atual: {energia}.",
-            "dicas": [
-                "Use pulso_violeta = 20.",
-                "Não coloque aspas em volta do número para manter como inteiro.",
-                "Confira se o nome está escrito exatamente como pulso_violeta.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma total da malha calculada! Energia atual: {energia}.",
+            "dicas": ["Use sum(sum(linha) for linha in grade) dentro de print()."],
+        },
     ],
 }

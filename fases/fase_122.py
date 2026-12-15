@@ -1,71 +1,79 @@
 # -*- coding: utf-8 -*-
-"""Fase 122 — Cidade 03: Núcleo Violeta | Conceito: limites inclusivos com >= e <=."""
-import ast
+"""Fase 122 — Combinar listas paralelas em registros estruturados."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "nomes": ["Linha 1", "Linha 2"],
+        "cargas": [75, 110],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_ge = any(
-        isinstance(no, ast.Compare) and any(isinstance(op, ast.GtE) for op in no.ops)
-        for no in ast.walk(arvore)
-    )
-    tem_le = any(
-        isinstance(no, ast.Compare) and any(isinstance(op, ast.LtE) for op in no.ops)
-        for no in ast.walk(arvore)
-    )
-    ok = env.get("limites_ok")
-    if tem_ge and tem_le and isinstance(ok, bool) and ok is True:
-        return None
-    if not (tem_ge and tem_le):
-        return "Use >= e <= nas comparações para testar limites inclusivos."
-    return "A variável limites_ok deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Combine nomes e cargas com zip() em uma lista de dicionários ou tuplas e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "nomes": ["Linha 1", "Linha 2"],
+        "cargas": [75, 110],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Percorra zip(nomes, cargas) com for e exiba cada nome e carga com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 122,
-    "titulo": "Limites Inclusivos (>= e <=)",
-    "conceito_logica": "Uso de >= e <= para incluir os valores de borda",
-    "boas_vindas_aria": "Na Fase 122 você usa >= e <= para incluir os próprios valores de borda na validação.",
+    "titulo": "Montagem de Tabela",
+    "conceito_logica": "Unir listas relacionadas com zip() para montar registros estruturados",
+    "boas_vindas_aria": "Fase 122: juntar listas com zip() transforma colunas soltas em linhas organizadas.",
     "missoes": [
         {
-            "titulo": "Validar limites_ok com >= e <=",
-            "objetivo": "Use >= e <= no código e deixe limites_ok = True.",
+            "titulo": "Criar lista de dicionários a partir de nomes e cargas",
+            "objetivo": "Use [{\"nome\": n, \"carga\": c} for n, c in zip(nomes, cargas)] e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Limites inclusivos",
-                    "paragrafos": [
-                        "Usar > testa estritamente maior; já >= aceita também o valor exato da borda.",
-                        "O mesmo vale para < e <= no limite superior.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use >= e <= em comparações e defina limites_ok = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar zip() com dict comprehension transforma duas listas paralelas em uma lista de dicionários."]},
+                {"titulo": "História e contexto", "paragrafos": ["Temos nomes = [\"Linha 1\", \"Linha 2\"] e cargas = [75, 110]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'keys = ["A", "B"]\nvals = [1, 2]\nprint([{"k": k, "v": v} for k, v in zip(keys, vals)])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte a lista de dicionários com zip(nomes, cargas) e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use >= e <= no código."],
-                ["Resultado", "limites_ok deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Registros estruturados criados! Energia atual: {energia}.",
+            "dicas": ["Use [{\"nome\": n, \"carga\": c} for n, c in zip(nomes, cargas)] dentro de print()."],
+        },
+        {
+            "titulo": "Exibir resumo linha a linha com zip()",
+            "objetivo": "Use for nome, carga in zip(nomes, cargas): para imprimir cada par com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Iterar sobre zip(lista1, lista2) permite formatar cada linha de saída com os dois valores juntos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Imprima cada linha acompanhada de sua carga em MW."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'keys = ["A", "B"]\nvals = [1, 2]\nfor k, v in zip(keys, vals):\n    print(k, v)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Percorra zip(nomes, cargas) e exiba nome e carga com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Limites inclusivos validados! Energia atual: {energia}.",
-            "dicas": [
-                "Defina valor = 20.",
-                "Use limites_ok = (valor >= 20) and (valor <= 50).",
-                "Como 20 é igual ao limite inferior, >= retorna True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Resumo por linha exibido! Energia atual: {energia}.",
+            "dicas": ["Use for nome, carga in zip(nomes, cargas): e print(nome, carga)."],
+        },
     ],
 }

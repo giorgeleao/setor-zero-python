@@ -1,87 +1,109 @@
 # -*- coding: utf-8 -*-
-"""Fase 140 — Cidade 03 | Conceito: consolidar bloco 131–140 com função, laço, if e print."""
-import ast
+"""Fase 140 — Checkpoint da Cidade 03: consolidar grade, conjuntos e funções."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "matriz": [
+            [20, 30, 50],
+            [40, 10, 60],
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    total = env.get("energia_setor4")
-    if (
-        tem_func_ret
-        and tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(total, (int, float))
-        and not isinstance(total, bool)
-        and total >= 30
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not (tem_func_ret and tem_loop and tem_if):
-        return "Combine função com return (def/return), laço (for/while) e decisão if."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Exiba o resultado final com print(...)."
-    return "Faça energia_setor4 atingir pelo menos 30."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule e exiba a soma total de matriz com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setores_a": ["Norte", "Sul"],
+        "setores_b": ["Sul", "Leste"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a união de setores_a e setores_b com set(setores_a) | set(setores_b) usando print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "soma_grade": 210, "corte": 200}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função que retorne e exiba se soma_grade >= corte com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 140,
-    "titulo": "Síntese da Cidade 03 I",
-    "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 140 você consolida o bloco de 20 fases unindo função com return, repetição, decisão e print().",
+    "titulo": "Posto Central 03",
+    "conceito_logica": "Consolidar matrizes, união de conjuntos e validação por função",
+    "boas_vindas_aria": "Fase 140: reta final da Cidade 03! Complete as 3 missões.",
     "missoes": [
         {
-            "titulo": "Consolidar energia_setor4 >= 30",
-            "objetivo": "Use def + return, laço, if e print() com energia_setor4 >= 30.",
+            "titulo": "Somar todos os números da matriz",
+            "objetivo": "Use print(sum(sum(linha) for linha in matriz)) para calcular o total da grade.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Integração em blocos",
-                    "paragrafos": [
-                        "Reunir função com retorno, laço, decisão e print() consolida a construção de programas estruturados.",
-                        "Verifique o valor final de energia_setor4 e a mensagem exibida no console.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use def + return, laço e if para alcançar energia_setor4 >= 30 e exiba com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar cada linha com sum() e agregar o resultado soma todos os elementos da matriz."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma total da grade matriz."]},
+                {"titulo": "Exemplo neutro", "exemplo": "g = [[5, 5], [10, 10]]\nprint(sum(sum(l) for l in g))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Some todos os elementos de matriz e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Inclua def + return, laço (for/while), if e print()."],
-                ["Resultado", "energia_setor4 >= 30 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Soma da matriz calculada! Energia atual: {energia}.",
+            "dicas": ["Use sum(sum(linha) for linha in matriz) dentro de print()."],
+        },
+        {
+            "titulo": "Unir setores_a e setores_b sem duplicatas",
+            "objetivo": "Use print(set(setores_a) | set(setores_b)) para exibir a união.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O operador | entre conjuntos une todos os elementos distintos das duas coleções."]},
+                {"titulo": "História e contexto", "paragrafos": ["Junte setores_a e setores_b em um único conjunto de setores."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'x = ["a", "b"]\ny = ["b", "c"]\nprint(set(x) | set(y))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba set(setores_a) | set(setores_b) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Bloco de 20 fases (121–140) concluído com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina energia_setor4 = 0, use for i in range(6): e if i >= 0: energia_setor4 += 5.",
-                "Crie uma função com def e return, chame-a e use print(energia_setor4).",
-                "Ao final, energia_setor4 chega a 30.",
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "União de setores exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(set(setores_a) | set(setores_b))."],
+        },
+        {
+            "titulo": "Confirmar corte da grade com função",
+            "objetivo": "Defina uma função que compare soma_grade >= corte e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular a comparação em uma função torna a regra reutilizável em outras etapas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com soma_grade = 210 e corte = 200, confirme se o corte foi atingido."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def dentro_corte(val, lim):\n    return val >= lim\n\nprint(dentro_corte(120, 100))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com soma_grade e corte e exiba com print()."]},
             ],
-        }
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
+            "sucesso": "Posto Central 03 concluído! Energia atual: {energia}.",
+            "dicas": ["Defina uma função que compare soma_grade >= corte e exiba com print()."],
+        },
     ],
 }

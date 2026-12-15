@@ -1,69 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 138 — Cidade 03 | Conceito: função com return de multiplicação."""
-import ast
+"""Fase 138 — Acumular valores em um laço while até atingir um teto."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "pacotes": [30, 40, 50, 20], "teto": 80}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_mult_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(m, ast.BinOp) and isinstance(m.op, ast.Mult) for m in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_mult_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 20:
-        return None
-    if not tem_func_mult_ret:
-        return "Crie uma função com def que use multiplicação (*) e devolva com return."
-    return "Chame a função para que resultado seja >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use um laço while para somar pacotes sem ultrapassar o teto e exiba o acumulado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "pacotes": [30, 40, 50, 20], "teto": 80}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte quantos pacotes couberam antes de estourar o teto e exiba a contagem com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 138,
-    "titulo": "Função Multiplicadora com return",
-    "conceito_logica": "Encapsular multiplicação e retorno em função def",
-    "boas_vindas_aria": "Na Fase 138 você cria uma função que multiplica valores e devolve o produto com return.",
+    "titulo": "Carga Até o Teto",
+    "conceito_logica": "Controlar acumulação com while verificando limite antes de somar",
+    "boas_vindas_aria": "Fase 138: checar se o próximo pacote cabe evita estourar a capacidade do canal.",
     "missoes": [
         {
-            "titulo": "Criar função com * e return >= 20",
-            "objetivo": "Defina função com * e return (>= 20) e chame a função.",
+            "titulo": "Somar pacotes enquanto não ultrapassar teto",
+            "objetivo": "Use while com índice para somar pacotes enquanto soma + pacotes[i] <= teto e exiba soma com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Produto em função",
-                    "paragrafos": [
-                        "Encapsular uma multiplicação dentro de def permite reutilizar o cálculo sempre que precisar.",
-                        "Chame a função para obter o valor em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def que use * e return (>= 20) e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Testar soma + proximo <= teto antes de somar garante que o acumulado respeite o limite máximo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Temos pacotes = [30, 40, 50, 20] e teto = 80. Acumule o máximo que couber sem passar de 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": "pesos = [10, 15, 20]\nlim = 25\ntot = 0\ni = 0\nwhile i < len(pesos) and tot + pesos[i] <= lim:\n    tot += pesos[i]\n    i += 1\nprint(tot)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use while para somar pacotes até teto e imprima o total com print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter * e return."],
-                ["Resultado", "Chame a função para resultado >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Carga acumulada dentro do teto! Energia atual: {energia}.",
+            "dicas": ["Verifique i < len(pacotes) e soma + pacotes[i] <= teto na condição do while."],
+        },
+        {
+            "titulo": "Contar quantos pacotes entraram antes do limite",
+            "objetivo": "No mesmo processo com while, conte quantos itens foram adicionados e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O próprio contador de passos ou itens adicionados mostra quantos caberam antes do corte."]},
+                {"titulo": "História e contexto", "paragrafos": ["Informe quantos pacotes de pacotes couberam sem ultrapassar teto = 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": "pesos = [10, 15, 20]\nlim = 25\ntot = 0\ncount = 0\nwhile count < len(pesos) and tot + pesos[count] <= lim:\n    tot += pesos[count]\n    count += 1\nprint(count)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Conte quantos pacotes entraram até o teto e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função multiplicadora executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def multiplicar_carga(): return 6 * 4.",
-                "Fora da função, chame multiplicar_carga().",
-                "6 * 4 devolve 24 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem de pacotes até o teto concluída! Energia atual: {energia}.",
+            "dicas": ["Incremente um contador a cada pacote aceito e imprima com print()."],
+        },
     ],
 }

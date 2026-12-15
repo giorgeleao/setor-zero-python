@@ -1,70 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Fase 132 — Cidade 03 | Conceito: atualização com operador -=."""
-import ast
+"""Fase 132 — Ler chaves opcionais com .get() e valor padrão seguro."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "no": {"id": "N-10", "status": "ok"},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_aug_sub = any(
-        isinstance(no, ast.AugAssign)
-        and isinstance(no.op, ast.Sub)
-        and isinstance(no.target, ast.Name)
-        and no.target.id == "reserva"
-        for no in ast.walk(arvore)
-    )
-    res = env.get("reserva")
-    if tem_aug_sub and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 10:
-        return None
-    if not tem_aug_sub:
-        return "Atualize a variável reserva usando -= após criá-la."
-    return "Após usar -=, a variável reserva deve continuar >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use no.get('carga', 0) (ou similar) para ler uma chave opcional com padrão e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "nos": [
+            {"id": "A", "carga": 50},
+            {"id": "B"},
+            {"id": "C", "carga": 30},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some n.get('carga', 0) para todos os itens de nos e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 132,
-    "titulo": "Redução Controlada com -=",
-    "conceito_logica": "Atualização de variável por subtração incremental (-=)",
-    "boas_vindas_aria": "Na Fase 132 você usa -= para descontar um consumo direto da variável reserva mantendo saldo >= 10.",
+    "titulo": "Chave Opcional",
+    "conceito_logica": "Evitar KeyError usando .get(chave, padrao) em dicionários incompletos",
+    "boas_vindas_aria": "Fase 132: nem todo registro traz todas as chaves; .get() com padrão evita erros.",
     "missoes": [
         {
-            "titulo": "Atualizar reserva com -= mantendo >= 10",
-            "objetivo": "Crie reserva, use -= e deixe reserva >= 10.",
+            "titulo": "Ler 'carga' ausente em no usando .get('carga', 0)",
+            "objetivo": "Use print(no.get(\"carga\", 0)) para obter o valor padrão quando a chave não existe.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Operador -=",
-                    "paragrafos": [
-                        "Escrever reserva -= 5 reduz o valor de reserva em 5 unidades diretamente.",
-                        "É a forma compacta de escrever reserva = reserva - 5.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina reserva inicialmente, aplique -= e termine com reserva >= 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Quando uma chave não existe no dicionário, dic.get(chave, padrao) devolve padrao sem lançar KeyError."]},
+                {"titulo": "História e contexto", "paragrafos": ["O dicionário no tem apenas \"id\" e \"status\". Consulte \"carga\" com padrão 0."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'item = {"nome": "X"}\nprint(item.get("pontos", 0))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba no.get(\"carga\", 0) usando print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Use reserva -= valor."],
-                ["Resultado", "reserva >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Leitura segura com .get() concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(no.get(\"carga\", 0))."],
+        },
+        {
+            "titulo": "Somar 'carga' em lista de nós com .get('carga', 0)",
+            "objetivo": "Use print(sum(n.get(\"carga\", 0) for n in nos)) para somar mesmo com chaves faltando.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar .get(chave, 0) dentro de sum() permite somar campos opcionais em listas de dicionários."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista nos tem itens com e sem a chave \"carga\". Some todos com padrão 0."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'lista = [{"v": 10}, {}, {"v": 5}]\nprint(sum(x.get("v", 0) for x in lista))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule e exiba sum(n.get(\"carga\", 0) for n in nos) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Reserva atualizada com -=! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com reserva = 30.",
-                "Use reserva -= 10.",
-                "30 - 10 resulta em 20 (>= 10).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma resiliente de campos opcionais feita! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(n.get(\"carga\", 0) for n in nos))."],
+        },
     ],
 }

@@ -1,71 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 105 — Cidade 03: Núcleo Violeta | Conceito: range() decrescente com passo negativo."""
-import ast
+"""Fase 105 — Escrever decisões compactas com operador ternário."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "carga": 85}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_range_3 = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "range"
-        and len(no.args) == 3
-        for no in ast.walk(arvore)
-    )
-    soma = env.get("soma_reversa")
-    if tem_for and tem_range_3 and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 10:
-        return None
-    if not (tem_for and tem_range_3):
-        return "Use for com range(inicio, fim, passo) usando um passo negativo (ex.: -1 ou -2)."
-    return "Faça soma_reversa chegar a pelo menos 10 durante a contagem regressiva."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use uma expressão condicional ternária (ex.: 'Alta' if carga >= 80 else 'Normal') e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [10, 85, 40, 95]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Transforme valores usando ternário dentro de list comprehension e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 105,
-    "titulo": "Contagem Reversa com range()",
-    "conceito_logica": "Laço for decrescente com passo negativo em range()",
-    "boas_vindas_aria": "Na Fase 105 você faz o range() andar para trás usando um passo negativo.",
+    "titulo": "Decisão em Linha",
+    "conceito_logica": "Aplicar operador ternário (valor_true if condicao else valor_false)",
+    "boas_vindas_aria": "Fase 105: o operador ternário escolhe entre dois valores em uma única expressão.",
     "missoes": [
         {
-            "titulo": "Somar em ordem decrescente com range()",
-            "objetivo": "Use for com range() decrescente e deixe soma_reversa >= 10.",
+            "titulo": "Definir rótulo de carga com ternário",
+            "objetivo": "Use status = \"Alta\" if carga >= 80 else \"Normal\" e exiba status com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Passo negativo em range()",
-                    "paragrafos": [
-                        "Quando o terceiro argumento de range() é negativo (como -1 ou -2), a contagem vai do maior para o menor.",
-                        "Lembre-se de colocar o número inicial maior que o número final.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_reversa = 0, use for com range() decrescente e acumule >= 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão A if condicao else B devolve A quando a condição é verdadeira e B quando é falsa."]},
+                {"titulo": "História e contexto", "paragrafos": ["Avalie carga = 85 com uma decisão compacta."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'temp = 35\nmodo = "Quente" if temp > 30 else "Ok"\nprint(modo)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use o operador ternário para classificar carga e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Use for com range(a, b, c)."],
-                ["Meta", "soma_reversa >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Decisão ternária executada! Energia atual: {energia}.",
+            "dicas": ["Coloque o resultado verdadeiro antes do if e o alternativo depois do else."],
+        },
+        {
+            "titulo": "Rotular toda a lista valores com ternário",
+            "objetivo": "Use [\"Alta\" if v >= 80 else \"Normal\" for v in valores] e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar ternário antes do for em uma list comprehension transforma cada item em uma classificação."]},
+                {"titulo": "História e contexto", "paragrafos": ["Classifique cada leitura de valores = [10, 85, 40, 95]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'nums = [2, 12]\nprint(["Par" if n % 2 == 0 else "Impar" for n in nums])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Transforme valores com ternário em list comprehension e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contagem reversa concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_reversa = 0.",
-                "Use for k in range(10, 0, -2): e faça soma_reversa += k.",
-                "10 + 8 + 6 + 4 + 2 resulta em 30.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista rotulada com ternário! Energia atual: {energia}.",
+            "dicas": ["Escreva [\"Alta\" if v >= 80 else \"Normal\" for v in valores] dentro de print()."],
+        },
     ],
 }

@@ -1,65 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 139 — Cidade 03 | Conceito: acumular valores acima de um piso em for."""
-import ast
+"""Fase 139 — Ordenar chaves de dicionário pelos seus valores com sorted(..., key=d.get)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "niveis": {"Norte": 60, "Sul": 95, "Leste": 40},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    soma = env.get("soma_piso")
-    if tem_for and tem_if and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 12:
-        return None
-    if not (tem_for and tem_if):
-        return "Use for e if para somar apenas valores acima do piso em soma_piso."
-    return "A variável soma_piso deve chegar a pelo menos 12."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene as chaves de niveis pelo valor com sorted(niveis, key=niveis.get) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "niveis": {"Norte": 60, "Sul": 95, "Leste": 40},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene as chaves de niveis do maior para o menor valor (reverse=True) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 139,
-    "titulo": "Soma Acima do Piso em for",
-    "conceito_logica": "Acumulador filtrado por valor mínimo dentro de laço for",
-    "boas_vindas_aria": "Na Fase 139 você percorre uma faixa com for e acumula em soma_piso só o que supera o piso.",
+    "titulo": "Ranking de Chaves",
+    "conceito_logica": "Ordenar chaves de dicionário pelo valor associado com sorted(d, key=d.get)",
+    "boas_vindas_aria": "Fase 139: sorted(dic, key=dic.get) devolve as chaves na ordem dos seus valores.",
     "missoes": [
         {
-            "titulo": "Acumular soma_piso >= 12 com for e if",
-            "objetivo": "Use for e if para somar valores >= 12 em soma_piso.",
+            "titulo": "Ordenar regiões de niveis do menor para o maior valor",
+            "objetivo": "Use print(sorted(niveis, key=niveis.get)) para exibir as chaves ordenadas.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Piso de acumulação",
-                    "paragrafos": [
-                        "Filtrar por um valor mínimo dentro de um for evita que leituras fracas entrem no total.",
-                        "Apenas o que passa no if é somado ao acumulador.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_piso = 0, use for e if e termine com soma_piso >= 12.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar key=dicionario.get ao sorted(dicionario) ordena as chaves de acordo com o valor de cada uma."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ordene as regiões de niveis = {\"Norte\": 60, \"Sul\": 95, \"Leste\": 40} da menor para a maior carga."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'pts = {"A": 30, "B": 10, "C": 20}\nprint(sorted(pts, key=pts.get))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(niveis, key=niveis.get) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e if."],
-                ["Meta", "soma_piso >= 12."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Chaves ordenadas por valor! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(niveis, key=niveis.get))."],
+        },
+        {
+            "titulo": "Ordenar regiões de niveis do maior para o menor valor",
+            "objetivo": "Use print(sorted(niveis, key=niveis.get, reverse=True)) para ordenar em ordem decrescente.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar key=dicionario.get com reverse=True coloca as chaves de maior valor primeiro."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre as regiões de niveis da maior para a menor carga."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'pts = {"A": 30, "B": 10, "C": 20}\nprint(sorted(pts, key=pts.get, reverse=True))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(niveis, key=niveis.get, reverse=True) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma acima do piso concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_piso = 0.",
-                "Use for v in range(1, 8): e if v >= 4: soma_piso += v.",
-                "4 + 5 + 6 + 7 resulta em 22 (>= 12).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Ranking decrescente de chaves exibido! Energia atual: {energia}.",
+            "dicas": ["Adicione reverse=True dentro de sorted(niveis, key=niveis.get, reverse=True)."],
+        },
     ],
 }

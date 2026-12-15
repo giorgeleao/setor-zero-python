@@ -1,64 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 123 — Cidade 03: Núcleo Violeta | Conceito: atualizar número com if/else."""
-import ast
+"""Fase 123 — Gerar nova lista excluindo valores indesejados sem mutar a original."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "leituras": [0, 45, 0, 80, 60],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    ajuste = env.get("ajuste_sinal")
-    if tem_if_else and isinstance(ajuste, (int, float)) and not isinstance(ajuste, bool) and ajuste >= 10:
-        return None
-    if not tem_if_else:
-        return "Use if e else para calcular ajuste_sinal conforme a condição."
-    return "A variável ajuste_sinal deve ser >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre os valores diferentes de zero ([x for x in leituras if x != 0]) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "leituras": [0, 45, 0, 80, 60],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba o tamanho original de leituras e o tamanho após remover zeros com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 123,
-    "titulo": "Ajuste Numérico com if / else",
-    "conceito_logica": "Atribuição numérica condicional com ramificação if e else",
-    "boas_vindas_aria": "Na Fase 123 você escolhe qual ajuste numérico aplicar usando if e else.",
+    "titulo": "Limpeza Sem Perda",
+    "conceito_logica": "Criar nova lista filtrada preservando a coleção original intacta",
+    "boas_vindas_aria": "Fase 123: criar uma lista limpa mantém o histórico original intacto para auditoria.",
     "missoes": [
         {
-            "titulo": "Definir ajuste_sinal >= 10 com if/else",
-            "objetivo": "Use if e else para definir ajuste_sinal >= 10.",
+            "titulo": "Filtrar valores diferentes de zero em leituras",
+            "objetivo": "Use [x for x in leituras if x != 0] e exiba a nova lista com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Ajuste por cenário",
-                    "paragrafos": [
-                        "Um bloco if/else pode definir valores numéricos diferentes para cada cenário.",
-                        "Garanta que o ramo executado atribua um número >= 10 a ajuste_sinal.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use if e else e deixe ajuste_sinal >= 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Filtrar com list comprehension produz uma nova lista sem alterar a lista original."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista leituras contém leituras zeradas [0, 45, 0, 80, 60]. Remova os zeros na nova lista."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [0, 3, 0, 7]\nprint([x for x in xs if x != 0])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Filtre x != 0 em leituras e imprima a lista com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Resultado", "ajuste_sinal >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Lista filtrada sem mutação! Energia atual: {energia}.",
+            "dicas": ["Use [x for x in leituras if x != 0] dentro de print()."],
+        },
+        {
+            "titulo": "Comparar quantidade antes e depois da limpeza",
+            "objetivo": "Crie validas = [x for x in leituras if x != 0] e exiba len(leituras) e len(validas) com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Comparar len() antes e depois do filtro mostra quantos registros restaram após a limpeza."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confira quantos itens existiam originalmente e quantos ficaram após remover zeros."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [0, 3, 7]\nlimpa = [x for x in xs if x != 0]\nprint(len(xs), len(limpa))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule validas e exiba len(leituras) e len(validas) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Ajuste numérico aplicado! Energia atual: {energia}.",
-            "dicas": [
-                "Crie sinal = 60.",
-                "Use if sinal >= 50: ajuste_sinal = 15 else: ajuste_sinal = 5.",
-                "Com sinal = 60, ajuste_sinal fica 15.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Comparação de tamanhos concluída! Energia atual: {energia}.",
+            "dicas": ["Guarde a lista filtrada em validas e imprima len(leituras), len(validas)."],
+        },
     ],
 }

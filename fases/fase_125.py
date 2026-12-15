@@ -1,65 +1,82 @@
 # -*- coding: utf-8 -*-
-"""Fase 125 — Cidade 03: Núcleo Violeta | Conceito: contar itens acima de um limiar em for."""
-import ast
+"""Fase 125 — Acessar e atualizar valores dentro de dicionários aninhados."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rede": {
+            "norte": {"carga": 85, "ativa": True},
+            "sul": {"carga": 40, "ativa": False},
+        },
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    qtd = env.get("acima_limiar")
-    if tem_for and tem_if and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 3:
-        return None
-    if not (tem_for and tem_if):
-        return "Combine for e if para contar quantos itens superam o limiar."
-    return "A variável acima_limiar deve ser inteira e >= 3."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Acesse rede['norte']['carga'] (ou similar) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rede": {
+            "norte": {"carga": 85, "ativa": True},
+            "sul": {"carga": 40, "ativa": False},
+        },
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Atualize rede['sul']['ativa'] = True (ou altere uma carga) e exiba rede com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 125,
-    "titulo": "Contagem Acima do Limiar",
-    "conceito_logica": "Contagem condicional de elementos acima de um valor de corte",
-    "boas_vindas_aria": "Na Fase 125 você percorre uma faixa com for e conta quantos passos superam o limiar.",
+    "titulo": "Árvore de Subestações",
+    "conceito_logica": "Navegar e modificar chaves em dicionários aninhados dic[c1][c2]",
+    "boas_vindas_aria": "Fase 125: cada colchete em dic[c1][c2] desce um nível dentro da estrutura.",
     "missoes": [
         {
-            "titulo": "Contar acima_limiar >= 3",
-            "objetivo": "Use for e if para contar pelo menos 3 itens em acima_limiar.",
+            "titulo": "Ler carga da subestação 'norte'",
+            "objetivo": "Use print(rede[\"norte\"][\"carga\"]) para exibir o valor aninhado.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contagem por limiar",
-                    "paragrafos": [
-                        "Contar quantos valores passam de um corte ajuda a avaliar desempenho e frequência.",
-                        "Use um contador iniciado em 0 e some +1 quando o if for verdadeiro.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie acima_limiar = 0, use for e if e conte pelo menos 3 ocorrências.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Em dicionários dentro de dicionários, encadear chaves dic[chave_externa][chave_interna] acessa o dado interno."]},
+                {"titulo": "História e contexto", "paragrafos": ["O dicionário rede guarda subestações com \"carga\" e \"ativa\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'mapa = {"a": {"pts": 15}}\nprint(mapa["a"]["pts"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba rede[\"norte\"][\"carga\"] usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e if."],
-                ["Contador", "acima_limiar inteiro >= 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Leitura aninhada concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(rede[\"norte\"][\"carga\"])."],
+        },
+        {
+            "titulo": "Ativar subestação 'sul' no dicionário aninhado",
+            "objetivo": "Faça rede[\"sul\"][\"ativa\"] = True e exiba rede com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Atribuir a dic[chave_externa][chave_interna] modifica o campo interno no lugar."]},
+                {"titulo": "História e contexto", "paragrafos": ["Marque \"ativa\" como True dentro de rede[\"sul\"] e mostre o dicionário."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'mapa = {"a": {"ok": False}}\nmapa["a"]["ok"] = True\nprint(mapa)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina rede[\"sul\"][\"ativa\"] = True e imprima rede com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contagem acima do limiar concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com acima_limiar = 0.",
-                "Use for n in range(1, 8): e if n >= 5: acima_limiar += 1.",
-                "Os valores 5, 6 e 7 atendem (total 3).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Estado interno atualizado! Energia atual: {energia}.",
+            "dicas": ["Faça rede[\"sul\"][\"ativa\"] = True e chame print(rede)."],
+        },
     ],
 }

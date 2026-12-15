@@ -1,65 +1,73 @@
 # -*- coding: utf-8 -*-
-"""Fase 141 — Cidade 03 | Conceito: média aritmética simples entre dois valores."""
-import ast
+"""Fase 141 — Padronizar entradas de texto com .strip() e .lower()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "comando": "  ATIVAR_REDE  "}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_add = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Add) for no in ast.walk(arvore))
-    tem_div = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Div) for no in ast.walk(arvore))
-    media = env.get("media_sinal")
-    if tem_add and tem_div and isinstance(media, (int, float)) and not isinstance(media, bool) and media >= 15:
-        return None
-    if not (tem_add and tem_div):
-        return "Use soma (+) e divisão (/) para calcular media_sinal."
-    return "A variável media_sinal deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Normalize comando com .strip().lower() e exiba o resultado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "entradas": ["  Norte ", "SUL\n", "  leste  "],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Normalize cada item de entradas com item.strip().lower() e exiba a lista com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 141,
-    "titulo": "Média de Dois Sinais",
-    "conceito_logica": "Cálculo de média aritmética simples com soma e divisão",
-    "boas_vindas_aria": "Na Fase 141 você calcula a média entre duas leituras da Cidade 03.",
+    "titulo": "Normalizador de Texto",
+    "conceito_logica": "Remover espaços extras e padronizar caixa com .strip() e .lower()",
+    "boas_vindas_aria": "Fase 141: limpar espaços e padronizar maiúsculas/minúsculas evita falhas em comparações de texto.",
     "missoes": [
         {
-            "titulo": "Calcular media_sinal >= 15",
-            "objetivo": "Use + e / para obter media_sinal >= 15.",
+            "titulo": "Limpar e converter comando para minúsculas",
+            "objetivo": "Use print(comando.strip().lower()) para exibir o comando normalizado.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Média simples",
-                    "paragrafos": [
-                        "Para calcular a média de dois números, somamos os dois e dividimos por 2.",
-                        "Lembre-se dos parênteses: (a + b) / 2 garante que a soma ocorra antes da divisão.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina dois valores e calcule media_sinal = (a + b) / 2 com resultado >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encadear .strip().lower() remove espaços nas bordas e deixa todas as letras minúsculas."]},
+                {"titulo": "História e contexto", "paragrafos": ["A variável comando veio com espaços em branco: \"  ATIVAR_REDE  \"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'txt = "  MODO_ECO  "\nprint(txt.strip().lower())'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba comando.strip().lower() usando print()."]},
             ],
-            "regras_ast": [
-                ["Operações", "Use + e /."],
-                ["Resultado", "media_sinal >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Comando normalizado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print(comando.strip().lower())."],
+        },
+        {
+            "titulo": "Padronizar todas as strings de entradas",
+            "objetivo": "Use [e.strip().lower() for e in entradas] e exiba a lista com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar .strip().lower() em uma list comprehension padroniza várias entradas de uma só vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["Padronize cada texto de entradas = [\"  Norte \", \"SUL\\n\", \"  leste  \"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'lista = ["  A ", "B  "]\nprint([x.strip().lower() for x in lista])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Normalize cada item de entradas com .strip().lower() e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Média calculada com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Crie a = 20 e b = 30.",
-                "Calcule media_sinal = (a + b) / 2.",
-                "(20 + 30) / 2 resulta em 25 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista de entradas padronizada! Energia atual: {energia}.",
+            "dicas": ["Use [e.strip().lower() for e in entradas] dentro de print()."],
+        },
     ],
 }

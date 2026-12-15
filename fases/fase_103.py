@@ -1,69 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 103 — Cidade 03: Núcleo Violeta | Conceito: guardar resultado de comparação em variável."""
-import ast
+"""Fase 103 — Extrair valores únicos de coleções usando set comprehension."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "eventos": [
+            {"zona": "Norte", "ok": True},
+            {"zona": "Sul", "ok": False},
+            {"zona": "Norte", "ok": True},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign_comp = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "sinal_forte" for t in no.targets)
-        and isinstance(no.value, ast.Compare)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("sinal_forte")
-    if tem_assign_comp and isinstance(val, bool) and val is True:
-        return None
-    if not tem_assign_comp:
-        return "Atribua diretamente uma comparação (ex.: sinal_forte = nivel > 50) à variável sinal_forte."
-    return "A comparação deve resultar em True para sinal_forte."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Extraia o conjunto único de zonas com {e['zona'] for e in eventos} e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "eventos": [
+            {"zona": "Norte", "ok": True},
+            {"zona": "Sul", "ok": False},
+            {"zona": "Norte", "ok": True},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba quantas zonas distintas existem usando len({e['zona'] for e in eventos}) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 103,
-    "titulo": "Comparação Direta em Variável",
-    "conceito_logica": "Armazenar resultado booleano de comparação em variável",
-    "boas_vindas_aria": "Na Fase 103 você guarda o resultado de uma comparação direto dentro de uma variável booleana.",
+    "titulo": "Zonas Distintas",
+    "conceito_logica": "Extrair categorias únicas de registros usando set comprehension {expr for x in seq}",
+    "boas_vindas_aria": "Fase 103: usar chaves {} em compreensões cria um conjunto (set) já sem repetições.",
     "missoes": [
         {
-            "titulo": "Definir sinal_forte com comparação",
-            "objetivo": "Faça sinal_forte receber uma comparação que avalie como True.",
+            "titulo": "Obter conjunto de zonas únicas",
+            "objetivo": "Use {e[\"zona\"] for e in eventos} e exiba o conjunto com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Comparação como valor",
-                    "paragrafos": [
-                        "Uma comparação como carga >= 50 já produz True ou False.",
-                        "Você pode guardar esse resultado direto em uma variável sem precisar escrever um if apenas para atribuir True.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica e faça sinal_forte receber uma comparação verdadeira.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A sintaxe {x[\"campo\"] for x in lista} percorre os registros e guarda cada valor distinto uma única vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista eventos tem registros repetidos da zona \"Norte\". Descubra quais zonas participaram."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'logs = [{"setor": "A"}, {"setor": "B"}, {"setor": "A"}]\nprint({l["setor"] for l in logs})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Extraia as zonas únicas de eventos com set comprehension e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Atribuição", "sinal_forte deve receber uma expressão de comparação."],
-                ["Valor", "sinal_forte deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Zonas distintas extraídas! Energia atual: {energia}.",
+            "dicas": ["Use chaves {} em vez de colchetes [] para gerar um conjunto único."],
+        },
+        {
+            "titulo": "Contar quantas zonas distintas existem",
+            "objetivo": "Use print(len({e[\"zona\"] for e in eventos})) para exibir o total de zonas únicas.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar len() sobre um set comprehension responde quantas categorias distintas existem nos dados."]},
+                {"titulo": "História e contexto", "paragrafos": ["Informe o número de zonas distintas registradas em eventos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'logs = [{"setor": "A"}, {"setor": "B"}, {"setor": "A"}]\nprint(len({l["setor"] for l in logs}))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule e exiba len({e[\"zona\"] for e in eventos}) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Expressão booleana armazenada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina carga = 80.",
-                "Escreva sinal_forte = carga >= 50.",
-                "Como 80 >= 50 é verdadeiro, sinal_forte vira True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Total de zonas distintas calculado! Energia atual: {energia}.",
+            "dicas": ["Envolva o conjunto com len(...) dentro de print()."],
+        },
     ],
 }

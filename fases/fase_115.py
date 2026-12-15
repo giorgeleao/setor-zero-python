@@ -1,64 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 115 — Cidade 03: Núcleo Violeta | Conceito: validar valor não negativo com if/else."""
-import ast
+"""Fase 115 — Combinar dois dicionários com o operador |."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "base": {"modo": "auto", "nivel": 2},
+        "override": {"nivel": 5, "turbo": True},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    valido = env.get("entrada_valida")
-    if tem_if_else and isinstance(valido, bool) and valido is True:
-        return None
-    if not tem_if_else:
-        return "Use if e else para validar se a entrada não é negativa."
-    return "A variável entrada_valida deve ser True para um valor válido."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Combine base e override com 'base | override' e exiba o dicionário resultante com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "base": {"modo": "auto", "nivel": 2},
+        "override": {"nivel": 5, "turbo": True},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba o valor final de 'nivel' após combinar base | override usando print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 115,
-    "titulo": "Validação de Entrada com if / else",
-    "conceito_logica": "Validação de domínio (valor >= 0) com ramificação if e else",
-    "boas_vindas_aria": "Na Fase 115 você valida se um valor de entrada está dentro do domínio permitido (>= 0) usando if e else.",
+    "titulo": "Fusão de Configurações",
+    "conceito_logica": "Mesclar dicionários com | (chaves da direita prevalecem em conflito)",
+    "boas_vindas_aria": "Fase 115: o operador | une dicionários e deixa a chave da direita sobrescrever se houver empate.",
     "missoes": [
         {
-            "titulo": "Validar entrada_valida com if e else",
-            "objetivo": "Use if e else para testar valor >= 0 e definir entrada_valida = True.",
+            "titulo": "Unir base e override com o operador |",
+            "objetivo": "Use print(base | override) para exibir a configuração mesclada.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Validação de entrada",
-                    "paragrafos": [
-                        "Antes de processar um número, muitos programas verificam se ele faz sentido (por exemplo, não ser negativo).",
-                        "Com if e else, você trata tanto o caso válido quanto o caso inválido.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável >= 0, valide com if e else e deixe entrada_valida = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O operador | entre dois dicionários cria um novo dicionário com as chaves de ambos; o da direita vence conflitos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique override sobre base para atualizar a configuração da Cidade 03."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd1 = {"a": 1, "b": 2}\nd2 = {"b": 9, "c": 3}\nprint(d1 | d2)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Mescle base e override com | e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Resultado", "entrada_valida deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Configurações mescladas com |! Energia atual: {energia}.",
+            "dicas": ["Escreva print(base | override)."],
+        },
+        {
+            "titulo": "Consultar chave 'nivel' após fusão",
+            "objetivo": "Faça cfg = base | override e exiba print(cfg[\"nivel\"]).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Guardar a fusão em uma variável permite consultar qualquer chave já atualizada."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confira qual valor de \"nivel\" ficou após mesclar base e override."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd1 = {"x": 1}\nd2 = {"x": 7}\nunido = d1 | d2\nprint(unido["x"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Mescle base | override e exiba a chave \"nivel\" com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Entrada validada no Núcleo Violeta! Energia atual: {energia}.",
-            "dicas": [
-                "Defina qtd = 12.",
-                "Use if qtd >= 0: entrada_valida = True else: entrada_valida = False.",
-                "Confira a indentação dos dois blocos.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Valor final de 'nivel' conferido! Energia atual: {energia}.",
+            "dicas": ["Faça cfg = base | override e depois print(cfg[\"nivel\"])."],
+        },
     ],
 }

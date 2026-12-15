@@ -1,87 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 150 — Cidade 03 | Conceito: encerrar Cidade 03 unindo def/return, laço, if e print."""
-import ast
+"""Fase 150 — Encerramento da Cidade 03: consolidar lógica de coleções e funções."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setores": [
+            {"nome": "Norte", "carga": 80, "ok": True},
+            {"nome": "Sul", "carga": 95, "ok": True},
+            {"nome": "Leste", "carga": 50, "ok": False},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    nucleo = env.get("nucleo_setor4_final")
-    if (
-        tem_func_ret
-        and tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(nucleo, (int, float))
-        and not isinstance(nucleo, bool)
-        and nucleo >= 30
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not (tem_func_ret and tem_loop and tem_if):
-        return "Combine função com return (def/return), laço (for/while) e decisão if."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Exiba o encerramento com print(...)."
-    return "Faça nucleo_setor4_final atingir pelo menos 30."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre os setores com ok == True e exiba a lista ou soma de 'carga' com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 15
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setores": [
+            {"nome": "Norte", "carga": 80, "ok": True},
+            {"nome": "Sul", "carga": 95, "ok": True},
+            {"nome": "Leste", "carga": 50, "ok": False},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba o nome do setor com maior 'carga' usando max(setores, key=lambda s: s['carga'])['nome'] e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "carga_ativa": 175, "meta_cidade": 150}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que avalie carga_ativa >= meta_cidade e exiba o resultado com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 20
 
 
 FASE = {
     "numero": 150,
-    "titulo": "Encerramento da Cidade 03",
-    "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 150 você encerra a Cidade 03 integrando função com return, repetição, decisão e print().",
+    "titulo": "Portal da Cidade 03",
+    "conceito_logica": "Integrar filtragem, busca de máximo por chave e validação final em função",
+    "boas_vindas_aria": "Fase 150: encerramento da Cidade 03! Complete as 3 missões para liberar a próxima etapa.",
     "missoes": [
         {
-            "titulo": "Consolidar nucleo_setor4_final >= 30",
-            "objetivo": "Use def + return, laço, if e print() com nucleo_setor4_final >= 30.",
+            "titulo": "Somar carga dos setores com ok == True",
+            "objetivo": "Use print(sum(s[\"carga\"] for s in setores if s[\"ok\"])) para somar cargas válidas.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Fechamento da Cidade 03",
-                    "paragrafos": [
-                        "Fechar o setor reunindo função com retorno, laço, decisão e print() consolida o domínio do fluxo lógico.",
-                        "Verifique se nucleo_setor4_final atinge >= 30 e imprime uma saída clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use def + return, laço e if para alcançar nucleo_setor4_final >= 30 e exiba com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar sum() com condição if s[\"ok\"] calcula o total apenas dos setores ativos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some o campo \"carga\" dos itens de setores que estão com ok == True."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [{"v": 10, "ok": True}, {"v": 20, "ok": False}]\nprint(sum(i["v"] for i in itens if i["ok"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule e exiba sum(s[\"carga\"] for s in setores if s[\"ok\"]) com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Inclua def + return, laço (for/while), if e print()."],
-                ["Resultado", "nucleo_setor4_final >= 30 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Carga válida da Cidade 03 somada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(s[\"carga\"] for s in setores if s[\"ok\"]))."],
+        },
+        {
+            "titulo": "Identificar o nome do setor de maior carga",
+            "objetivo": "Use topo = max(setores, key=lambda s: s[\"carga\"]) e exiba print(topo[\"nome\"]).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar max(..., key=lambda s: s[\"carga\"]) retorna o dicionário de maior carga para ler seu \"nome\"."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra qual setor de setores tem a maior \"carga\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [{"rot": "A", "v": 12}, {"rot": "B", "v": 30}]\nbest = max(itens, key=lambda i: i["v"])\nprint(best["rot"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Encontre o setor de maior \"carga\" e imprima seu \"nome\" com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Cidade 03 encerrada com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina nucleo_setor4_final = 0, use for i in range(6): e if i >= 0: nucleo_setor4_final += 5.",
-                "Crie uma função com def e return, chame-a e use print(nucleo_setor4_final).",
-                "Ao final, nucleo_setor4_final chega a 30.",
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Setor de maior carga identificado! Energia atual: {energia}.",
+            "dicas": ["Use max(setores, key=lambda s: s[\"carga\"]) e acesse [\"nome\"]."],
+        },
+        {
+            "titulo": "Validar fechamento da Cidade 03 com função",
+            "objetivo": "Defina uma função que compare carga_ativa e meta_cidade e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular a validação final em uma função deixa a regra limpa e fácil de testar."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com carga_ativa = 175 e meta_cidade = 150, valide se a meta foi superada."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def meta_ok(atual, alvo):\n    return atual >= alvo\n\nprint(meta_ok(90, 80))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com carga_ativa e meta_cidade e exiba com print()."]},
             ],
-        }
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
+            "sucesso": "Cidade 03 concluída com êxito! Energia atual: {energia}.",
+            "dicas": ["Defina uma função que compare carga_ativa >= meta_cidade e chame print(...) com o retorno."],
+        },
     ],
 }

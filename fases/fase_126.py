@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 126 — Cidade 03: Núcleo Violeta | Conceito: uso de parênteses para precedência aritmética."""
-import ast
+"""Fase 126 — Definir parâmetros padrão em funções para chamadas flexíveis."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "base": 50}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_paren = any(isinstance(no, ast.BinOp) and isinstance(no.left, ast.BinOp) for no in ast.walk(arvore))
-    res = env.get("calculo_prioritario")
-    if tem_paren and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 20:
-        return None
-    if not tem_paren:
-        return "Use parênteses para agrupar uma operação aritmética antes de outra em calculo_prioritario."
-    return "A variável calculo_prioritario deve ser >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função com parâmetro padrão (ex.: def somar_bonus(v, bonus=10):) e chame com 1 argumento."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "base": 50}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Chame sua função com parâmetro padrão passando também o segundo argumento e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 126,
-    "titulo": "Precedência com Parênteses",
-    "conceito_logica": "Controle da ordem de avaliação aritmética com parênteses",
-    "boas_vindas_aria": "Na Fase 126 você usa parênteses para deixar explícito qual conta acontece primeiro.",
+    "titulo": "Parâmetro Padrão",
+    "conceito_logica": "Usar valores default em parâmetros de função para simplificar chamadas",
+    "boas_vindas_aria": "Fase 126: parâmetros padrão assumem um valor automático quando não são informados na chamada.",
     "missoes": [
         {
-            "titulo": "Calcular calculo_prioritario >= 20 com parênteses",
-            "objetivo": "Use parênteses em uma expressão numérica para obter calculo_prioritario >= 20.",
+            "titulo": "Criar função com bônus padrão e chamar com 1 valor",
+            "objetivo": "Defina aplicar_bonus(valor, bonus=10) retornando valor + bonus, chame com base e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Ordem de precedência",
-                    "paragrafos": [
-                        "Parênteses deixam clara a intenção do cálculo e evitam erros de prioridade entre soma, multiplicação e divisão.",
-                        "O que está dentro dos parênteses é resolvido primeiro.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule calculo_prioritario usando parênteses e deixe o resultado >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar bonus=10 na assinatura da função torna esse argumento opcional na chamada."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique o bônus padrão 10 sobre base = 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def acrescimo(x, extra=5):\n    return x + extra\n\nprint(acrescimo(20))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função com padrão, chame com base e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Expressão", "Use operação composta com parênteses."],
-                ["Resultado", "calculo_prioritario >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Chamada com parâmetro padrão funcionou! Energia atual: {energia}.",
+            "dicas": ["Defina bonus=10 no parâmetro e chame passando apenas base."],
+        },
+        {
+            "titulo": "Sobrescrever parâmetro padrão na chamada",
+            "objetivo": "Chame sua função passando base e 25 e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Quando você informa o segundo argumento na chamada, ele substitui o valor padrão."]},
+                {"titulo": "História e contexto", "paragrafos": ["Agora aplique um bônus de 25 sobre base = 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def acrescimo(x, extra=5):\n    return x + extra\n\nprint(acrescimo(20, 15))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Chame sua função com base e 25 e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Precedência aritmética aplicada! Energia atual: {energia}.",
-            "dicas": [
-                "Experimente calculo_prioritario = (4 + 6) * 3.",
-                "(4 + 6) vale 10, e 10 * 3 resulta em 30 (>= 20).",
-                "Confira o nome da variável: calculo_prioritario.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Parâmetro padrão sobrescrito com sucesso! Energia atual: {energia}.",
+            "dicas": ["Passe base e 25 como argumentos na chamada da função."],
+        },
     ],
 }

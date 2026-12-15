@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 145 — Cidade 03 | Conceito: testar valor estritamente positivo (> 0) com if/else."""
-import ast
+"""Fase 145 — Criar função parametrizada para filtrar listas por limiar."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [25, 80, 45, 95, 60], "corte": 50}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    pos = env.get("sinal_positivo")
-    if tem_if_else and isinstance(pos, bool) and pos is True:
-        return None
-    if not tem_if_else:
-        return "Use if e else para testar se o valor é maior que 0 e definir sinal_positivo."
-    return "A variável sinal_positivo deve ser True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que filtre valores acima de um limiar, chame com valores e corte e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [25, 80, 45, 95, 60], "corte": 50}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a quantidade de itens filtrados acima de corte usando len(...) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 145,
-    "titulo": "Teste de Positividade (> 0)",
-    "conceito_logica": "Verificação de valor estritamente positivo com if e else",
-    "boas_vindas_aria": "Na Fase 145 você verifica se um sinal é estritamente maior que 0 usando if e else.",
+    "titulo": "Filtro Parametrizado",
+    "conceito_logica": "Passar limiar como parâmetro em função de filtragem",
+    "boas_vindas_aria": "Fase 145: receber o limiar como parâmetro permite reutilizar a mesma função para vários cortes.",
     "missoes": [
         {
-            "titulo": "Confirmar sinal_positivo = True com if/else",
-            "objetivo": "Use if e else testando > 0 para deixar sinal_positivo = True.",
+            "titulo": "Definir filtrar_acima(lista, limiar) e exibir filtrados",
+            "objetivo": "Defina filtrar_acima(lista, limiar) retornando [x for x in lista if x > limiar], chame com valores e corte e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Estritamente maior que zero",
-                    "paragrafos": [
-                        "Um valor > 0 é estritamente positivo (diferente de 0 e de números negativos).",
-                        "Com if e else, você cobre tanto o caso positivo quanto o caso zero/negativo.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina uma variável > 0, use if e else e deixe sinal_positivo = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Receber limiar como parâmetro evita escrever uma função diferente para cada valor de corte."]},
+                {"titulo": "História e contexto", "paragrafos": ["Filtre valores = [25, 80, 45, 95, 60] mantendo apenas itens maiores que corte = 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def maiores_que(xs, minimo):\n    return [n for n in xs if n > minimo]\n\nprint(maiores_que([10, 30, 20], 15))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina filtrar_acima(lista, limiar), chame com valores e corte e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Resultado", "sinal_positivo deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Filtro parametrizado executado! Energia atual: {energia}.",
+            "dicas": ["Retorne [x for x in lista if x > limiar] na função e imprima a chamada."],
+        },
+        {
+            "titulo": "Contar quantos itens superaram o corte",
+            "objetivo": "Use sua função filtrar_acima(valores, corte) e exiba len(...) com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar len() ao retorno da função de filtro informa quantos itens passaram no teste."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre quantos valores de valores ficaram acima de corte = 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def maiores_que(xs, minimo):\n    return [n for n in xs if n > minimo]\n\nprint(len(maiores_que([10, 30, 20], 15)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba len(filtrar_acima(valores, corte)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Positividade confirmada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie leitura = 14.",
-                "Use if leitura > 0: sinal_positivo = True else: sinal_positivo = False.",
-                "14 > 0 é verdadeiro.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Quantidade de itens acima do corte exibida! Energia atual: {energia}.",
+            "dicas": ["Passe filtrar_acima(valores, corte) dentro de len(...) e print(...)."],
+        },
     ],
 }
