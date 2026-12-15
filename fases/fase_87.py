@@ -1,65 +1,71 @@
 # -*- coding: utf-8 -*-
-"""Fase 87 — Cidade 02: Malha Conectada | Conceito: acumulador multiplicativo em laço."""
-import ast
+"""Fase 87 — Percorrer listas em saltos de tamanho fixo com range(0, len, passo)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "dados": [1, 2, 3, 4, 5, 6]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    fator = env.get("fator_amplificado")
-    if tem_loop and tem_mult and isinstance(fator, (int, float)) and not isinstance(fator, bool) and fator >= 16:
-        return None
-    if not (tem_loop and tem_mult):
-        return "Combine um laço (for ou while) com multiplicação (*) para ampliar fator_amplificado."
-    return "Faça fator_amplificado chegar a pelo menos 16."
+def _ver_m1(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Use for i in range(0, len(dados), 2): para fatiar lotes dados[i:i+2] e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "dados": [1, 2, 3, 4, 5, 6]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule e exiba a soma de cada lote ou o total com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 87,
-    "titulo": "Amplificação em Cadeia (*)",
-    "conceito_logica": "Crescimento por multiplicação dentro de repetição",
-    "boas_vindas_aria": "Na Fase 87 você usa multiplicação dentro de um laço para ampliar um sinal em etapas.",
+    "titulo": "Fatiamento em Lotes",
+    "conceito_logica": "Dividir listas em blocos de tamanho fixo usando range(0, len(lista), passo)",
+    "boas_vindas_aria": "Fase 87: combinar range com passo e fatiamento [i:i+k] divide listas em blocos.",
     "missoes": [
         {
-            "titulo": "Ampliar fator_amplificado no laço",
-            "objetivo": "Use laço e * para fazer fator_amplificado atingir >= 16.",
+            "titulo": "Exibir blocos de 2 itens em dados",
+            "objetivo": "Use for i in range(0, len(dados), 2): e imprima dados[i:i+2] com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Escalonamento multiplicativo",
-                    "paragrafos": [
-                        "Quando um valor cresce multiplicando por um fator a cada etapa, o avanço é proporcional.",
-                        "Comece com um valor inicial diferente de zero para não zerar a multiplicação.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie fator_amplificado (ex.: 2), multiplique em um laço e termine com valor >= 16.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Avançar i de 2 em 2 com range(0, len(lista), 2) permite pegar fatias lista[i:i+2] em blocos."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista dados tem [1, 2, 3, 4, 5, 6]. Agrupe em pares."]},
+                {"titulo": "Exemplo neutro", "exemplo": "arr = [10, 20, 30, 40]\nfor i in range(0, len(arr), 2):\n    print(arr[i:i+2])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Percorra dados com passo 2 e exiba cada fatia dados[i:i+2] com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use um laço e multiplicação (*)."],
-                ["Resultado", "fator_amplificado deve ser >= 16."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Blocos de dados exibidos! Energia atual: {energia}.",
+            "dicas": ["Use range(0, len(dados), 2) e imprima dados[i:i+2]."],
+        },
+        {
+            "titulo": "Exibir soma de cada par de dados",
+            "objetivo": "Use for i in range(0, len(dados), 2): e imprima sum(dados[i:i+2]) com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar sum() sobre cada fatia lista[i:i+2] calcula o subtotal de cada bloco."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma de cada par de elementos de dados."]},
+                {"titulo": "Exemplo neutro", "exemplo": "arr = [2, 4, 6, 8]\nfor i in range(0, len(arr), 2):\n    print(sum(arr[i:i+2]))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Some cada fatia de tamanho 2 de dados e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Sinal amplificado com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com fator_amplificado = 2.",
-                "Use for i in range(3): e dentro faça fator_amplificado = fator_amplificado * 2.",
-                "2 -> 4 -> 8 -> 16.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Subtotais por bloco calculados! Energia atual: {energia}.",
+            "dicas": ["Envolva dados[i:i+2] com sum(...) dentro de print()."],
+        },
     ],
 }

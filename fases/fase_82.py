@@ -1,71 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 82 — Cidade 02: Malha Conectada | Conceito: passo customizado em range(inicio, fim, passo)."""
-import ast
+"""Fase 82 — Contar repetições exatas em listas e textos com .count()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "sinais": ["OK", "FALHA", "OK", "OK", "FALHA"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_range_3 = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "range"
-        and len(no.args) == 3
-        for no in ast.walk(arvore)
-    )
-    total = env.get("total_saltos")
-    if tem_for and tem_range_3 and isinstance(total, (int, float)) and not isinstance(total, bool) and total >= 12:
-        return None
-    if not (tem_for and tem_range_3):
-        return "Use range(inicio, fim, passo) com 3 argumentos dentro de um laço for."
-    return "Faça total_saltos chegar a pelo menos 12 ao final."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use sinais.count('OK') (ou 'FALHA') e exiba a contagem com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "mensagem": "pulso-ok-pulso-ok-alerta"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use mensagem.count('pulso') e exiba quantas vezes aparece com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 82,
-    "titulo": "Saltos na Rede com range(a, b, passo)",
-    "conceito_logica": "Repetição com intervalo de salto em range(inicio, fim, passo)",
-    "boas_vindas_aria": "Na Fase 82 você usa o terceiro parâmetro de range() para pular de 2 em 2 ou em outro passo.",
+    "titulo": "Frequência Direta",
+    "conceito_logica": "Contar ocorrências com o método .count() em listas e strings",
+    "boas_vindas_aria": "Fase 82: .count() conta direto quantas vezes um item ou trecho aparece.",
     "missoes": [
         {
-            "titulo": "Percorrer com salto em range()",
-            "objetivo": "Use for com range(inicio, fim, passo) e deixe total_saltos >= 12.",
+            "titulo": "Contar 'OK' na lista sinais com .count()",
+            "objetivo": "Use print(sinais.count(\"OK\")) para mostrar quantas vezes \"OK\" aparece.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Terceiro argumento de range()",
-                    "paragrafos": [
-                        "O terceiro número em range(0, 10, 2) indica de quanto em quanto o valor avança (0, 2, 4, 6, 8).",
-                        "Permite inspecionar nós alternados ou em intervalos regulares.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie total_saltos = 0, use range com 3 números e acumule pelo menos 12.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método lista.count(valor) devolve quantas vezes valor aparece na lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista sinais tem [\"OK\", \"FALHA\", \"OK\", \"OK\", \"FALHA\"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'cores = ["azul", "verde", "azul"]\nprint(cores.count("azul"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use sinais.count(\"OK\") e imprima o resultado com print()."]},
             ],
-            "regras_ast": [
-                ["Sintaxe", "Use range(a, b, c) com exatamente 3 argumentos."],
-                ["Meta", "total_saltos deve ser >= 12."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Contagem em lista concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sinais.count(\"OK\"))."],
+        },
+        {
+            "titulo": "Contar 'pulso' na string mensagem com .count()",
+            "objetivo": "Use print(mensagem.count(\"pulso\")) para contar ocorrências no texto.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Em strings, texto.count(trecho) conta quantas vezes trecho ocorre no texto."]},
+                {"titulo": "História e contexto", "paragrafos": ["A variável mensagem é \"pulso-ok-pulso-ok-alerta\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'texto = "tic-tac-tic"\nprint(texto.count("tic"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use mensagem.count(\"pulso\") e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Leitura em saltos concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Inicie total_saltos = 0.",
-                "Use for x in range(2, 10, 2): e faça total_saltos += x.",
-                "2 + 4 + 6 + 8 resulta em 20.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem em texto concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(mensagem.count(\"pulso\"))."],
+        },
     ],
 }

@@ -1,69 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 89 — Cidade 02: Malha Conectada | Conceito: função com decisão interna e return."""
-import ast
+"""Fase 89 — Validar campos obrigatórios e faixas de valores em registros."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "registro": {"id": "S1", "carga": 85}}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_if_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(sub, ast.If) for sub in ast.walk(no))
-        and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_if_ret and res is not None:
-        return None
-    if not tem_func_if_ret:
-        return "Crie uma função com def que tenha um if e um return dentro dela."
-    return "Chame a função para que o valor de return seja armazenado em resultado."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique se 'carga' está em registro (ou se 0 <= registro['carga'] <= 100) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "registro": {"id": "S1", "carga": 85}}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função validar_carga(c) que retorne True/False ou mensagem e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 89,
-    "titulo": "Função com Decisão e Retorno",
-    "conceito_logica": "Encapsular decisão (if) e retorno (return) dentro de def",
-    "boas_vindas_aria": "Na Fase 89 você coloca uma decisão if dentro de uma função def e devolve o resultado com return.",
+    "titulo": "Validador de Registros",
+    "conceito_logica": "Verificar presença de chaves e faixas numéricas em registros",
+    "boas_vindas_aria": "Fase 89: validar campos e faixas evita que dados fora do padrão entrem no sistema.",
     "missoes": [
         {
-            "titulo": "Criar função com if e return",
-            "objetivo": "Defina uma função com if e return e chame-a no código.",
+            "titulo": "Checar faixa de carga (0 a 100) em registro",
+            "objetivo": "Use if \"carga\" in registro and 0 <= registro[\"carga\"] <= 100: e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Lógica dentro de função",
-                    "paragrafos": [
-                        "Colocar if e return dentro de def deixa a regra isolada e fácil de testar.",
-                        "Ao chamar a função, o valor retornado fica disponível em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Escreva uma função com def contendo if e return, e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encadear comparações como 0 <= x <= 100 em Python testa se um número está dentro de um intervalo fechado."]},
+                {"titulo": "História e contexto", "paragrafos": ["O dicionário registro tem {\"id\": \"S1\", \"carga\": 85}. Confira se a carga está entre 0 e 100."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'item = {"pct": 50}\nif "pct" in item and 0 <= item["pct"] <= 100:\n    print("Valido")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Valide a presença de \"carga\" e a faixa 0 <= carga <= 100 e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter if e return."],
-                ["Execução", "Chame a função para gerar resultado."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Faixa de carga validada! Energia atual: {energia}.",
+            "dicas": ["Use and para juntar a checagem da chave com o intervalo 0 <= ... <= 100."],
+        },
+        {
+            "titulo": "Encapsular validação em função",
+            "objetivo": "Defina uma função que receba a carga, valide se está entre 0 e 100, chame e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar regras de validação dentro de funções permite reutilizá-las em vários pontos do código."]},
+                {"titulo": "História e contexto", "paragrafos": ["Passe registro[\"carga\"] para sua função de validação e mostre a resposta."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def faixa_ok(v):\n    return 0 <= v <= 100\n\nprint(faixa_ok(75))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie a função de validação, chame com registro[\"carga\"] e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função com decisão e retorno executada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie def avaliar(): com nivel = 10 dentro.",
-                "Use if nivel >= 5: return 'ok' e chame avaliar().",
-                "Confira a indentação do if e do return.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Função de validação testada! Energia atual: {energia}.",
+            "dicas": ["Retorne 0 <= v <= 100 ou uma mensagem usando if/else dentro da função."],
+        },
     ],
 }

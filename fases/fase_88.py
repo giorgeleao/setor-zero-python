@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 88 — Cidade 02: Malha Conectada | Conceito: identificar múltiplos com % == 0 dentro de laço."""
-import ast
+"""Fase 88 — Passar funções como argumento para outras funções."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "valor": 12}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    qtd = env.get("multiplos_encontrados")
-    if tem_for and tem_mod and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 2:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use um laço for e o operador % para contar múltiplos encontrados."
-    return "A variável multiplos_encontrados deve ser inteira e >= 2."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função que receba outra função e um valor, aplique-a e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "nums": [2, 5, 8]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função de transformação e aplique em nums exibindo com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 88,
-    "titulo": "Filtro de Múltiplos com %",
-    "conceito_logica": "Detecção de múltiplos com resto zero (% == 0) em repetição",
-    "boas_vindas_aria": "Na Fase 88 você usa % dentro de um laço para filtrar números que são múltiplos exatos.",
+    "titulo": "Funções de Ordem Superior",
+    "conceito_logica": "Tratar funções como valores e passá-las como argumento",
+    "boas_vindas_aria": "Fase 88: em Python, funções são objetos — você pode passar uma função para dentro de outra.",
     "missoes": [
         {
-            "titulo": "Contar multiplos_encontrados",
-            "objetivo": "Use for e % para contar pelo menos 2 múltiplos em multiplos_encontrados.",
+            "titulo": "Aplicar uma função passada como argumento",
+            "objetivo": "Defina aplicar(fn, x) retornando fn(x), def dobro(n): return n * 2 e imprima aplicar(dobro, valor).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Múltiplos com %",
-                    "paragrafos": [
-                        "Quando numero % 3 == 0, significa que numero é múltiplo exato de 3.",
-                        "Combinar % com if dentro de um for permite filtrar padrões em sequências.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie multiplos_encontrados = 0, use for e % com if e conte pelo menos 2 múltiplos.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Uma função pode receber outra função como parâmetro e chamá-la lá dentro passando o valor."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique uma operação configurável sobre valor = 12."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def executar(op, v):\n    return op(v)\n\ndef triplo(x):\n    return x * 3\n\nprint(executar(triplo, 4))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função que recebe outra função, chame-a com valor e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e % no código."],
-                ["Contador", "multiplos_encontrados deve ser inteiro >= 2."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Função passada como argumento executada! Energia atual: {energia}.",
+            "dicas": ["Passe o nome da função sem parênteses (ex.: dobro) como argumento."],
+        },
+        {
+            "titulo": "Transformar lista com função auxiliar",
+            "objetivo": "Defina uma função de cálculo e use list comprehension para aplicar em nums exibindo com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar uma função auxiliar com [func(x) for x in lista] mantém o código legível e modular."]},
+                {"titulo": "História e contexto", "paragrafos": ["Transforme cada número de nums = [2, 5, 8] usando sua função e exiba o resultado."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def mais_um(n):\n    return n + 1\n\nxs = [1, 2, 3]\nprint([mais_um(x) for x in xs])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função e aplique em nums exibindo com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Múltiplos filtrados com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com multiplos_encontrados = 0.",
-                "Use for n in range(1, 7): e teste if n % 2 == 0:.",
-                "Dentro do if, faça multiplos_encontrados += 1.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Transformação com função auxiliar concluída! Energia atual: {energia}.",
+            "dicas": ["Use [sua_funcao(n) for n in nums] dentro de print()."],
+        },
     ],
 }

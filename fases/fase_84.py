@@ -1,67 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 84 — Cidade 02: Malha Conectada | Conceito: comparação exata com ==."""
-import ast
+"""Fase 84 — Montar mensagens formatadas com f-strings e expressões internas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "setor": "Norte", "consumo": 45, "capacidade": 100}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_eq = any(
-        isinstance(no, ast.Compare) and any(isinstance(op, ast.Eq) for op in no.ops)
-        for no in ast.walk(arvore)
-    )
-    sincronizado = env.get("sincronizado")
-    if tem_eq and isinstance(sincronizado, bool) and sincronizado is True:
-        return None
-    if not tem_eq:
-        return "Use o operador == para testar igualdade exata."
-    return "A variável sincronizado precisa terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use uma f-string exibindo setor e o percentual ou proporção de consumo/capacidade com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "setor": "Norte", "consumo": 45, "capacidade": 100}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a sobra (capacidade - consumo) dentro de uma f-string e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 84,
-    "titulo": "Sincronismo Exato com ==",
-    "conceito_logica": "Igualdade estrita (==) para validar correspondência exata",
-    "boas_vindas_aria": "Na Fase 84 você usa == para confirmar quando dois valores ou estados coincidem exatamente.",
+    "titulo": "Relatório Dinâmico",
+    "conceito_logica": "Inserir cálculos e variáveis dentro de f-strings",
+    "boas_vindas_aria": "Fase 84: dentro das chaves {} de uma f-string você pode colocar variáveis e expressões.",
     "missoes": [
         {
-            "titulo": "Confirmar igualdade com ==",
-            "objetivo": "Use == em uma condição e deixe sincronizado = True.",
+            "titulo": "Montar status com setor e uso relativo",
+            "objetivo": "Use f\"{setor}: {consumo}/{capacidade}\" (ou similar) e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: == vs =",
-                    "paragrafos": [
-                        "Lembre-se: = guarda um valor na variável; == compara se dois valores são iguais.",
-                        "Confundir = com == é um erro clássico — prestar atenção nisso ajuda muito.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use == dentro de um if ou expressão e defina sincronizado = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["F-strings aceitam várias variáveis no mesmo texto, deixando mensagens claras e dinâmicas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Temos setor = \"Norte\", consumo = 45 e capacidade = 100."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'zona = "Leste"\natual = 20\ntotal = 50\nprint(f"{zona}: {atual}/{total}")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte uma f-string com setor, consumo e capacidade e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Comparação", "Use == no código."],
-                ["Resultado", "sincronizado deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Status dinâmico montado! Energia atual: {energia}.",
+            "dicas": ["Coloque o f antes das aspas e use {} ao redor de cada variável."],
+        },
+        {
+            "titulo": "Calcular sobra dentro da f-string",
+            "objetivo": "Use {capacidade - consumo} dentro de uma f-string e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Você pode escrever operações aritméticas diretamente dentro das chaves {} de uma f-string."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre quanta capacidade ainda resta subtraindo consumo de capacidade."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'cap = 80\nuso = 30\nprint(f"Resta: {cap - uso}")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use {capacidade - consumo} em uma f-string e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Sincronismo exato validado com ==! Energia atual: {energia}.",
-            "dicas": [
-                "Crie canal_atual = 2 e canal_alvo = 2.",
-                "Use if canal_atual == canal_alvo: sincronizado = True.",
-                "Não esqueça os dois sinais de igual no teste.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Sobra calculada na f-string! Energia atual: {energia}.",
+            "dicas": ["Escreva {capacidade - consumo} dentro das chaves da f-string."],
+        },
     ],
 }
