@@ -1,82 +1,115 @@
 # -*- coding: utf-8 -*-
-"""Fase 80 — Cidade 02: Malha Conectada | Conceito: combinar repetição, decisão e saída."""
-import ast
+"""Fase 80 — Desafio da Cidade 02: relatório completo com funções e filtros."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "modulos": [
+            {"nome": "M1", "kw": 50, "critico": False},
+            {"nome": "M2", "kw": 95, "critico": True},
+            {"nome": "M3", "kw": 80, "critico": True},
+            {"nome": "M4", "kw": 40, "critico": False},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    pontos = env.get("pontos_malha")
-    if (
-        tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(pontos, (int, float))
-        and not isinstance(pontos, bool)
-        and pontos >= 20
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not tem_loop or not tem_if:
-        return "Combine um laço (for ou while) com uma condição if para calcular pontos_malha."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Use print(...) para exibir o resultado final da malha."
-    return "Faça pontos_malha chegar a pelo menos 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre os módulos com critico == True e exiba os nomes ou quantidade com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "modulos": [
+            {"nome": "M1", "kw": 50, "critico": False},
+            {"nome": "M2", "kw": 95, "critico": True},
+            {"nome": "M3", "kw": 80, "critico": True},
+            {"nome": "M4", "kw": 40, "critico": False},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a soma de 'kw' de todos os módulos em modulos e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "kw_total": 265, "limite_seguro": 250}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função que avalie kw_total em relação a limite_seguro e exiba com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 80,
-    "titulo": "Síntese Operacional da Malha",
-    "conceito_logica": "Integração de laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 80 você junta repetição, decisão e print() em um único fluxo lógico da Malha Conectada.",
+    "titulo": "Bastião da Cidade 02",
+    "conceito_logica": "Integrar filtro por chave, agregação e função de avaliação",
+    "boas_vindas_aria": "Fase 80: avançamos forte na Cidade 02! Conclua as 3 missões do Bastião.",
     "missoes": [
         {
-            "titulo": "Integrar laço, decisão e print",
-            "objetivo": "Use laço (for/while), if, print() e deixe pontos_malha >= 20.",
+            "titulo": "Listar módulos críticos",
+            "objetivo": "Percorra modulos e imprima o \"nome\" daqueles onde m[\"critico\"] é True usando print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Integração de blocos",
-                    "paragrafos": [
-                        "Programas reais combinam repetição para percorrer passos, decisão para filtrar e print para comunicar.",
-                        "Organize cada bloco com clareza e confira a indentação.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule pontos_malha >= 20 usando laço e if, e exiba uma mensagem com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Filtrar registros por uma flag booleana ajuda a destacar pontos de atenção imediata."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista modulos mostra quais unidades estão marcadas como critico = True."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [{"id": "A", "flag": True}, {"id": "B", "flag": False}]\nfor i in itens:\n    if i["flag"]:\n        print(i["id"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba os \"nome\"s dos módulos críticos com print()."]},
             ],
-            "regras_ast": [
-                ["Blocos", "Use laço (for/while), if e print()."],
-                ["Resultado", "pontos_malha >= 20 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Módulos críticos listados! Energia atual: {energia}.",
+            "dicas": ["Use if m[\"critico\"]: dentro do laço for m in modulos:."],
+        },
+        {
+            "titulo": "Somar potência total dos módulos",
+            "objetivo": "Use sum(m[\"kw\"] for m in modulos) e exiba o total com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Expressões geradoras dentro de sum() somam campos numéricos de coleções de forma direta."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule o total de \"kw\" somando todos os itens de modulos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'objs = [{"v": 15}, {"v": 25}]\nprint(sum(o["v"] for o in objs))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule e exiba a soma de \"kw\" de modulos usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Síntese operacional concluída com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Inicie pontos_malha = 0 antes de um for i in range(5):.",
-                "Dentro do for, use if i >= 1: pontos_malha += 5.",
-                "Ao final, chame print(pontos_malha).",
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Potência total somada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(m[\"kw\"] for m in modulos))."],
+        },
+        {
+            "titulo": "Avaliar limite seguro com função",
+            "objetivo": "Crie uma função que compare kw_total e limite_seguro com if/else e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular comparações de limite em funções facilita manter regras claras em todo o sistema."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com kw_total = 265 e limite_seguro = 250, informe se houve sobrecarga."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def verificar_limite(atual, lim):\n    if atual > lim:\n        return "Sobrecarga"\n    return "Estavel"\n\nprint(verificar_limite(120, 150))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com kw_total e limite_seguro e exiba com print()."]},
             ],
-        }
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
+            "sucesso": "Bastião da Cidade 02 concluído! Energia atual: {energia}.",
+            "dicas": ["Defina def avaliar(atual, limite): e chame print(avaliar(kw_total, limite_seguro))."],
+        },
     ],
 }

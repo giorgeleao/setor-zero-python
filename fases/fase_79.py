@@ -1,76 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 79 — Cidade 02: Malha Conectada | Conceito: reutilizar função com return e combinar resultado."""
-import ast
+"""Fase 79 — Aplicar funções auxiliares em sequências de dados."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "celsius": [0, 20, 30]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_return = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    bonus = env.get("bonus_malha")
-    res = env.get("resultado")
-    if (
-        tem_func_return
-        and isinstance(res, (int, float))
-        and not isinstance(res, bool)
-        and isinstance(bonus, (int, float))
-        and not isinstance(bonus, bool)
-        and bonus >= res
-        and bonus >= 15
-    ):
-        return None
-    if not tem_func_return:
-        return "Crie uma função com def e return que devolva um número."
-    return "Chame a função e use o valor retornado (resultado) para compor bonus_malha (>= 15)."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função de conversão de temperatura e aplique em celsius exibindo com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "celsius": [0, 20, 30]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use list comprehension chamando sua função para cada valor de celsius e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 79,
-    "titulo": "Composição com return",
-    "conceito_logica": "Usar o retorno de uma função para compor outro cálculo",
-    "boas_vindas_aria": "Na Fase 79 você pega o valor devolvido por uma função e usa esse resultado em uma nova conta.",
+    "titulo": "Conversor em Lote",
+    "conceito_logica": "Combinar função auxiliar com list comprehension para transformar listas",
+    "boas_vindas_aria": "Fase 79: chamar uma função dentro de uma list comprehension transforma listas inteiras com clareza.",
     "missoes": [
         {
-            "titulo": "Compor bonus_malha a partir do return",
-            "objetivo": "Defina função com return, chame-a e calcule bonus_malha >= 15.",
+            "titulo": "Criar função para converter Celsius em Fahrenheit",
+            "objetivo": "Defina para_f(c) retornando c * 1.8 + 32, teste com um valor e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Compor com retorno",
-                    "paragrafos": [
-                        "Quando uma função usa return, o valor devolvido fica disponível em resultado após a chamada.",
-                        "Você pode somar, multiplicar ou usar esse valor em outras variáveis.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie def base_rede(): com return, chame base_rede() e defina bonus_malha >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Escrever uma fórmula dentro de uma função evita repetir cálculos complexos em vários lugares."]},
+                {"titulo": "História e contexto", "paragrafos": ["A fórmula de conversão de Celsius para Fahrenheit é c * 1.8 + 32."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def para_kelvin(c):\n    return c + 273.15\n\nprint(para_kelvin(25))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função para_f(c), chame-a e imprima o resultado com print()."]},
             ],
-            "regras_ast": [
-                ["Função", "Use def, return e chame a função."],
-                ["Variável", "bonus_malha deve ser >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Função de conversão criada! Energia atual: {energia}.",
+            "dicas": ["Use return c * 1.8 + 32 dentro de def para_f(c):."],
+        },
+        {
+            "titulo": "Converter toda a lista celsius com list comprehension",
+            "objetivo": "Use [para_f(t) for t in celsius] e exiba a nova lista com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão [func(x) for x in lista] gera uma nova lista aplicando func a cada elemento."]},
+                {"titulo": "História e contexto", "paragrafos": ["Converta todas as temperaturas de celsius = [0, 20, 30] para Fahrenheit."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def dobrar(n):\n    return n * 2\n\nvals = [1, 2, 3]\nprint([dobrar(v) for v in vals])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Aplique para_f em cada item de celsius e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Composição de função concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def base_rede(): return 15.",
-                "Chame base_rede() na linha seguinte.",
-                "Depois, defina bonus_malha = resultado + 5 (ou outro valor >= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista convertida em lote! Energia atual: {energia}.",
+            "dicas": ["Escreva print([para_f(t) for t in celsius])."],
+        },
     ],
 }

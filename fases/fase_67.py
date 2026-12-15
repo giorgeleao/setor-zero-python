@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 67 — Cidade 02: Malha Conectada | Conceito: encontrar o menor valor em sequência."""
-import ast
+"""Fase 67 — Calcular médias com segurança quando a lista pode estar vazia."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "amostras": [50, 70, 90]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    menor = env.get("menor_latencia")
-    if tem_if and isinstance(menor, (int, float)) and not isinstance(menor, bool) and 1 <= menor <= 10:
-        return None
-    if not tem_if:
-        return "Use uma comparação com if para atualizar menor_latencia quando surgir um valor menor."
-    return "A variável menor_latencia precisa ficar entre 1 e 10 ao final."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a média de amostras usando sum(amostras) / len(amostras) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "amostras": []}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Proteja contra lista vazia com if amostras: ... else: ... e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 67,
-    "titulo": "Menor Latência da Rede",
-    "conceito_logica": "Rastreamento de menor valor com comparação",
-    "boas_vindas_aria": "Na Fase 67 você faz o oposto do recorde máximo: guarda o menor valor encontrado para buscar a menor latência.",
+    "titulo": "Média Segura",
+    "conceito_logica": "Evitar divisão por zero em listas vazias com if colecao:",
+    "boas_vindas_aria": "Fase 67: dividir por len(lista) exige cuidado quando a lista chega vazia.",
     "missoes": [
         {
-            "titulo": "Registrar menor_latencia",
-            "objetivo": "Use if para atualizar menor_latencia e deixe entre 1 e 10.",
+            "titulo": "Calcular média de amostras preenchidas",
+            "objetivo": "Use print(sum(amostras) / len(amostras)) para calcular a média.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Menor valor",
-                    "paragrafos": [
-                        "Para achar o menor valor, começamos com uma referência alta e trocamos quando aparece um número menor.",
-                        "É muito usado para encontrar menor tempo, menor custo ou menor erro.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina menor_latencia, use if com comparação < e termine com menor_latencia entre 1 e 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A média aritmética é a soma dos elementos (sum) dividida pela quantidade de elementos (len)."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista amostras tem [50, 70, 90]. Calcule sua média."]},
+                {"titulo": "Exemplo neutro", "exemplo": "notas = [8, 10]\nprint(sum(notas) / len(notas))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule e exiba a média de amostras usando print()."]},
             ],
-            "regras_ast": [
-                ["Decisão", "Use if para comparar e atualizar o menor."],
-                ["Resultado", "menor_latencia deve ficar entre 1 e 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Média calculada! Energia atual: {energia}.",
+            "dicas": ["Use sum(amostras) / len(amostras) dentro de print()."],
+        },
+        {
+            "titulo": "Tratar lista vazia sem erro",
+            "objetivo": "Use if amostras: para calcular a média e else: para exibir mensagem quando estiver vazia.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Em Python, uma lista vazia ([]) vale False em um if; testar if lista: evita ZeroDivisionError."]},
+                {"titulo": "História e contexto", "paragrafos": ["Agora amostras chegou vazia ([]). Evite divisão por zero com if / else."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'dados = []\nif dados:\n    print(sum(dados) / len(dados))\nelse:\n    print("Sem dados")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use if amostras: / else: e exiba a saída com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Menor latência identificada! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com menor_latencia = 30 e amostra = 5.",
-                "Use if amostra < menor_latencia: e faça menor_latencia = amostra.",
-                "Verifique se o valor final está entre 1 e 10.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista vazia tratada com segurança! Energia atual: {energia}.",
+            "dicas": ["Teste if amostras: antes de dividir por len(amostras)."],
+        },
     ],
 }

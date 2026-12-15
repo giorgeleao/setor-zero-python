@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 69 — Cidade 02: Malha Conectada | Conceito: definir e chamar função com def."""
-import ast
+"""Fase 69 — Validar prefixos e sufixos de textos com .startswith() e .endswith()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "arquivo": "relatorio_setor_02.log"}
 
 
-def _verificar(arvore, saida, env, ini):
-    nomes_def = [no.name for no in ast.walk(arvore) if isinstance(no, ast.FunctionDef)]
-    chamadas = [
-        no.func.id
-        for no in ast.walk(arvore)
-        if isinstance(no, ast.Call) and isinstance(no.func, ast.Name) and no.func.id in nomes_def
-    ]
-    if nomes_def and chamadas and len(saida.strip()) > 0:
-        return None
-    if not nomes_def:
-        return "Crie uma função usando def nome_da_funcao(): com um bloco indentado."
-    if not chamadas:
-        return "Após criar a função com def, chame a função pelo nome para ela executar."
-    return "Faça a função exibir algo com print(...) quando for chamada."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use .startswith(...) ou .endswith(...) em arquivo e exiba o resultado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "arquivo": "relatorio_setor_02.log"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Teste se arquivo termina com '.log' usando .endswith('.log') e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 69,
-    "titulo": "Módulo Reutilizável com def",
-    "conceito_logica": "Definição e chamada de função com def",
-    "boas_vindas_aria": "Na Fase 69 você cria um bloco reutilizável com def e chama a função para rodar a lógica.",
+    "titulo": "Validador de Arquivos",
+    "conceito_logica": "Verificar início e fim de strings com .startswith() e .endswith()",
+    "boas_vindas_aria": "Fase 69: .startswith() e .endswith() devolvem True ou False conforme o começo ou fim do texto.",
     "missoes": [
         {
-            "titulo": "Criar e chamar uma função",
-            "objetivo": "Defina uma função com def, chame-a no código e exiba uma saída.",
+            "titulo": "Verificar prefixo com .startswith()",
+            "objetivo": "Use print(arquivo.startswith(\"relatorio\")) para testar o início do nome.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Funções com def",
-                    "paragrafos": [
-                        "Uma função agrupa instruções com um nome para organizar melhor o código e evitar repetição.",
-                        "Definir a função cria a receita; chamar nome() executa o que está dentro dela.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Escreva def verificar_malha(): com um print dentro e chame verificar_malha() fora do bloco.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método texto.startswith(prefixo) retorna True se o texto começa com aquele prefixo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Temos arquivo = \"relatorio_setor_02.log\". Confira se começa com \"relatorio\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'nome = "log_01.txt"\nprint(nome.startswith("log"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use .startswith() em arquivo e exiba o resultado com print()."]},
             ],
-            "regras_ast": [
-                ["Função", "Use def para declarar e chame a função pelo nome."],
-                ["Saída", "A chamada deve gerar saída visível."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Prefixo verificado! Energia atual: {energia}.",
+            "dicas": ["Escreva print(arquivo.startswith(\"relatorio\"))."],
+        },
+        {
+            "titulo": "Verificar extensão com .endswith('.log')",
+            "objetivo": "Use print(arquivo.endswith(\".log\")) para confirmar o tipo de arquivo.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método texto.endswith(sufixo) retorna True se o texto termina com o sufixo informado."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confirme se arquivo termina com \".log\" antes de processar."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'nome = "log_01.txt"\nprint(nome.endswith(".txt"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use arquivo.endswith(\".log\") e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função definida e executada com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com def calibrar(): e, indentado, print('Calibrado').",
-                "Volte para a margem esquerda e escreva calibrar().",
-                "Lembre-se dos dois-pontos : após os parênteses do def.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Extensão confirmada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(arquivo.endswith(\".log\"))."],
+        },
     ],
 }

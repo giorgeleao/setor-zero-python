@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 62 — Cidade 02: Malha Conectada | Conceito: condição composta com and."""
-import ast
+"""Fase 62 — Usar argumentos nomeados e **kwargs em funções."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0)}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_and = any(isinstance(no, ast.BoolOp) and isinstance(no.op, ast.And) for no in ast.walk(arvore))
-    liberado = env.get("liberado")
-    if tem_and and isinstance(liberado, bool) and liberado is True:
-        return None
-    if not tem_and:
-        return "Use o operador lógico and para exigir duas condições verdadeiras ao mesmo tempo."
-    return "A variável liberado precisa ficar True quando ambas as condições forem satisfeitas."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Chame uma função usando argumentos nomeados (ex.: nome=valor) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0)}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função com **kwargs, passe pares chave=valor e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 62,
-    "titulo": "Trava Dupla com and",
-    "conceito_logica": "Operador lógico and (ambas as condições verdadeiras)",
-    "boas_vindas_aria": "Na Fase 62 você usa and para exigir que duas regras sejam verdadeiras juntas antes de liberar a malha.",
+    "titulo": "Parâmetros Nomeados",
+    "conceito_logica": "Passar argumentos nomeados e capturar pares com **kwargs",
+    "boas_vindas_aria": "Fase 62: nomear argumentos deixa a chamada mais clara e **kwargs reúne pares extras.",
     "missoes": [
         {
-            "titulo": "Validar regra dupla com and",
-            "objetivo": "Use and em uma expressão ou if para definir liberado = True.",
+            "titulo": "Chamar função com argumentos nomeados",
+            "objetivo": "Defina uma função com dois parâmetros e chame-a informando o nome de cada argumento.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Operador and",
-                    "paragrafos": [
-                        "A expressão A and B só é verdadeira quando A e B forem verdadeiros ao mesmo tempo.",
-                        "Se qualquer uma das partes falhar, o resultado vira falso.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie duas variáveis de verificação, use and e faça liberado receber True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Argumentos nomeados (como func(potencia=80, setor='Sul')) deixam explícito o papel de cada valor."]},
+                {"titulo": "História e contexto", "paragrafos": ["Configure uma chamada legível para o despacho de energia da Cidade 02."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def montar(prefixo, codigo):\n    return f"{prefixo}-{codigo}"\n\nprint(montar(prefixo="SZ", codigo=50))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie uma função, chame com argumentos nomeados e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Inclua uma operação lógica com and."],
-                ["Resultado", "liberado deve terminar com valor booleano True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Chamada nomeada concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva nome_parametro=valor na chamada da função."],
+        },
+        {
+            "titulo": "Receber pares extras com **kwargs",
+            "objetivo": "Defina def ficha(**kwargs):, chame com chave=valor e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com **kwargs na definição da função, os argumentos nomeados extras chegam como um dicionário."]},
+                {"titulo": "História e contexto", "paragrafos": ["Monte um registro dinâmico aceitando campos chave=valor na chamada."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def resumo(**dados):\n    return dados\n\nprint(resumo(canal=2, ok=True))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina uma função com **kwargs, chame-a e mostre o resultado com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Trava dupla liberada com and! Energia atual: {energia}.",
-            "dicas": [
-                "Defina duas variáveis, como tensao = 220 e chave = 1.",
-                "Escreva liberado = (tensao >= 110) and (chave == 1) ou use dentro de if.",
-                "Confira se ambos os lados do and são verdadeiros.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "**kwargs processado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Use dois asteriscos (**kwargs) na assinatura da função."],
+        },
     ],
 }

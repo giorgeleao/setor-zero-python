@@ -1,64 +1,77 @@
 # -*- coding: utf-8 -*-
-"""Fase 72 — Cidade 02: Malha Conectada | Conceito: acumular valores que crescem a cada passo."""
-import ast
+"""Fase 72 — Encontrar o primeiro elemento que satisfaz uma condição e parar com break."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [15, 42, 98, 65, 110]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    soma_crescente = env.get("soma_crescente")
-    if tem_for and isinstance(soma_crescente, (int, float)) and not isinstance(soma_crescente, bool) and soma_crescente >= 6:
-        return None
-    if not tem_for:
-        return "Use um laço for para somar valores ao longo das repetições."
-    return "Faça soma_crescente chegar a pelo menos 6 usando a variável do laço."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Percorra leituras com for, exiba o primeiro valor > 80 com print() e encerre com break."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": [
+            {"id": "R1", "ok": True},
+            {"id": "R2", "ok": False},
+            {"id": "R3", "ok": False},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Encontre a primeira rota com ok == False, exiba seu 'id' com print() e use break."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 72,
-    "titulo": "Soma Progressiva na Malha",
-    "conceito_logica": "Acumulador com parcela variável dentro do for",
-    "boas_vindas_aria": "Na Fase 72 você soma valores que mudam a cada passo do laço, em vez de somar sempre a mesma quantia.",
+    "titulo": "Primeiro Alerta",
+    "conceito_logica": "Localizar a primeira ocorrência de uma condição usando for + if + break",
+    "boas_vindas_aria": "Fase 72: quando só precisamos do primeiro caso que atende à regra, break economiza trabalho.",
     "missoes": [
         {
-            "titulo": "Acumular soma_crescente com for",
-            "objetivo": "Inicie soma_crescente = 0, use for e some valores até soma_crescente >= 6.",
+            "titulo": "Achar primeira leitura acima de 80",
+            "objetivo": "Use for em leituras, imprima o primeiro valor > 80 com print() e pare com break.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Passo variável",
-                    "paragrafos": [
-                        "Dentro de for passo in range(1, 5):, a variável passo vale 1, depois 2, 3 e 4.",
-                        "Somar essa variável ao acumulador faz o total crescer de forma progressiva.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Comece com soma_crescente = 0 e acumule no laço até atingir >= 6.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar break logo após encontrar o primeiro item válido evita continuar testando o resto da lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista leituras tem [15, 42, 98, 65, 110]. Identifique o primeiro valor acima de 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": "nums = [4, 12, 25, 30]\nfor n in nums:\n    if n > 10:\n        print(n)\n        break"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Encontre o primeiro valor > 80 em leituras, exiba com print() e use break."]},
             ],
-            "regras_ast": [
-                ["Repetição", "Use um laço for."],
-                ["Meta", "soma_crescente deve ser >= 6."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Primeiro pico localizado! Energia atual: {energia}.",
+            "dicas": ["Dentro de if v > 80:, chame print(v) e na linha seguinte escreva break."],
+        },
+        {
+            "titulo": "Achar primeira rota com falha (ok == False)",
+            "objetivo": "Percorra rotas e exiba o \"id\" da primeira rota com not r[\"ok\"] (ou r[\"ok\"] == False) usando break.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O padrão for + if + break funciona igualmente bem em listas de dicionários."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique rotas e localize o primeiro trecho que não está ok."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [{"cod": "A", "ok": True}, {"cod": "B", "ok": False}]\nfor it in itens:\n    if not it["ok"]:\n        print(it["cod"])\n        break'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba o \"id\" da primeira rota com falha e encerre o laço com break."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma progressiva registrada! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_crescente = 0.",
-                "Use for i in range(1, 5): e dentro faça soma_crescente += i.",
-                "A soma de 1 + 2 + 3 + 4 resulta em 10.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Primeira rota com falha identificada! Energia atual: {energia}.",
+            "dicas": ["Use if not r[\"ok\"]: para pegar quando ok é False, imprima r[\"id\"] e dê break."],
+        },
     ],
 }

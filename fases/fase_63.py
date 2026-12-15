@@ -1,64 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 63 — Cidade 02: Malha Conectada | Conceito: condição alternativa com or."""
-import ast
+"""Fase 63 — Comparar conjuntos com união (|) e interseção (&)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "grupo_a": {"Norte", "Centro", "Sul"},
+        "grupo_b": {"Centro", "Leste", "Oeste"},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_or = any(isinstance(no, ast.BoolOp) and isinstance(no.op, ast.Or) for no in ast.walk(arvore))
-    rota_ok = env.get("rota_ok")
-    if tem_or and isinstance(rota_ok, bool) and rota_ok is True:
-        return None
-    if not tem_or:
-        return "Use o operador lógico or para aceitar a rota se pelo menos uma condição for verdadeira."
-    return "A variável rota_ok precisa terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a interseção (grupo_a & grupo_b) ou união (grupo_a | grupo_b) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "grupo_a": {"Norte", "Centro", "Sul"},
+        "grupo_b": {"Centro", "Leste", "Oeste"},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Compare grupo_a e grupo_b usando |, & ou - e exiba o resultado com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 63,
-    "titulo": "Rota Alternativa com or",
-    "conceito_logica": "Operador lógico or (ao menos uma condição verdadeira)",
-    "boas_vindas_aria": "Na Fase 63 você usa or para manter a rota ativa se a linha principal ou a linha reserva estiver ok.",
+    "titulo": "Interseção de Redes",
+    "conceito_logica": "Combinar e comparar conjuntos com & (interseção), | (união) e - (diferença)",
+    "boas_vindas_aria": "Fase 63: conjuntos permitem achar o que é comum (&) ou juntar tudo (|) sem duplicar.",
     "missoes": [
         {
-            "titulo": "Ativar rota_ok com or",
-            "objetivo": "Use or para validar pelo menos uma condição e deixar rota_ok = True.",
+            "titulo": "Encontrar pontos em comum com &",
+            "objetivo": "Use print(grupo_a & grupo_b) para ver os elementos presentes em ambos.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Operador or",
-                    "paragrafos": [
-                        "A expressão A or B é verdadeira quando A é verdadeiro, B é verdadeiro ou ambos são verdadeiros.",
-                        "Só é falsa quando todas as partes forem falsas.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use or com comparações e faça rota_ok ficar True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O operador & entre dois conjuntos retorna a interseção: apenas os itens que aparecem nos dois."]},
+                {"titulo": "História e contexto", "paragrafos": ["Compare grupo_a e grupo_b para descobrir quais regiões compartilham cobertura."]},
+                {"titulo": "Exemplo neutro", "exemplo": 's1 = {1, 2, 3}\ns2 = {2, 3, 4}\nprint(s1 & s2)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba a interseção de grupo_a e grupo_b usando & e print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Inclua uma expressão lógica com or."],
-                ["Resultado", "rota_ok deve ser True ao final."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pontos em comum identificados! Energia atual: {energia}.",
+            "dicas": ["Use o e-comercial (&) entre grupo_a e grupo_b dentro de print()."],
+        },
+        {
+            "titulo": "Unir conjuntos com | ou diferença com -",
+            "objetivo": "Use print(grupo_a | grupo_b) ou print(grupo_a - grupo_b) para analisar as redes.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com | obtemos a união de todos os elementos únicos; com - obtemos os que estão no primeiro mas não no segundo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique a união total ou a diferença exclusiva de grupo_a em relação a grupo_b."]},
+                {"titulo": "Exemplo neutro", "exemplo": 's1 = {1, 2}\ns2 = {2, 3}\nprint(s1 | s2)\nprint(s1 - s2)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba o resultado de | ou - entre grupo_a e grupo_b com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Rota alternativa confirmada com or! Energia atual: {energia}.",
-            "dicas": [
-                "Crie duas variáveis, como linha_a = 0 e linha_b = 1.",
-                "Use or para testar se linha_a == 1 or linha_b == 1.",
-                "Atribua True à variável rota_ok.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Operação de conjuntos concluída! Energia atual: {energia}.",
+            "dicas": ["Use | para união ou - para diferença dentro de print()."],
+        },
     ],
 }

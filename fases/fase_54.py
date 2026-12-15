@@ -1,68 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 54 — Cidade 02: Malha Conectada | Conceito: subtração e controle de saldo."""
-import ast
+"""Fase 54 — Testar ausência de itens ou trechos com not in."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "bloqueados": ["ERRO", "FALHA", "CRITICO"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    usou_sub = any(
-        (isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub))
-        or (isinstance(no, ast.AugAssign) and isinstance(no.op, ast.Sub))
-        for no in ast.walk(arvore)
-    )
-    restante = env.get("restante")
-    if usou_sub and isinstance(restante, (int, float)) and not isinstance(restante, bool) and restante > 0:
-        return None
-    if not usou_sub:
-        return "Use subtração (- ou -=) para calcular o valor restante."
-    return "A variável restante precisa ser maior que zero após a subtração."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use 'not in' dentro de um if e exiba uma mensagem com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "texto": "Sinal estavel no canal 4"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique com 'not in' se uma palavra não está em texto e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 54,
-    "titulo": "Desconto de Perda na Linha",
-    "conceito_logica": "Subtração e preservação de saldo positivo",
-    "boas_vindas_aria": "Na Fase 54 você usa subtração para descontar perdas da linha e manter restante positivo.",
+    "titulo": "Lista de Bloqueio",
+    "conceito_logica": "Verificar quando algo NÃO está presente usando not in",
+    "boas_vindas_aria": "Fase 54: às vezes queremos saber se um item está ausente — para isso usamos not in.",
     "missoes": [
         {
-            "titulo": "Calcular restante positivo",
-            "objetivo": "Use subtração para definir restante com valor maior que 0.",
+            "titulo": "Confirmar que 'OK' não está em bloqueados",
+            "objetivo": "Use if \"OK\" not in bloqueados: e exiba uma mensagem com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Subtração em lógica",
-                    "paragrafos": [
-                        "Subtrações ajudam a descontar custos, perdas ou consumos de um total.",
-                        "Para o sistema seguir estável, o valor final em restante deve ficar acima de 0.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule restante usando subtração e garanta que restante > 0.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão x not in colecao é verdadeira quando x não faz parte da lista, conjunto ou texto."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista bloqueados contém [\"ERRO\", \"FALHA\", \"CRITICO\"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'proibidos = ["ADMIN"]\nif "GUEST" not in proibidos:\n    print("Liberado")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use if \"OK\" not in bloqueados: e mostre uma mensagem com print()."]},
             ],
-            "regras_ast": [
-                ["Subtração", "Utilize - ou -= no código."],
-                ["Resultado", "restante deve existir e ser > 0."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Ausência verificada com not in! Energia atual: {energia}.",
+            "dicas": ["Escreva not in (duas palavras) e termine o if com :."],
+        },
+        {
+            "titulo": "Checar palavra ausente em texto",
+            "objetivo": "Teste se \"queda\" not in texto usando if e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Assim como em listas, not in também funciona para checar se um trecho não aparece em uma string."]},
+                {"titulo": "História e contexto", "paragrafos": ["A variável texto contém \"Sinal estavel no canal 4\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'aviso = "Tudo certo"\nif "erro" not in aviso:\n    print("Sem erros")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use if \"queda\" not in texto: e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Saldo da linha verificado! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com um valor total maior do que o valor descontado.",
-                "Guarde o resultado final na variável restante.",
-                "Exemplo de estrutura: restante = 50 - 15",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Mensagem inspecionada com not in! Energia atual: {energia}.",
+            "dicas": ["Use if \"queda\" not in texto: e indente o print()."],
+        },
     ],
 }

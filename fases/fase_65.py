@@ -1,75 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 65 — Cidade 02: Malha Conectada | Conceito: divisão inteira // e resto %."""
-import ast
+"""Fase 65 — Classificar faixas de valores com if / elif / else."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "nivel": 75}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_floordiv = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.FloorDiv) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    pacotes = env.get("pacotes_cheios")
-    resto = env.get("resto_sinal")
-    if (
-        tem_floordiv
-        and tem_mod
-        and isinstance(pacotes, int)
-        and not isinstance(pacotes, bool)
-        and pacotes >= 1
-        and isinstance(resto, (int, float))
-        and not isinstance(resto, bool)
-        and resto == 0
-    ):
-        return None
-    if not tem_floordiv or not tem_mod:
-        return "Use // para calcular pacotes_cheios e % para calcular resto_sinal."
-    return "Faça pacotes_cheios ser >= 1 e resto_sinal ser igual a 0."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use if / elif / else para classificar nivel e exiba o resultado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "nivel": 20}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use if / elif / else para avaliar nivel = 20 e exiba uma mensagem com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 65,
-    "titulo": "Pacotes e Resto com // e %",
-    "conceito_logica": "Divisão inteira (//) e resto da divisão (%)",
-    "boas_vindas_aria": "Na Fase 65 você separa quantos pacotes inteiros cabem (//) e qual a sobra exata da divisão (%).",
+    "titulo": "Faixas de Operação",
+    "conceito_logica": "Encadear múltiplas faixas exclusivas com if, elif e else",
+    "boas_vindas_aria": "Fase 65: quando há três ou mais faixas, if / elif / else avalia uma após a outra.",
     "missoes": [
         {
-            "titulo": "Calcular pacotes_cheios e resto_sinal",
-            "objetivo": "Use // para pacotes_cheios (>= 1) e % para resto_sinal (== 0).",
+            "titulo": "Classificar nível alto, médio ou baixo",
+            "objetivo": "Use if, elif e else para testar nivel = 75 e imprima a classificação com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: // e %",
-                    "paragrafos": [
-                        "O operador // faz divisão inteira, descartando casas decimais.",
-                        "O operador % devolve o resto da divisão inteira (ótimo para testar múltiplos e pares).",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule pacotes_cheios com // (valor >= 1) e resto_sinal com % (valor == 0).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O elif só é testado se o if anterior for falso; o else roda quando nenhuma condição anterior foi atendida."]},
+                {"titulo": "História e contexto", "paragrafos": ["O reservatório está em nivel = 75. Classifique-o em três faixas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'carga = 50\nif carga >= 80:\n    print("Alto")\nelif carga >= 40:\n    print("Medio")\nelse:\n    print("Baixo")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Escreva uma estrutura if / elif / else para nivel e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use // e % no código."],
-                ["Variáveis", "pacotes_cheios >= 1 e resto_sinal == 0."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Faixa de nível classificada! Energia atual: {energia}.",
+            "dicas": ["Coloque os limites do maior para o menor ou de forma bem definida com elif."],
+        },
+        {
+            "titulo": "Testar faixa baixa com nivel = 20",
+            "objetivo": "Use if / elif / else em nivel = 20 e exiba o status com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Testar a mesma lógica com valores diferentes confirma se cada ramo do if / elif / else funciona."]},
+                {"titulo": "História e contexto", "paragrafos": ["Agora nivel está em 20. Avalie em qual faixa ele cai."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'carga = 15\nif carga >= 80:\n    print("Alto")\nelif carga >= 40:\n    print("Medio")\nelse:\n    print("Baixo")'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Classifique nivel = 20 com if / elif / else e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Pacotes e restos calculados! Energia atual: {energia}.",
-            "dicas": [
-                "Por exemplo, com 20 unidades e grupos de 5: 20 // 5 dá 4 e 20 % 5 dá 0.",
-                "Guarde o resultado de // em pacotes_cheios.",
-                "Guarde o resultado de % em resto_sinal.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Faixa baixa verificada! Energia atual: {energia}.",
+            "dicas": ["Garanta que exista pelo menos um elif e um else no bloco."],
+        },
     ],
 }

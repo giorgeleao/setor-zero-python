@@ -1,68 +1,71 @@
 # -*- coding: utf-8 -*-
-"""Fase 71 — Cidade 02: Malha Conectada | Conceito: if/else encadeado por faixas."""
-import ast
+"""Fase 71 — Repetir instruções enquanto uma condição for verdadeira com while."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "carga": 10}
 
 
-def _verificar(arvore, saida, env, ini):
-    ifs = [no for no in ast.walk(arvore) if isinstance(no, ast.If)]
-    tem_encadeado = len(ifs) >= 2 or any(
-        any(isinstance(sub, ast.If) for sub in ast.walk(no) if sub is not no)
-        for no in ifs
-    )
-    prioridade = env.get("prioridade")
-    if tem_encadeado and isinstance(prioridade, str) and len(prioridade.strip()) > 0:
-        return None
-    if not tem_encadeado:
-        return "Use mais de um bloco if (ou um if dentro de outro if/else) para tratar diferentes faixas."
-    return "Defina a variável prioridade com um texto ao final da decisão."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use um laço while para aumentar carga até atingir pelo menos 30 e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "pulsos": 3}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 3:
+        return "Use um laço while com contador decrescente até 0 e exiba cada passo com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 71,
-    "titulo": "Faixas de Prioridade Encadeadas",
-    "conceito_logica": "Decisões encadeadas com if / else",
-    "boas_vindas_aria": "Na Fase 71 você encadeia decisões para classificar sinais em mais de dois cenários na malha.",
+    "titulo": "Ciclo Contínuo",
+    "conceito_logica": "Controlar repetições com laço while e atualização de variável de controle",
+    "boas_vindas_aria": "Fase 71: o while repete enquanto a condição for True — não esqueça de atualizar a variável para não travar!",
     "missoes": [
         {
-            "titulo": "Classificar prioridade em faixas",
-            "objetivo": "Use decisões encadeadas (mais de um if) e defina prioridade como texto.",
+            "titulo": "Recarregar até atingir 30 com while",
+            "objetivo": "Enquanto carga < 30, some carga += 10 e ao final exiba carga com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Decisões encadeadas",
-                    "paragrafos": [
-                        "Quando há três ou mais situações (baixa, média, alta), uma única comparação pode não bastar.",
-                        "Encadear blocos if e else permite refinar a resposta conforme o valor analisado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use pelo menos dois blocos if e atribua um texto a prioridade.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O laço while executa enquanto a condição for verdadeira; atualizar a variável dentro do bloco faz o laço terminar."]},
+                {"titulo": "História e contexto", "paragrafos": ["A célula começa com carga = 10 e precisa chegar a pelo menos 30."]},
+                {"titulo": "Exemplo neutro", "exemplo": "nivel = 0\nwhile nivel < 3:\n    nivel += 1\nprint(nivel)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use while carga < 30: para incrementar carga e exiba o resultado com print()."]},
             ],
-            "regras_ast": [
-                ["Decisão", "Utilize pelo menos 2 blocos if."],
-                ["Variável", "prioridade deve ser uma string não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Carga estabilizada com while! Energia atual: {energia}.",
+            "dicas": ["Atualize carga dentro do while para que carga < 30 deixe de ser verdade."],
+        },
+        {
+            "titulo": "Contagem regressiva com while",
+            "objetivo": "Use while pulsos > 0: para exibir pulsos com print() e diminuir pulsos -= 1.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Contagens regressivas com while usam -= 1 a cada passo até chegar ao limite da condição."]},
+                {"titulo": "História e contexto", "paragrafos": ["Temos pulsos = 3. Emita cada pulso em ordem decrescente."]},
+                {"titulo": "Exemplo neutro", "exemplo": "cont = 3\nwhile cont > 0:\n    print(cont)\n    cont -= 1"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use while pulsos > 0: para imprimir e decrementar pulsos."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Prioridade classificada por faixas! Energia atual: {energia}.",
-            "dicas": [
-                "Defina uma variável como carga = 75.",
-                "Use um if para valores altos e outro if (ou else com if interno) para valores médios/baixos.",
-                'Atribua um texto a prioridade, como prioridade = "alta".',
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem regressiva concluída! Energia atual: {energia}.",
+            "dicas": ["Use pulsos -= 1 dentro do bloco while para avançar rumo a 0."],
+        },
     ],
 }

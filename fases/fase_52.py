@@ -1,64 +1,82 @@
 # -*- coding: utf-8 -*-
-"""Fase 52 — Cidade 02: Malha Conectada | Conceito: contas aritméticas com variáveis."""
-import ast
+"""Fase 52 — Acessar e atualizar dicionários dentro de dicionários."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "estacao": {
+            "nome": "Estacao Central",
+            "rede": {"tensao": 220, "frequencia": 60},
+        },
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    usou_soma = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Add) for no in ast.walk(arvore))
-    carga = env.get("carga_total")
-    if isinstance(carga, (int, float)) and not isinstance(carga, bool) and carga >= 25 and usou_soma:
-        return None
-    if not usou_soma:
-        return "Use uma operação de soma (+) para calcular carga_total a partir de valores ou variáveis."
-    return "A variável carga_total precisa resultar em um valor de pelo menos 25."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Acesse estacao['rede']['tensao'] (ou 'frequencia') e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "estacao": {
+            "nome": "Estacao Central",
+            "rede": {"tensao": 220, "frequencia": 60},
+        },
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Atualize um valor dentro de estacao['rede'] e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 52,
-    "titulo": "Soma de Cargas da Rede",
-    "conceito_logica": "Operadores aritméticos e combinação de valores",
-    "boas_vindas_aria": "Na Fase 52 você combina valores com soma (+) para calcular a carga total da malha.",
+    "titulo": "Painel Aninhado",
+    "conceito_logica": "Navegar em dicionários dentro de dicionários com múltiplas chaves",
+    "boas_vindas_aria": "Fase 52: dicionários podem conter outros dicionários para organizar dados em camadas.",
     "missoes": [
         {
-            "titulo": "Calcular carga_total",
-            "objetivo": "Calcule carga_total usando soma (+) com resultado maior ou igual a 25.",
+            "titulo": "Ler chave de dicionário interno",
+            "objetivo": "Use print(estacao[\"rede\"][\"tensao\"]) para mostrar a tensão da rede.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Expressões numéricas",
-                    "paragrafos": [
-                        "Você pode somar números diretamente ou combinar variáveis numéricas usando +.",
-                        "O resultado da conta é guardado na variável à esquerda de =.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Guarde em carga_total o resultado de uma soma que dê pelo menos 25.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Para acessar um dado dentro de um dicionário aninhado, encadeamos chaves: dic[\"externa\"][\"interna\"]."]},
+                {"titulo": "História e contexto", "paragrafos": ["O dicionário estacao guarda um sub-dicionário \"rede\" com \"tensao\" e \"frequencia\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'painel = {"sensor": {"temp": 24}}\nprint(painel["sensor"]["temp"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba o valor de \"tensao\" dentro de estacao[\"rede\"] usando print()."]},
             ],
-            "regras_ast": [
-                ["Soma", "Inclua ao menos uma soma (+) na construção de carga_total."],
-                ["Resultado", "carga_total deve valer >= 25 ao final."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Leitura aninhada concluída! Energia atual: {energia}.",
+            "dicas": ["Use dois pares de colchetes: estacao[\"rede\"][\"tensao\"]."],
+        },
+        {
+            "titulo": "Atualizar valor em dicionário interno",
+            "objetivo": "Altere estacao[\"rede\"][\"tensao\"] = 240 (ou outro valor) e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Você também pode modificar valores de dicionários internos atribuindo direto à chave aninhada."]},
+                {"titulo": "História e contexto", "paragrafos": ["A rede da estação foi ajustada para nova tensão."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'painel = {"sensor": {"temp": 24}}\npainel["sensor"]["temp"] = 28\nprint(painel["sensor"]["temp"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Atualize estacao[\"rede\"][\"tensao\"] e mostre o valor com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Carga total calculada na Malha Conectada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie variáveis ou use números somados com +.",
-                "Verifique se o resultado final em carga_total chega a 25 ou mais.",
-                "Exemplo de estrutura: a = 15 / b = 15 / carga_total = a + b",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Parâmetro interno atualizado! Energia atual: {energia}.",
+            "dicas": ["Atribua estacao[\"rede\"][\"tensao\"] = 240 e depois chame print()."],
+        },
     ],
 }

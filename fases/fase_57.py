@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 57 — Cidade 02: Malha Conectada | Conceito: ramificação alternativa com else."""
-import ast
+"""Fase 57 — Construir dicionários em uma linha com dict comprehension."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "canais": ["C1", "C2", "C3"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    modo = env.get("modo")
-    if tem_if_else and isinstance(modo, str) and len(modo.strip()) > 0:
-        return None
-    if not tem_if_else:
-        return "Use if e else para cobrir os dois caminhos possíveis da decisão."
-    return "Defina a variável modo (com texto) no caminho que for executado."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie um dicionário com {c: 100 for c in canais} (ou similar) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "numeros": [2, 3, 4]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie um dicionário mapeando cada número ao seu quadrado {n: n ** 2 for n in numeros} e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 57,
-    "titulo": "Dois Caminhos com if / else",
-    "conceito_logica": "Decisão alternativa com else",
-    "boas_vindas_aria": "Na Fase 57 você usa else para definir o que acontece quando a condição do if é falsa.",
+    "titulo": "Mapa Instantâneo",
+    "conceito_logica": "Criar dicionários de forma concisa com dict comprehension",
+    "boas_vindas_aria": "Fase 57: assim como listas, dicionários também podem ser gerados em uma única expressão.",
     "missoes": [
         {
-            "titulo": "Configurar modo com if e else",
-            "objetivo": "Use if e else e defina a variável modo como texto.",
+            "titulo": "Inicializar canais com carga padrão",
+            "objetivo": "Use {c: 100 for c in canais} e exiba o dicionário com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: else",
-                    "paragrafos": [
-                        "O bloco else roda quando a condição do if não é atendida.",
-                        "Assim, todo cenário tem uma resposta definida.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Escreva uma estrutura if ... else ... que atribua um texto a modo.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A sintaxe {chave: valor for item in sequencia} cria um dicionário percorrendo uma sequência."]},
+                {"titulo": "História e contexto", "paragrafos": ["Crie um mapa inicial para canais = [\"C1\", \"C2\", \"C3\"] com carga 100 em cada."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'nomes = ["A", "B"]\nd = {n: 0 for n in nomes}\nprint(d)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Gere o dicionário para canais com dict comprehension e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "É obrigatório ter if e else."],
-                ["Variável", "modo deve receber um texto (string)."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa de canais criado! Energia atual: {energia}.",
+            "dicas": ["Use chaves {} com {c: 100 for c in canais}."],
+        },
+        {
+            "titulo": "Mapear números ao quadrado",
+            "objetivo": "Use {n: n ** 2 for n in numeros} e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O valor de cada entrada em dict comprehension pode ser o resultado de qualquer cálculo com o item."]},
+                {"titulo": "História e contexto", "paragrafos": ["Para numeros = [2, 3, 4], gere um dicionário ligando cada número ao seu quadrado."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [1, 2]\nprint({x: x * 3 for x in xs})"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie o dicionário com {n: n ** 2 for n in numeros} e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Caminho alternativo configurado! Energia atual: {energia}.",
-            "dicas": [
-                "Crie uma variável de teste, como bateria = 30.",
-                "Use if bateria >= 50: ... else: ...",
-                'Em um dos blocos, escreva modo = "reserva".',
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Tabela de quadrados gerada! Energia atual: {energia}.",
+            "dicas": ["Use ** para potência (n ** 2) dentro do dict comprehension."],
+        },
     ],
 }

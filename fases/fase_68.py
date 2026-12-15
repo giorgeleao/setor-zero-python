@@ -1,67 +1,71 @@
 # -*- coding: utf-8 -*-
-"""Fase 68 — Cidade 02: Malha Conectada | Conceito: cálculo de média aritmética."""
-import ast
+"""Fase 68 — Criar cópias independentes de listas com .copy()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "original": [1, 2, 3]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_div = any(
-        isinstance(no, ast.BinOp) and isinstance(no.op, (ast.Div, ast.FloorDiv))
-        for no in ast.walk(arvore)
-    )
-    media = env.get("media_sinal")
-    if tem_div and isinstance(media, (int, float)) and not isinstance(media, bool) and media >= 10:
-        return None
-    if not tem_div:
-        return "Calcule a média dividindo a soma total pela quantidade de valores (/ ou //)."
-    return "A variável media_sinal precisa existir e ser >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma cópia com original.copy(), altere a cópia e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "original": [1, 2, 3]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Exiba tanto a cópia alterada quanto a lista original usando print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 68,
-    "titulo": "Média de Sinal da Malha",
-    "conceito_logica": "Média aritmética (soma / quantidade)",
-    "boas_vindas_aria": "Na Fase 68 você calcula a média de valores somando os itens e dividindo pela quantidade.",
+    "titulo": "Clone de Segurança",
+    "conceito_logica": "Evitar alteração acidental de listas usando .copy()",
+    "boas_vindas_aria": "Fase 68: fazer copia = lista altera apenas a referência; .copy() cria uma lista nova.",
     "missoes": [
         {
-            "titulo": "Calcular media_sinal",
-            "objetivo": "Use divisão para calcular media_sinal com valor >= 10.",
+            "titulo": "Clonar lista e adicionar item na cópia",
+            "objetivo": "Faça copia = original.copy(), use copia.append(4) e exiba copia com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Média",
-                    "paragrafos": [
-                        "A média resume vários valores em um único número representativo: total dividido pela quantidade.",
-                        "Lembre-se de usar parênteses se somar vários termos antes de dividir.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule a soma e divida pela quantidade, guardando o resultado em media_sinal (>= 10).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método .copy() cria uma nova lista independente para que alterações nela não afetem a original."]},
+                {"titulo": "História e contexto", "paragrafos": ["Teste uma nova leitura em uma cópia de original = [1, 2, 3]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "base = [10, 20]\nnova = base.copy()\nnova.append(30)\nprint(nova)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use .copy(), adicione um elemento na cópia e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Divisão", "Use / ou // para obter a média."],
-                ["Resultado", "media_sinal deve ser >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Cópia independente criada! Energia atual: {energia}.",
+            "dicas": ["Use original.copy() antes de chamar .append()."],
+        },
+        {
+            "titulo": "Comparar cópia modificada e original intacta",
+            "objetivo": "Altere uma cópia de original e exiba copia e original em linhas separadas com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Imprimir ambas as listas ajuda a verificar que a lista original permaneceu intacta."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre a lista copiada modificada e a lista original preservada."]},
+                {"titulo": "Exemplo neutro", "exemplo": "a = [5, 6]\nb = a.copy()\nb.append(7)\nprint(b)\nprint(a)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Modifique uma cópia de original e exiba cópia e original com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Média de sinal calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Some valores, por exemplo soma = 20 + 30 e qtd = 2.",
-                "Calcule media_sinal = soma / qtd.",
-                "Confira se media_sinal fica >= 10.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Integridade da lista original confirmada! Energia atual: {energia}.",
+            "dicas": ["Chame print() duas vezes: uma para a cópia e outra para original."],
+        },
     ],
 }

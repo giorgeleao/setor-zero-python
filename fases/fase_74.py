@@ -1,69 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 74 — Cidade 02: Malha Conectada | Conceito: contagem regressiva com -=."""
-import ast
+"""Fase 74 — Montar listas filtradas com acumulador .append()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "cargas": [20, 75, 40, 90, 15]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    tem_sub = any(
-        (isinstance(no, ast.AugAssign) and isinstance(no.op, ast.Sub))
-        or (isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub))
-        for no in ast.walk(arvore)
-    )
-    restante = env.get("contagem")
-    if tem_while and tem_sub and isinstance(restante, (int, float)) and not isinstance(restante, bool) and restante <= 0:
-        return None
-    if not tem_while or not tem_sub:
-        return "Use um laço while com subtração (- ou -=) para fazer contagem regressiva."
-    return "Faça a variável contagem chegar a 0 ou menos ao final do laço."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma lista vazia, adicione com .append() os valores >= 50 de cargas e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "cargas": [20, 75, 40, 90, 15]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a quantidade de itens filtrados com len(...) usando print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 74,
-    "titulo": "Contagem Regressiva de Sincronia",
-    "conceito_logica": "Decremento e contagem regressiva até o fim",
-    "boas_vindas_aria": "Na Fase 74 você faz uma contagem regressiva diminuindo o contador a cada passo até chegar a zero.",
+    "titulo": "Seleção por Acúmulo",
+    "conceito_logica": "Construir listas filtradas passo a passo com lista vazia e .append()",
+    "boas_vindas_aria": "Fase 74: começar com uma lista vazia [] e usar .append() deixa cada passo bem visível.",
     "missoes": [
         {
-            "titulo": "Executar contagem regressiva até 0",
-            "objetivo": "Inicie contagem > 0, use while com subtração e termine com contagem <= 0.",
+            "titulo": "Coletar cargas >= 50 em nova lista",
+            "objetivo": "Inicie altas = [], percorra cargas, faça altas.append(c) se c >= 50 e exiba print(altas).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contagem regressiva",
-                    "paragrafos": [
-                        "Nem toda repetição sobe de 0 para cima: muitas contam regressivamente até chegar ao limite.",
-                        "Lembre-se de usar > na condição do while para parar quando atingir 0.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie contagem = 5, use while contagem > 0: e reduza contagem até chegar a 0.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Criar uma lista vazia antes do for e usar .append() dentro do if monta uma nova lista apenas com os itens aprovados."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista cargas tem [20, 75, 40, 90, 15]. Separe os valores a partir de 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "vals = [3, 12, 7, 20]\nmaiores = []\nfor v in vals:\n    if v >= 10:\n        maiores.append(v)\nprint(maiores)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte a lista de cargas >= 50 com .append() e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Laço e redução", "Use while e subtração (-= ou -)."],
-                ["Resultado", "contagem deve terminar <= 0."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Lista filtrada construída! Energia atual: {energia}.",
+            "dicas": ["Crie altas = [] antes do laço e use altas.append(c) dentro do if."],
+        },
+        {
+            "titulo": "Informar tamanho da seleção filtrada",
+            "objetivo": "Filtre cargas >= 50 em uma lista e exiba quantos itens ela tem com print(len(...)).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Depois de montar uma lista filtrada, len(lista) diz quantos elementos passaram no critério."]},
+                {"titulo": "História e contexto", "paragrafos": ["Informe quantas cargas de cargas são >= 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "vals = [3, 12, 20]\nres = [v for v in vals if v >= 10]\nprint(len(res))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Filtre cargas >= 50 e exiba a quantidade com print(len(...))."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Sincronia regressiva concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com contagem = 5.",
-                "Use while contagem > 0: e dentro escreva contagem -= 1.",
-                "Quando contagem chega a 0, a condição contagem > 0 vira falsa e o laço encerra.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Quantidade filtrada exibida! Energia atual: {energia}.",
+            "dicas": ["Passe a lista filtrada dentro de len(...) e exiba com print()."],
+        },
     ],
 }

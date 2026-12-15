@@ -1,65 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 76 — Cidade 02: Malha Conectada | Conceito: conversão de escala com multiplicação e divisão."""
-import ast
+"""Fase 76 — Acumular valores por chave em um dicionário durante um laço."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "lancamentos": [
+            {"setor": "Norte", "kw": 30},
+            {"setor": "Sul", "kw": 45},
+            {"setor": "Norte", "kw": 20},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    tem_div = any(isinstance(no, ast.BinOp) and isinstance(no.op, (ast.Div, ast.FloorDiv)) for no in ast.walk(arvore))
-    perc = env.get("percentual")
-    if tem_mult and tem_div and isinstance(perc, (int, float)) and not isinstance(perc, bool) and perc >= 20:
-        return None
-    if not (tem_mult and tem_div):
-        return "Use multiplicação (*) e divisão (/ ou //) para calcular o percentual."
-    return "A variável percentual precisa existir e ter valor >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some os 'kw' por 'setor' em um dicionário (ex.: totais[s] = totais.get(s, 0) + kw) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "lancamentos": [
+            {"setor": "Norte", "kw": 30},
+            {"setor": "Sul", "kw": 45},
+            {"setor": "Norte", "kw": 20},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba o total acumulado de 'Norte' ou 'Sul' usando print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 76,
-    "titulo": "Conversão em Percentual",
-    "conceito_logica": "Escala e proporção com multiplicação e divisão",
-    "boas_vindas_aria": "Na Fase 76 você converte grandezas em percentual combinando multiplicação e divisão.",
+    "titulo": "Soma por Setor",
+    "conceito_logica": "Somar valores agrupados por chave em dicionário com .get(chave, 0)",
+    "boas_vindas_aria": "Fase 76: somar valores por categoria em um dicionário é base para relatórios e dashboards.",
     "missoes": [
         {
-            "titulo": "Calcular percentual da malha",
-            "objetivo": "Use * e / (ou //) para calcular percentual >= 20.",
+            "titulo": "Acumular kw por setor em dicionário",
+            "objetivo": "Crie totais = {}, percorra lancamentos, some totais[s] = totais.get(s, 0) + kw e exiba print(totais).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Proporção percentual",
-                    "paragrafos": [
-                        "Para transformar uma parte de um total em percentual, costumamos multiplicar por 100 e dividir pelo total.",
-                        "Ex.: (parte * 100) / total.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule percentual usando * e divisão e garanta percentual >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Em vez de apenas contar (+1), somar (+valor) dentro de um dicionário acumula totais por chave."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista lancamentos traz vários registros para \"Norte\" e \"Sul\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'movs = [{"cat": "A", "val": 10}, {"cat": "A", "val": 5}]\nsoma = {}\nfor m in movs:\n    c = m["cat"]\n    soma[c] = soma.get(c, 0) + m["val"]\nprint(soma)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Acumule \"kw\" por \"setor\" em lancamentos e imprima o dicionário com print()."]},
             ],
-            "regras_ast": [
-                ["Operações", "Use * e / (ou //)."],
-                ["Resultado", "percentual deve ser >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Totais por setor calculados! Energia atual: {energia}.",
+            "dicas": ["Use totais[setor] = totais.get(setor, 0) + item[\"kw\"] dentro do for."],
+        },
+        {
+            "titulo": "Consultar total consolidado de um setor",
+            "objetivo": "Após acumular os valores de lancamentos, exiba o total de \"Norte\" com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Depois que o dicionário acumula todos os lançamentos, você acessa diretamente totais[\"Norte\"]."]},
+                {"titulo": "História e contexto", "paragrafos": ["Consulte quanto \"Norte\" somou ao final dos lançamentos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'movs = [{"cat": "A", "val": 10}, {"cat": "A", "val": 5}]\nsoma = {}\nfor m in movs:\n    soma[m["cat"]] = soma.get(m["cat"], 0) + m["val"]\nprint(soma["A"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Acumule por setor e imprima o valor final de \"Norte\" com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Percentual calculado com precisão! Energia atual: {energia}.",
-            "dicas": [
-                "Use valores como parte = 50 e total = 100.",
-                "Calcule percentual = (parte * 100) / total.",
-                "Com 50 de 100, o percentual é 50.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Total do setor consultado! Energia atual: {energia}.",
+            "dicas": ["Imprima totais[\"Norte\"] após o término do laço for."],
+        },
     ],
 }

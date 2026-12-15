@@ -1,64 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 56 — Cidade 02: Malha Conectada | Conceito: estrutura condicional if e comparação."""
-import ast
+"""Fase 56 — Combinar e atualizar dicionários em Python."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "padrao": {"canal": 1, "ativo": True},
+        "override": {"canal": 5},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    status = env.get("status")
-    if tem_if and isinstance(status, str) and len(status.strip()) > 0:
-        return None
-    if not tem_if:
-        return "Use uma estrutura if com condição de comparação para tomar a decisão."
-    return "Dentro do bloco if, defina a variável status com um texto (ex.: status = 'estavel')."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Combine padrao e override (ex.: padrao | override ou .update()) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "padrao": {"canal": 1, "ativo": True},
+        "override": {"canal": 5},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba as chaves ou valores combinados usando .keys(), .values() ou print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 56,
-    "titulo": "Decisão com if",
-    "conceito_logica": "Condicional if e operadores de comparação",
-    "boas_vindas_aria": "Na Fase 56 você ensina o programa a tomar decisões usando if e comparação.",
+    "titulo": "Fusão de Configurações",
+    "conceito_logica": "Mesclar dicionários e inspecionar chaves e valores",
+    "boas_vindas_aria": "Fase 56: combinar configurações permite aplicar ajustes sobre um padrão.",
     "missoes": [
         {
-            "titulo": "Avaliar condição com if",
-            "objetivo": "Use um bloco if verdadeiro para definir a variável status como texto.",
+            "titulo": "Mesclar padrao com override",
+            "objetivo": "Use print(padrao | override) ou padrao.update(override) e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: if",
-                    "paragrafos": [
-                        "Um bloco if executa o código indentado apenas quando a condição é verdadeira.",
-                        "Use : no final da linha do if e indente as linhas de dentro.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use if com condição verdadeira e defina status com um texto.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com | (em Python 3.9+) ou .update(), você junta dois dicionários; as chaves do segundo sobrescrevem as do primeiro."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique override sobre o dicionário padrao da Cidade 02."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd1 = {"a": 1, "b": 2}\nd2 = {"b": 9}\nprint(d1 | d2)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Mescle padrao e override e imprima o resultado com print()."]},
             ],
-            "regras_ast": [
-                ["Condicional", "Use pelo menos um bloco if."],
-                ["Indentação", "Instruções dentro do if devem estar indentadas."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Configurações mescladas! Energia atual: {energia}.",
+            "dicas": ["Use print(padrao | override) ou faça padrao.update(override) e print(padrao)."],
+        },
+        {
+            "titulo": "Inspecionar chaves e valores",
+            "objetivo": "Use print(list(padrao.keys())) e/ou print(list(padrao.values())).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Os métodos .keys() e .values() expõem respectivamente as chaves e os valores de um dicionário."]},
+                {"titulo": "História e contexto", "paragrafos": ["Liste as chaves ou valores de padrao para conferência."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'obj = {"x": 10, "y": 20}\nprint(list(obj.keys()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba as chaves ou valores de padrao usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Decisão lógica aplicada na rede! Energia atual: {energia}.",
-            "dicas": [
-                "Defina uma variável como sinal = 80.",
-                "Escreva if sinal >= 50: e, na linha de baixo com espaços, defina status.",
-                'Exemplo: sinal = 80 / if sinal >= 50: /     status = "ok"',
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Inspeção de chaves/valores concluída! Energia atual: {energia}.",
+            "dicas": ["Use list(padrao.keys()) ou list(padrao.values()) dentro de print()."],
+        },
     ],
 }

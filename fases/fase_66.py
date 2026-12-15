@@ -1,64 +1,72 @@
 # -*- coding: utf-8 -*-
-"""Fase 66 — Cidade 02: Malha Conectada | Conceito: encontrar o maior valor em sequência."""
-import ast
+"""Fase 66 — Gerar sequências numéricas com range(inicio, fim, passo)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0)}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    maior = env.get("maior_pico")
-    if tem_if and isinstance(maior, (int, float)) and not isinstance(maior, bool) and maior >= 15:
-        return None
-    if not tem_if:
-        return "Use uma comparação com if para atualizar maior_pico quando encontrar um valor maior."
-    return "A variável maior_pico precisa existir e ser >= 15 ao final."
+def _ver_m1(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 3:
+        return "Use um laço for com range(0, 10, 2) (ou similar) e exiba os valores com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0)}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 3:
+        return "Use range() com passo negativo (ex.: range(10, 0, -2)) em um for e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 66,
-    "titulo": "Pico Máximo da Malha",
-    "conceito_logica": "Rastreamento de maior valor com comparação",
-    "boas_vindas_aria": "Na Fase 66 você aprende a guardar o maior valor encontrado até o momento — clássico em medições e rankings.",
+    "titulo": "Gerador de Pulsos",
+    "conceito_logica": "Controlar início, limite e passo em range(inicio, fim, passo)",
+    "boas_vindas_aria": "Fase 66: range() aceita três argumentos para gerar pulsos crescentes ou decrescentes.",
     "missoes": [
         {
-            "titulo": "Registrar maior_pico",
-            "objetivo": "Use if para atualizar maior_pico e deixe maior_pico >= 15.",
+            "titulo": "Gerar pulsos pares com range(0, 10, 2)",
+            "objetivo": "Use for i in range(0, 10, 2): e imprima cada valor com print(i).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Maior valor",
-                    "paragrafos": [
-                        "Para descobrir o maior valor, mantemos uma variável com o recorde atual.",
-                        "Sempre que surge um valor maior que o recorde, substituímos o recorde.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina um valor inicial em maior_pico, teste uma leitura maior com if e termine com maior_pico >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com range(inicio, fim, passo), o laço começa em inicio, avança de passo em passo e para antes de fim."]},
+                {"titulo": "História e contexto", "paragrafos": ["Gere pulsos de sincronia de 0 até 8 avançando de 2 em 2."]},
+                {"titulo": "Exemplo neutro", "exemplo": "for x in range(1, 7, 2):\n    print(x)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use range(0, 10, 2) em um for e exiba os valores com print()."]},
             ],
-            "regras_ast": [
-                ["Decisão", "Use if para comparar e atualizar o maior."],
-                ["Resultado", "maior_pico deve valer >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pulsos crescentes gerados! Energia atual: {energia}.",
+            "dicas": ["Lembre que o valor final (10) não é incluído no range."],
+        },
+        {
+            "titulo": "Gerar pulsos decrescentes com passo negativo",
+            "objetivo": "Use for i in range(10, 0, -2): e exiba cada número com print(i).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Um passo negativo faz range() contar para trás, do início até antes do fim."]},
+                {"titulo": "História e contexto", "paragrafos": ["Emita uma sequência decrescente de 10 até 2 diminuindo de 2 em 2."]},
+                {"titulo": "Exemplo neutro", "exemplo": "for n in range(6, 0, -2):\n    print(n)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use range(10, 0, -2) em um for e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Maior pico registrado na malha! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com maior_pico = 10 e uma leitura leitura = 25.",
-                "Use if leitura > maior_pico: e dentro faça maior_pico = leitura.",
-                "Confira se maior_pico fica com valor >= 15.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Pulsos decrescentes concluídos! Energia atual: {energia}.",
+            "dicas": ["Use -2 como terceiro argumento do range()."],
+        },
     ],
 }

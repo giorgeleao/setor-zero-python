@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 73 — Cidade 02: Malha Conectada | Conceito: controle de teto em laço while."""
-import ast
+"""Fase 73 — Normalizar textos combinando métodos de string."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "bruto": "  Setor   Central  "}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    potencia = env.get("potencia")
-    if tem_while and isinstance(potencia, (int, float)) and not isinstance(potencia, bool) and 30 <= potencia <= 100:
-        return None
-    if not tem_while:
-        return "Use um laço while para elevar a potência até um teto seguro."
-    return "Garanta que potencia termine entre 30 e 100."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Normalize bruto usando .strip(), .split() e ' '.join(...) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo": "  sz-02-ok  "}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Limpe espaços e passe codigo para maiúsculas com .strip().upper() exibindo com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 73,
-    "titulo": "Teto de Potência com while",
-    "conceito_logica": "Condição de parada e limite superior em while",
-    "boas_vindas_aria": "Na Fase 73 você controla o limite superior de um laço while para não ultrapassar a faixa segura.",
+    "titulo": "Polimento de Strings",
+    "conceito_logica": "Combinar .split() e ' '.join() para compactar espaços múltiplos em textos",
+    "boas_vindas_aria": "Fase 73: .split() sem argumento separa por qualquer espaço em branco e limpa excessos.",
     "missoes": [
         {
-            "titulo": "Ajustar potencia até faixa segura",
-            "objetivo": "Use while e deixe potencia entre 30 e 100.",
+            "titulo": "Compactar espaços múltiplos com .split() e ' '.join()",
+            "objetivo": "Use \" \".join(bruto.split()) e exiba o texto limpo com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Limite de parada",
-                    "paragrafos": [
-                        "Definir bem quando o while deve parar evita excessos e repetições desnecessárias.",
-                        "Observe como a condição do while determina o valor final da variável.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use while para fazer potencia alcançar um valor entre 30 e 100.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Chamar .split() sem argumentos divide por espaços e ignora vários espaços seguidos; ' '.join(...) junta com um espaço só."]},
+                {"titulo": "História e contexto", "paragrafos": ["A string bruto = \"  Setor   Central  \" tem espaços irregulares."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'frase = "  ola    mundo  "\nprint(" ".join(frase.split()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Compacte os espaços de bruto com \" \".join(bruto.split()) e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Faixa final", "potencia deve ficar entre 30 e 100."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Espaços normalizados! Energia atual: {energia}.",
+            "dicas": ["Use \" \".join(bruto.split()) dentro de print()."],
+        },
+        {
+            "titulo": "Padronizar código em maiúsculas sem bordas",
+            "objetivo": "Use print(codigo.strip().upper()) para remover bordas e converter em maiúsculas.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Métodos de string podem ser encadeados na ordem em que você quer transformar o texto."]},
+                {"titulo": "História e contexto", "paragrafos": ["Padronize codigo = \"  sz-02-ok  \" para registro oficial."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'cod = "  ab-12  "\nprint(cod.strip().upper())'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use codigo.strip().upper() e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Teto de potência respeitado! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com potencia = 0 e use while potencia < 40:.",
-                "Dentro do laço, aumente potencia (ex.: potencia += 10).",
-                "Ao parar em 40, o valor está entre 30 e 100.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Código padronizado! Energia atual: {energia}.",
+            "dicas": ["Encadeie .strip() e .upper() em codigo dentro de print()."],
+        },
     ],
 }

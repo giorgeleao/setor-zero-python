@@ -1,66 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 51 — Cidade 02: Malha Conectada | Conceito: variáveis e atribuição."""
-import ast
+"""Fase 51 — Abertura da Cidade 02 e funções com múltiplos parâmetros."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "cidade": "Cidade 02", "fator_a": 15, "fator_b": 25}
 
 
-def _verificar(arvore, saida, env, ini):
-    for no in ast.walk(arvore):
-        if isinstance(no, ast.Assign):
-            for alvo in no.targets:
-                if isinstance(alvo, ast.Name) and alvo.id == "pulso_malha":
-                    val = env.get("pulso_malha")
-                    if isinstance(val, int) and not isinstance(val, bool) and val >= 10:
-                        return None
-                    return "A variável pulso_malha precisa guardar um número inteiro maior ou igual a 10."
-    return "Crie e atribua um valor inteiro à variável pulso_malha (ex.: pulso_malha = 15)."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função com dois parâmetros, chame-a com fator_a e fator_b e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "cidade": "Cidade 02", "setor_alvo": "Sul"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função com dois parâmetros (cidade, setor) que retorne uma mensagem e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 51,
-    "titulo": "Pulso Inicial da Malha",
-    "conceito_logica": "Variáveis e atribuição de valores",
-    "boas_vindas_aria": "Bem-vindo à Cidade 02 — Malha Conectada! Na Fase 51 você estreia variáveis para registrar o pulso da rede.",
+    "titulo": "Portal da Cidade 02",
+    "conceito_logica": "Criar funções com dois ou mais parâmetros separados por vírgula",
+    "boas_vindas_aria": "Fase 51: bem-vindo à Cidade 02! Vamos começar com funções que recebem mais de um parâmetro.",
     "missoes": [
         {
-            "titulo": "Registrar o pulso da malha",
-            "objetivo": "Crie a variável pulso_malha com um valor inteiro de pelo menos 10.",
+            "titulo": "Somar dois parâmetros em função",
+            "objetivo": "Crie def somar_cargas(a, b): com return a + b, chame com fator_a e fator_b e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Variável",
-                    "paragrafos": [
-                        "Uma variável é um nome que guarda um valor na memória para ser usado depois.",
-                        "Em Python, usamos o sinal = para guardar um valor dentro de um nome.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina pulso_malha com um número inteiro maior ou igual a 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Uma função pode receber vários parâmetros separados por vírgula, como def calcular(x, y):."]},
+                {"titulo": "História e contexto", "paragrafos": ["Na chegada à Cidade 02, precisamos combinar fator_a = 15 e fator_b = 25."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def somar(a, b):\n    return a + b\n\nprint(somar(7, 8))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina uma função com dois parâmetros, chame-a com fator_a e fator_b e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Atribuição", "Use nome = valor para criar a variável pulso_malha."],
-                ["Tipo", "Use um número inteiro (sem aspas e sem ponto decimal)."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Cargas combinadas na Cidade 02! Energia atual: {energia}.",
+            "dicas": ["Separe os parâmetros por vírgula dentro de def nome(p1, p2):."],
+        },
+        {
+            "titulo": "Formatar despacho com cidade e setor",
+            "objetivo": "Defina uma função que receba cidade e setor, monte uma frase e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Parâmetros em funções podem receber textos e números para montar respostas personalizadas."]},
+                {"titulo": "História e contexto", "paragrafos": ["A central precisa registrar o despacho para cidade = \"Cidade 02\" e setor_alvo = \"Sul\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def rota(regiao, ponto):\n    return f"{regiao} -> {ponto}"\n\nprint(rota("Norte", "Base 1"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie a função com dois parâmetros, passe cidade e setor_alvo e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Pulso da malha registrado! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva o nome pulso_malha à esquerda do sinal =.",
-                "Atribua um número inteiro como 10, 12 ou 20.",
-                "Exemplo de estrutura: pulso_malha = 12",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Despacho registrado! Energia atual: {energia}.",
+            "dicas": ["Use f-string dentro do return e chame print(funcao(cidade, setor_alvo))."],
+        },
     ],
 }

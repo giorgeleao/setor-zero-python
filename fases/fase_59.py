@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 59 — Cidade 02: Malha Conectada | Conceito: padrão acumulador dentro de laço."""
-import ast
+"""Fase 59 — Compreender escopo local e global em funções."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "multiplicador": 3}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    total = env.get("total_nos")
-    if tem_for and isinstance(total, (int, float)) and not isinstance(total, bool) and total >= 10:
-        return None
-    if not tem_for:
-        return "Use um laço for para acumular o valor em total_nos."
-    return "A variável total_nos precisa chegar a pelo menos 10 após o laço."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie uma função que use um parâmetro ou variável interna e retorne o resultado para print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "multiplicador": 3}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use multiplicador fora da função (ou como argumento) e exiba o resultado com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 59,
-    "titulo": "Acumulador de Nós Ativos",
-    "conceito_logica": "Padrão acumulador em repetição",
-    "boas_vindas_aria": "Na Fase 59 você aplica o padrão acumulador: somar valores repetidamente dentro de um laço.",
+    "titulo": "Fronteira de Escopo",
+    "conceito_logica": "Diferenciar variáveis criadas dentro de funções (local) de variáveis externas",
+    "boas_vindas_aria": "Fase 59: variáveis criadas dentro de def vivem naquele bloco; use return para levar o valor adiante.",
     "missoes": [
         {
-            "titulo": "Acumular total_nos em um for",
-            "objetivo": "Use for para acumular em total_nos um valor >= 10.",
+            "titulo": "Devolver cálculo local via return",
+            "objetivo": "Defina uma função com variável interna e return, chame-a e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Acumulador",
-                    "paragrafos": [
-                        "Um acumulador começa em 0 antes do laço e vai somando parcelas a cada repetição.",
-                        "É a base para somatórios, totais e médias em programação.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicialize total_nos = 0 e use um laço for para acumular pelo menos 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Variáveis criadas dentro de uma função são locais a ela; usar return devolve o valor para quem chamou."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule um valor interno na função e retorne-o para exibir no painel."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def calcular(x):\n    bonus = 10\n    return x + bonus\n\nprint(calcular(5))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie uma função com variável local e return, chame-a e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Repetição", "Utilize um laço for."],
-                ["Acumulador", "total_nos deve terminar com valor >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Retorno de escopo local verificado! Energia atual: {energia}.",
+            "dicas": ["Use return dentro da função e chame print(sua_funcao(...))."],
+        },
+        {
+            "titulo": "Combinar valor externo com função",
+            "objetivo": "Use multiplicador = 3 junto a uma função e exiba o resultado final com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar variáveis externas como argumentos para funções é a forma mais clara e previsível de trabalhar."]},
+                {"titulo": "História e contexto", "paragrafos": ["A variável multiplicador vale 3. Use-a com sua função e mostre o resultado."]},
+                {"titulo": "Exemplo neutro", "exemplo": "fator = 2\ndef dobrar(v):\n    return v * 2\n\nprint(dobrar(10) * fator)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Use multiplicador no cálculo com a função e exiba o resultado com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Acumulador calibrado na rede! Energia atual: {energia}.",
-            "dicas": [
-                "Crie total_nos = 0 antes do for.",
-                "Dentro do for, some valores em total_nos (por exemplo, total_nos += 5).",
-                "Com range(3) e += 5, total_nos chega a 15.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Escopo combinado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Multiplique ou passe multiplicador e imprima com print()."],
+        },
     ],
 }

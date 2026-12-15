@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 61 — Cidade 02: Malha Conectada | Conceito: contador condicional com += 1."""
-import ast
+"""Fase 61 — Desempacotar sobras com * e aceitar vários argumentos com *args."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "pacote": ["Cabecalho", 10, 20, 30, "Fim"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    contador = env.get("nos_ativos")
-    if tem_for and tem_if and isinstance(contador, int) and not isinstance(contador, bool) and contador >= 2:
-        return None
-    if not tem_for or not tem_if:
-        return "Combine um laço for com uma condição if para contar apenas os nós que atendem ao critério."
-    return "A variável nos_ativos precisa contar pelo menos 2 ocorrências válidas."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use desempacotamento com * (ex.: inicio, *meio, fim = pacote) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [5, 10, 15]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função com *args (ex.: def somar_tudo(*args):), chame-a e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 61,
-    "titulo": "Contador de Nós Válidos",
-    "conceito_logica": "Contador condicional com += 1 dentro de if",
-    "boas_vindas_aria": "Na Fase 61 você junta for e if para contar só o que passa no filtro — ótimo para estatísticas e apurações.",
+    "titulo": "Fluxo Variável",
+    "conceito_logica": "Capturar múltiplos itens com * no desempacotamento e *args em funções",
+    "boas_vindas_aria": "Fase 61: * e *args ajudam quando a quantidade de itens ou argumentos pode variar.",
     "missoes": [
         {
-            "titulo": "Contar nos_ativos com condição",
-            "objetivo": "Use for e if para incrementar nos_ativos em pelo menos 2 unidades.",
+            "titulo": "Separar início, meio e fim com *",
+            "objetivo": "Faça inicio, *meio, fim = pacote e exiba meio com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contador condicional",
-                    "paragrafos": [
-                        "Enquanto o acumulador soma valores variados, o contador costuma somar +1 cada vez que algo acontece.",
-                        "Colocar += 1 dentro de um if faz a contagem acontecer só quando a condição é verdadeira.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie nos_ativos = 0, percorra um range e some 1 em nos_ativos quando uma condição for verdadeira (meta >= 2).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar * antes de uma variável no desempacotamento recolhe todos os elementos intermediários em uma lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista pacote tem [\"Cabecalho\", 10, 20, 30, \"Fim\"]. Separe o miolo numérico."]},
+                {"titulo": "Exemplo neutro", "exemplo": "seq = [1, 2, 3, 4]\na, *centro, z = seq\nprint(centro)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Desempacote pacote em inicio, *meio, fim e mostre meio com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e if no código."],
-                ["Contador", "nos_ativos deve ser inteiro >= 2 ao final."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Miolo do pacote isolado! Energia atual: {energia}.",
+            "dicas": ["Use *meio para agrupar os elementos entre o primeiro e o último."],
+        },
+        {
+            "titulo": "Criar função com *args",
+            "objetivo": "Defina uma função usando *args, chame com números e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Em def somar(*numeros):, o parâmetro com * recebe quantos argumentos forem passados na chamada."]},
+                {"titulo": "História e contexto", "paragrafos": ["Crie uma função flexível que some qualquer quantidade de valores enviados."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def total(*itens):\n    return sum(itens)\n\nprint(total(2, 4, 6))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina uma função com *args, chame com valores e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contagem condicional concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com nos_ativos = 0 antes do for.",
-                "Dentro de for i in range(5):, use um if i >= 2: e faça nos_ativos += 1.",
-                "Com i de 0 a 4, i >= 2 acontece 3 vezes.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Função *args executada! Energia atual: {energia}.",
+            "dicas": ["Dentro da função, args funciona como uma tupla de argumentos."],
+        },
     ],
 }
