@@ -1,65 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 95 — Cidade 02: Malha Conectada | Conceito: filtrar e acumular itens em laço for."""
-import ast
+"""Fase 95 — Aplicar filtros combinados em listas de dicionários."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "linhas": [
+            {"id": "A1", "kw": 90, "ativa": True},
+            {"id": "A2", "kw": 95, "ativa": False},
+            {"id": "A3", "kw": 40, "ativa": True},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    soma_filtrada = env.get("soma_filtrada")
-    if tem_for and tem_if and isinstance(soma_filtrada, (int, float)) and not isinstance(soma_filtrada, bool) and soma_filtrada >= 8:
-        return None
-    if not (tem_for and tem_if):
-        return "Use for e if juntos para somar apenas os valores que passam no filtro."
-    return "A variável soma_filtrada precisa chegar a pelo menos 8."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre linhas com ativa == True e kw > 50 e exiba os 'id's com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "linhas": [
+            {"id": "A1", "kw": 90, "ativa": True},
+            {"id": "A2", "kw": 95, "ativa": False},
+            {"id": "A3", "kw": 40, "ativa": True},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some o 'kw' das linhas com ativa == True e kw > 50 e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 95,
-    "titulo": "Filtro e Soma em Laço for",
-    "conceito_logica": "Filtragem condicional (if) combinada com acumulador em for",
-    "boas_vindas_aria": "Na Fase 95 você percorre uma faixa com for e soma em soma_filtrada apenas o que passa no if.",
+    "titulo": "Filtro Duplo",
+    "conceito_logica": "Combinar duas ou mais condições (and) ao filtrar dicionários",
+    "boas_vindas_aria": "Fase 95: filtros reais quase sempre combinam estado e faixa numérica.",
     "missoes": [
         {
-            "titulo": "Calcular soma_filtrada com for e if",
-            "objetivo": "Combine for e if para acumular soma_filtrada >= 8.",
+            "titulo": "Selecionar linhas ativas com kw > 50",
+            "objetivo": "Filtre linhas onde x[\"ativa\"] and x[\"kw\"] > 50 e imprima o \"id\" com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Filtrar ao percorrer",
-                    "paragrafos": [
-                        "Nem todo passo de um laço deve entrar no total: o if dentro do for atua como um filtro.",
-                        "Somente os itens que atendem à condição são somados ao acumulador.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_filtrada = 0, use for e if e termine com soma_filtrada >= 8.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Juntar condições com and no filtro seleciona apenas registros que atendem a todos os critérios."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista linhas contém \"A1\", \"A2\" e \"A3\". Queremos as ativas com kw acima de 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [{"cod": "X", "v": 20, "ok": True}, {"cod": "Y", "v": 25, "ok": False}]\nfor i in itens:\n    if i["ok"] and i["v"] > 10:\n        print(i["cod"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Filtre linhas com x[\"ativa\"] and x[\"kw\"] > 50 e exiba o \"id\" com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e if no código."],
-                ["Meta", "soma_filtrada deve ser >= 8."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Filtro duplo aplicado! Energia atual: {energia}.",
+            "dicas": ["Use and para exigir ativa verdadeira e kw > 50 ao mesmo tempo."],
+        },
+        {
+            "titulo": "Somar kw das linhas que passaram no filtro duplo",
+            "objetivo": "Use sum(x[\"kw\"] for x in linhas if x[\"ativa\"] and x[\"kw\"] > 50) e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar com dupla condição no if calcula o total exato dos itens qualificados."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some \"kw\" apenas das linhas ativas com kw > 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [{"v": 20, "ok": True}, {"v": 5, "ok": True}]\nprint(sum(i["v"] for i in itens if i["ok"] and i["v"] > 10))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule e exiba a soma de \"kw\" das linhas ativas com kw > 50 com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Filtro aplicado e soma registrada! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_filtrada = 0.",
-                "Use for n in range(1, 7): e dentro teste if n >= 4:.",
-                "Se fizer soma_filtrada += n para n >= 4, soma 4 + 5 + 6 = 15.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma do filtro duplo exibida! Energia atual: {energia}.",
+            "dicas": ["Use sum(x[\"kw\"] for x in linhas if x[\"ativa\"] and x[\"kw\"] > 50) dentro de print()."],
+        },
     ],
 }

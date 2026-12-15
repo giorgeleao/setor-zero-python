@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 96 — Cidade 02: Malha Conectada | Conceito: comparar três valores para achar o maior."""
-import ast
+"""Fase 96 — Criar funções que recebem listas e devolvem novas listas filtradas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [15, 60, 80, 25, 95]}
 
 
-def _verificar(arvore, saida, env, ini):
-    ifs = [no for no in ast.walk(arvore) if isinstance(no, ast.If)]
-    maior = env.get("maior_tres")
-    if len(ifs) >= 2 and isinstance(maior, (int, float)) and not isinstance(maior, bool) and maior >= 20:
-        return None
-    if len(ifs) < 2:
-        return "Use pelo menos dois blocos if para comparar os três valores e achar maior_tres."
-    return "A variável maior_tres deve existir e valer >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que receba uma lista e um limite, retorne os itens >= limite e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [15, 60, 80, 25, 95]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Chame sua função de filtro com limite diferente (ex.: 70) e exiba o resultado com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 96,
-    "titulo": "Maior Entre Três Estações",
-    "conceito_logica": "Seleção do maior valor entre três variáveis com if",
-    "boas_vindas_aria": "Na Fase 96 você compara três estações da malha para descobrir qual apresenta o maior valor.",
+    "titulo": "Fábrica de Filtros",
+    "conceito_logica": "Encapsular filtragem em função parametrizada por limite",
+    "boas_vindas_aria": "Fase 96: passar o limite como parâmetro torna sua função de filtro reutilizável em qualquer cenário.",
     "missoes": [
         {
-            "titulo": "Encontrar maior_tres entre três valores",
-            "objetivo": "Use três valores, pelo menos 2 blocos if e defina maior_tres >= 20.",
+            "titulo": "Criar função filtrar_acima(lista, limite)",
+            "objetivo": "Defina uma função que retorne [x for x in lista if x >= limite], chame com leituras e 60 e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Comparar três itens",
-                    "paragrafos": [
-                        "Uma técnica simples é assumir o primeiro valor como maior_tres e testar os outros dois com if.",
-                        "Cada if atualiza maior_tres se encontrar um número maior.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina três valores, use if para atualizar maior_tres e termine com maior_tres >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Receber o limite como parâmetro permite usar a mesma função para vários patamares sem duplicar código."]},
+                {"titulo": "História e contexto", "paragrafos": ["Filtre leituras = [15, 60, 80, 25, 95] a partir do limite 60."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def maiores_que(nums, corte):\n    return [n for n in nums if n >= corte]\n\nprint(maiores_que([2, 10, 15], 10))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função de filtro com limite, chame com leituras e 60 e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Decisões", "Utilize ao menos 2 blocos if."],
-                ["Resultado", "maior_tres deve ser >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Função de filtro criada e testada! Energia atual: {energia}.",
+            "dicas": ["Retorne [x for x in lista if x >= limite] dentro da função."],
+        },
+        {
+            "titulo": "Reutilizar função com novo limite (70)",
+            "objetivo": "Chame sua função passando leituras e 70 e exiba a nova lista com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Uma função bem parametrizada muda o comportamento apenas trocando os argumentos na chamada."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique o mesmo filtro sobre leituras usando o limite 70."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def maiores_que(nums, corte):\n    return [n for n in nums if n >= corte]\n\nprint(maiores_que([2, 10, 15], 12))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Chame sua função de filtro com leituras e 70 e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Maior valor entre três estações encontrado! Energia atual: {energia}.",
-            "dicas": [
-                "Crie e1 = 12, e2 = 25 e e3 = 18.",
-                "Comece com maior_tres = e1 e use if e2 > maior_tres: maior_tres = e2.",
-                "Repita a lógica com if e3 > maior_tres: maior_tres = e3.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Reutilização com novo limite confirmada! Energia atual: {energia}.",
+            "dicas": ["Passe 70 como segundo argumento na chamada da função."],
+        },
     ],
 }
