@@ -1,68 +1,77 @@
 # -*- coding: utf-8 -*-
-"""Fase 151 — Cidade 04 | Conceito: variáveis iniciais e atribuição na Cidade 04."""
-import ast
+"""Fase 151 — Desempacotar tuplas aninhadas em laços for."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": [("R1", ("Norte", 45)), ("R2", ("Sul", 70))],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "pulso_setor5" for t in no.targets)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("pulso_setor5")
-    if tem_assign and isinstance(val, int) and not isinstance(val, bool) and val >= 20:
-        return None
-    if not tem_assign:
-        return "Crie a variável pulso_setor5 e atribua um número inteiro a ela."
-    return "A variável pulso_setor5 deve ser inteira e >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    linhas = [ln for ln in saida.splitlines() if ln.strip()]
+    if len(linhas) < 2:
+        return "Use for rota, (regiao, carga) in rotas: e exiba os campos com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": [("R1", ("Norte", 45)), ("R2", ("Sul", 70))],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some as cargas aninhadas (sum(carga for _, (_, carga) in rotas)) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 151,
-    "titulo": "Pulso Inicial da Cidade 04",
-    "conceito_logica": "Variáveis e atribuição de estado inicial na Cidade 04",
-    "boas_vindas_aria": "Bem-vindo à Cidade 04! Na Fase 151 você registra pulso_setor5 para abrir a nova etapa.",
+    "titulo": "Rotas Aninhadas",
+    "conceito_logica": "Desempacotar estruturas internas em for rota, (zona, val) in seq:",
+    "boas_vindas_aria": "Fase 151: bem-vindo à Cidade 04! Desempacotar parênteses internos abre tuplas dentro de tuplas.",
     "missoes": [
         {
-            "titulo": "Registrar pulso_setor5 >= 20",
-            "objetivo": "Defina pulso_setor5 como número inteiro >= 20.",
+            "titulo": "Desempacotar rota, (regiao, carga) em rotas",
+            "objetivo": "Use for rota, (regiao, carga) in rotas: e exiba os valores com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Estado inicial da Cidade 04",
-                    "paragrafos": [
-                        "Ao iniciar a Cidade 04, definimos pulso_setor5 com um valor inteiro claro para representar o sinal de entrada.",
-                        "Nomes consistentes ajudam a acompanhar o fluxo em etapas maiores.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie pulso_setor5 com valor inteiro maior ou igual a 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar parênteses no desempacotamento (regiao, carga) extrai valores de uma tupla interna de uma só vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista rotas traz tuplas onde o segundo elemento é outra tupla com região e carga."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'pares = [("A", (10, 20)), ("B", (30, 40))]\nfor cod, (x, y) in pares:\n    print(cod, x, y)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Desempacote rota, (regiao, carga) in rotas e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Variável", "Atribua um inteiro a pulso_setor5."],
-                ["Meta", "pulso_setor5 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Estrutura aninhada desempacotada! Energia atual: {energia}.",
+            "dicas": ["Use for rota, (regiao, carga) in rotas: e chame print(rota, regiao, carga)."],
+        },
+        {
+            "titulo": "Somar cargas de tuplas aninhadas em rotas",
+            "objetivo": "Use print(sum(carga for _, (_, carga) in rotas)) para somar as cargas.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar _ para ignorar o que não entra na conta mantém a expressão de soma limpa."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma de todas as cargas dentro de rotas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'pares = [("A", (10, 20)), ("B", (30, 40))]\nprint(sum(y for _, (_, y) in pares))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Some as cargas aninhadas de rotas e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Cidade 04 iniciada! Energia atual: {energia}.",
-            "dicas": [
-                "Use pulso_setor5 = 25.",
-                "Mantenha como inteiro (sem aspas).",
-                "Confira o nome exato: pulso_setor5.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma aninhada concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(carga for _, (_, carga) in rotas))."],
+        },
     ],
 }

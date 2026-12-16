@@ -1,64 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Fase 156 — Cidade 04 | Conceito: contar passos em laço while até limite."""
-import ast
+"""Fase 156 — Combinar pertinência (in) com operadores lógicos and e or."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setor": "Norte",
+        "permitidos": ["Norte", "Leste"],
+        "ativo": True,
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    passos = env.get("passos_while_setor5")
-    if tem_while and isinstance(passos, int) and not isinstance(passos, bool) and passos >= 4:
-        return None
-    if not tem_while:
-        return "Use um laço while para contar passos_while_setor5."
-    return "A variável passos_while_setor5 deve ser inteira e >= 4."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique 'setor in permitidos and ativo' e exiba o booleano com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setor": "Sul",
+        "permitidos": ["Norte", "Leste"],
+        "emergencia": True,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique 'setor in permitidos or emergencia' e exiba o booleano com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 156,
-    "titulo": "Contador de Passos com while",
-    "conceito_logica": "Contagem incremental em laço while até limite definido",
-    "boas_vindas_aria": "Na Fase 156 você conta repetições em passos_while_setor5 dentro de um laço while.",
+    "titulo": "Regra Composta",
+    "conceito_logica": "Juntar testes de pertinência (in) com and e or em expressões lógicas",
+    "boas_vindas_aria": "Fase 156: combinar 'in' com 'and' ou 'or' expressa regras operacionais completas em uma linha.",
     "missoes": [
         {
-            "titulo": "Contar passos_while_setor5 >= 4 com while",
-            "objetivo": "Use while e deixe passos_while_setor5 inteiro >= 4.",
+            "titulo": "Checar setor in permitidos and ativo",
+            "objetivo": "Use print(setor in permitidos and ativo) para avaliar a permissão ativa.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contagem em while",
-                    "paragrafos": [
-                        "Cada repetição de um while pode incrementar uma variável contadora.",
-                        "Garanta que a condição do while avance até o encerramento do laço.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie passos_while_setor5 = 0, use while e termine com valor >= 4.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com and, ambos os lados — estar na lista permitidos e ter ativo verdadeiro — precisam ser verdadeiros."]},
+                {"titulo": "História e contexto", "paragrafos": ["Temos setor = \"Norte\", permitidos = [\"Norte\", \"Leste\"] e ativo = True."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'zona = "A"\nalvos = ["A", "B"]\nligado = True\nprint(zona in alvos and ligado)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba setor in permitidos and ativo usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Contador", "passos_while_setor5 inteiro >= 4."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Regra com 'and' avaliada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(setor in permitidos and ativo)."],
+        },
+        {
+            "titulo": "Checar setor in permitidos or emergencia",
+            "objetivo": "Use print(setor in permitidos or emergencia) para avaliar liberação por emergência.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com or, basta uma das condições ser verdadeira para o resultado final ser True."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mesmo que setor = \"Sul\" não esteja em permitidos, emergencia = True pode liberar."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'zona = "C"\nalvos = ["A", "B"]\nurgente = True\nprint(zona in alvos or urgente)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba setor in permitidos or emergencia usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contagem em while concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com passos_while_setor5 = 0.",
-                "Use while passos_while_setor5 < 4: e dentro faça passos_while_setor5 += 1.",
-                "Ao final, passos_while_setor5 vale 4.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Regra com 'or' avaliada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(setor in permitidos or emergencia)."],
+        },
     ],
 }

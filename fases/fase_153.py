@@ -1,69 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 153 — Cidade 04 | Conceito: detectar divergência com != dentro de if."""
-import ast
+"""Fase 153 — Filtrar pares chave-valor de dicionário com dict comprehension."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "cargas": {"Norte": 90, "Sul": 40, "Leste": 85},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_neq = any(
-        isinstance(no, ast.If)
-        and isinstance(no.test, ast.Compare)
-        and any(isinstance(op, ast.NotEq) for op in no.test.ops)
-        for no in ast.walk(arvore)
-    )
-    divergente = env.get("divergente")
-    if tem_if_neq and isinstance(divergente, bool) and divergente is True:
-        return None
-    if not tem_if_neq:
-        return "Use != dentro de uma condição if para detectar divergência."
-    return "A variável divergente deve ser True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre {k: v for k, v in cargas.items() if v >= 80} e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "cargas": {"Norte": 90, "Sul": 40, "Leste": 85},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba apenas as chaves de cargas com valor >= 80 usando list comprehension e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 153,
-    "titulo": "Detecção de Divergência com !=",
-    "conceito_logica": "Condicional if usando != para identificar diferença",
-    "boas_vindas_aria": "Na Fase 153 você testa != dentro de um if para sinalizar quando dois valores divergem.",
+    "titulo": "Filtro de Dicionário",
+    "conceito_logica": "Selecionar entradas de dicionário por condição com {k: v for k, v in d.items() if ...}",
+    "boas_vindas_aria": "Fase 153: filtrar dicionários com .items() mantém apenas os registros que passam no critério.",
     "missoes": [
         {
-            "titulo": "Marcar divergente = True usando if ... != ...",
-            "objetivo": "Use != dentro de if e deixe divergente = True.",
+            "titulo": "Manter apenas regiões de cargas com valor >= 80",
+            "objetivo": "Use print({k: v for k, v in cargas.items() if v >= 80}) para exibir o dicionário filtrado.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Divergência em if",
-                    "paragrafos": [
-                        "Colocar != na condição de um if faz o bloco rodar apenas quando os valores comparados são diferentes.",
-                        "É útil para checagens de consistência entre leituras.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina dois valores diferentes, teste com if ... != ... e defina divergente = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Adicionar if v >= 80 ao final de uma dict comprehension filtra os pares que entram no novo dicionário."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe de cargas = {\"Norte\": 90, \"Sul\": 40, \"Leste\": 85} apenas as regiões com carga >= 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'vals = {"a": 10, "b": 50, "c": 30}\nprint({k: v for k, v in vals.items() if v >= 30})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba {k: v for k, v in cargas.items() if v >= 80} com print()."]},
             ],
-            "regras_ast": [
-                ["Condição", "if deve conter !=."],
-                ["Resultado", "divergente deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Dicionário filtrado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print({k: v for k, v in cargas.items() if v >= 80})."],
+        },
+        {
+            "titulo": "Listar nomes das regiões com carga >= 80",
+            "objetivo": "Use print([k for k, v in cargas.items() if v >= 80]) para exibir só os nomes.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar apenas k na expressão inicial da comprehension gera uma lista com as chaves aprovadas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Liste apenas os nomes das regiões com carga >= 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'vals = {"a": 10, "b": 50, "c": 30}\nprint([k for k, v in vals.items() if v >= 30])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [k for k, v in cargas.items() if v >= 80] com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Divergência identificada na Cidade 04! Energia atual: {energia}.",
-            "dicas": [
-                "Crie leitura_a = 10 e leitura_b = 12.",
-                "Use if leitura_a != leitura_b: divergente = True.",
-                "10 é diferente de 12, então a condição é verdadeira.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Nomes das regiões filtradas exibidos! Energia atual: {energia}.",
+            "dicas": ["Escreva print([k for k, v in cargas.items() if v >= 80])."],
+        },
     ],
 }

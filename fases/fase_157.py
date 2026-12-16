@@ -1,65 +1,73 @@
 # -*- coding: utf-8 -*-
-"""Fase 157 — Cidade 04 | Conceito: calcular diferença com if e subtração (-)."""
-import ast
+"""Fase 157 — Substituir trechos e converter textos para maiúsculas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo": "setor_04_ativo"}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_sub = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    dif = env.get("diferenca_setor5")
-    if tem_sub and tem_if and isinstance(dif, (int, float)) and not isinstance(dif, bool) and dif >= 10:
-        return None
-    if not (tem_sub and tem_if):
-        return "Use if e subtração (-) para calcular diferenca_setor5."
-    return "A variável diferenca_setor5 deve ser >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Substitua '_' por '-' com .replace('_', '-') e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "etiquetas": ["norte", "sul", "leste"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Converta cada item de etiquetas para maiúsculas com .upper() e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 157,
-    "titulo": "Diferença Condicional (-)",
-    "conceito_logica": "Cálculo condicional de diferença entre leituras com if e -",
-    "boas_vindas_aria": "Na Fase 157 você testa uma condição com if e calcula diferenca_setor5 usando subtração.",
+    "titulo": "Formatação de Rótulos",
+    "conceito_logica": "Transformar strings com .replace() e .upper() em listas",
+    "boas_vindas_aria": "Fase 157: .replace() ajusta separadores e .upper() padroniza rótulos em maiúsculas.",
     "missoes": [
         {
-            "titulo": "Calcular diferenca_setor5 >= 10 com if e -",
-            "objetivo": "Use if e - para obter diferenca_setor5 >= 10.",
+            "titulo": "Trocar '_' por '-' em codigo usando .replace()",
+            "objetivo": "Use print(codigo.replace(\"_\", \"-\")) para exibir o código ajustado.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Diferença condicional",
-                    "paragrafos": [
-                        "Combinar if com subtração permite calcular a diferença apenas quando o critério de comparação é atendido.",
-                        "Confira se o resultado final atinge pelo menos 10.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina leituras, use if e - e deixe diferenca_setor5 >= 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método texto.replace(antigo, novo) retorna uma nova string com as ocorrências substituídas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ajuste codigo = \"setor_04_ativo\" trocando \"_\" por \"-\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'rot = "linha_1_ok"\nprint(rot.replace("_", "-"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba codigo.replace(\"_\", \"-\") usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use if e -."],
-                ["Resultado", "diferenca_setor5 >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Separador ajustado com .replace()! Energia atual: {energia}.",
+            "dicas": ["Escreva print(codigo.replace(\"_\", \"-\"))."],
+        },
+        {
+            "titulo": "Converter etiquetas para maiúsculas com .upper()",
+            "objetivo": "Use [e.upper() for e in etiquetas] e exiba a lista com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Chamar .upper() em cada string de uma list comprehension padroniza rótulos em maiúsculas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Converta etiquetas = [\"norte\", \"sul\", \"leste\"] para maiúsculas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'nomes = ["a", "b"]\nprint([n.upper() for n in nomes])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [e.upper() for e in etiquetas] com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Diferença condicional calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie a = 50 e b = 30.",
-                "Use if a > b: diferenca_setor5 = a - b.",
-                "50 - 30 resulta em 20 (>= 10).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Rótulos em maiúsculas exibidos! Energia atual: {energia}.",
+            "dicas": ["Use [e.upper() for e in etiquetas] dentro de print()."],
+        },
     ],
 }
