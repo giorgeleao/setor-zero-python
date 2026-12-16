@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 173 — Cidade 04 | Conceito: definir estado textual com > em if/else."""
-import ast
+"""Fase 173 — Calcular percentuais e arredondar com round()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "parcial": 37, "total": 80}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    estado = env.get("estado_setor6")
-    if tem_if_else and isinstance(estado, str) and len(estado.strip()) > 0:
-        return None
-    if not tem_if_else:
-        return "Use if e else para definir estado_setor6."
-    return "Defina estado_setor6 como um texto não vazio."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule o percentual arredondado com round((parcial / total) * 100, 1) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "parcial": 37, "total": 80}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Arredonde o percentual para inteiro com round((parcial / total) * 100) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 173,
-    "titulo": "Estado Textual com if / else",
-    "conceito_logica": "Atribuição de rótulo textual por comparação em if / else",
-    "boas_vindas_aria": "Na Fase 173 você usa if e else com > para definir estado_setor6 como texto.",
+    "titulo": "Percentual Preciso",
+    "conceito_logica": "Calcular proporção percentual e controlar casas decimais com round()",
+    "boas_vindas_aria": "Fase 173: round(valor, casas) deixa percentuais e métricas fáceis de ler nos painéis.",
     "missoes": [
         {
-            "titulo": "Definir estado_setor6 com if e else",
-            "objetivo": "Use if e else para atribuir um texto a estado_setor6.",
+            "titulo": "Calcular percentual com 1 casa decimal usando round()",
+            "objetivo": "Use print(round((parcial / total) * 100, 1)) para exibir o percentual.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Rótulos em if / else",
-                    "paragrafos": [
-                        "Comparações com > podem escolher entre textos descritivos (como 'estavel' ou 'alerta').",
-                        "Certifique-se de colocar aspas no texto.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use if e else com > e defina estado_setor6 (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar 1 como segundo argumento de round(num, 1) mantém apenas uma casa decimal."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com parcial = 37 e total = 80, calcule a porcentagem com uma casa decimal."]},
+                {"titulo": "Exemplo neutro", "exemplo": "parte = 19\ntodo = 40\nprint(round((parte / todo) * 100, 1))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba round((parcial / total) * 100, 1) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Variável", "estado_setor6 deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Percentual com 1 casa decimal calculado! Energia atual: {energia}.",
+            "dicas": ["Escreva print(round((parcial / total) * 100, 1))."],
+        },
+        {
+            "titulo": "Arredondar percentual para inteiro com round()",
+            "objetivo": "Use print(round((parcial / total) * 100)) para exibir o inteiro arredondado.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Chamar round(valor) sem o segundo argumento arredonda para o inteiro mais próximo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre o percentual de parcial sobre total arredondado para inteiro."]},
+                {"titulo": "Exemplo neutro", "exemplo": "parte = 19\ntodo = 40\nprint(round((parte / todo) * 100))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba round((parcial / total) * 100) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Estado textual definido! Energia atual: {energia}.",
-            "dicas": [
-                "Crie sinal = 60.",
-                'Use if sinal > 40: estado_setor6 = "estavel" else: estado_setor6 = "baixo".',
-                "Com sinal = 60, o texto fica 'estavel'.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Percentual inteiro exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(round((parcial / total) * 100))."],
+        },
     ],
 }

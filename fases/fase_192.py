@@ -1,64 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Fase 192 — Cidade 04 | Conceito: status textual com >= em if/else."""
-import ast
+"""Fase 192 — Construir dicionários transformando valores de listas paralelas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setores": ["Norte", "Sul"],
+        "bases": [50, 70],
+        "acrescimo": 10,
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    status = env.get("status_setor6")
-    if tem_if_else and isinstance(status, str) and len(status.strip()) > 0:
-        return None
-    if not tem_if_else:
-        return "Use if e else para definir status_setor6."
-    return "Defina status_setor6 como um texto não vazio."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie {s: b + acrescimo for s, b in zip(setores, bases)} e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "setores": ["Norte", "Sul"],
+        "bases": [50, 70],
+        "acrescimo": 10,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a soma de todos os valores do dicionário gerado com sum(...) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 192,
-    "titulo": "Status Textual com >=",
-    "conceito_logica": "Decisão if / else com >= definindo rótulo textual",
-    "boas_vindas_aria": "Na Fase 192 você usa if e else com >= para definir status_setor6 como texto.",
+    "titulo": "Mapa Calculado",
+    "conceito_logica": "Gerar dicionário aplicando fórmula aos valores pareados com zip()",
+    "boas_vindas_aria": "Fase 192: dict comprehension com zip() monta um mapa já com os valores ajustados.",
     "missoes": [
         {
-            "titulo": "Definir status_setor6 com if e else",
-            "objetivo": "Use if e else para atribuir um texto a status_setor6.",
+            "titulo": "Criar dicionário {s: b + acrescimo} com zip(setores, bases)",
+            "objetivo": "Use print({s: b + acrescimo for s, b in zip(setores, bases)}) para exibir o mapa.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Rótulo com limite mínimo",
-                    "paragrafos": [
-                        "Usar >= em if / else define um rótulo quando o valor atinge ou supera o patamar mínimo.",
-                        "O else cobre os valores abaixo desse patamar.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use if e else com >= e defina status_setor6 (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Dict comprehension com zip() associa cada chave s ao valor calculado b + acrescimo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Combine setores = [\"Norte\", \"Sul\"] com bases = [50, 70] somando acrescimo = 10."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ks = ["X", "Y"]\nvs = [10, 20]\nprint({k: v + 5 for k, v in zip(ks, vs)})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba {s: b + acrescimo for s, b in zip(setores, bases)} com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Variável", "status_setor6 deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa calculado criado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print({s: b + acrescimo for s, b in zip(setores, bases)})."],
+        },
+        {
+            "titulo": "Somar valores do mapa {s: b + acrescimo}",
+            "objetivo": "Use print(sum(b + acrescimo for _, b in zip(setores, bases))) para exibir o total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar o valor ajustado b + acrescimo para cada par consolida o total sem criar dicionário extra."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma de todos os valores após somar acrescimo a bases."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ks = ["X", "Y"]\nvs = [10, 20]\nprint(sum(v + 5 for _, v in zip(ks, vs)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(b + acrescimo for _, b in zip(setores, bases)) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Status textual definido! Energia atual: {energia}.",
-            "dicas": [
-                "Crie carga = 50.",
-                'Use if carga >= 50: status_setor6 = "pronto" else: status_setor6 = "aguardando".',
-                "Com carga = 50, fica 'pronto'.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma do mapa calculado concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(b + acrescimo for _, b in zip(setores, bases)))."],
+        },
     ],
 }

@@ -1,70 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 182 — Cidade 04 | Conceito: igualdade (==) em if/else definindo valor numérico."""
-import ast
+"""Fase 182 — Combinar e atualizar dicionários com .update() ou |."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "base": {"Norte": 50, "Sul": 40},
+        "novos": {"Sul": 75, "Leste": 60},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else_eq = any(
-        isinstance(no, ast.If)
-        and len(no.orelse) > 0
-        and isinstance(no.test, ast.Compare)
-        and any(isinstance(op, ast.Eq) for op in no.test.ops)
-        for no in ast.walk(arvore)
-    )
-    bonus = env.get("bonus_sinc")
-    if tem_if_else_eq and isinstance(bonus, (int, float)) and not isinstance(bonus, bool) and bonus >= 10:
-        return None
-    if not tem_if_else_eq:
-        return "Use if e else testando == para definir bonus_sinc."
-    return "A variável bonus_sinc deve ser >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Combine base e novos usando 'base | novos' (ou .update()) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "base": {"Norte": 50, "Sul": 40},
+        "novos": {"Sul": 75, "Leste": 60},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Combine base e novos e exiba a soma dos valores resultantes com sum(...) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 182,
-    "titulo": "Bônus por Igualdade (==)",
-    "conceito_logica": "Decisão if / else com == atribuindo valor numérico",
-    "boas_vindas_aria": "Na Fase 182 você testa == dentro de if e else para definir bonus_sinc.",
+    "titulo": "Mescla de Mapas",
+    "conceito_logica": "Mesclar dicionários com | (priorizando a direita) e somar valores finais",
+    "boas_vindas_aria": "Fase 182: ao mesclar dicionários com |, as chaves repetidas assumem o valor do mapa à direita.",
     "missoes": [
         {
-            "titulo": "Definir bonus_sinc >= 10 com if ... == ... e else",
-            "objetivo": "Use if e else com == para deixar bonus_sinc >= 10.",
+            "titulo": "Mesclar base e novos com o operador |",
+            "objetivo": "Use print(base | novos) para exibir o dicionário mesclado.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Igualdade em if / else",
-                    "paragrafos": [
-                        "Quando dois valores coincidem (==), você pode liberar um bônus específico no ramo do if.",
-                        "Caso contrário, o else define um valor alternativo.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina dois valores iguais, use if ... == ... e else e deixe bonus_sinc >= 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O operador | une dois dicionários em um novo, substituindo chaves iguais pelo valor do dicionário da direita."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mescle base = {\"Norte\": 50, \"Sul\": 40} com novos = {\"Sul\": 75, \"Leste\": 60}."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd1 = {"a": 10, "b": 20}\nd2 = {"b": 30, "c": 40}\nprint(d1 | d2)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba base | novos usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else com ==."],
-                ["Resultado", "bonus_sinc >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapas mesclados com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print(base | novos)."],
+        },
+        {
+            "titulo": "Somar valores do dicionário mesclado base | novos",
+            "objetivo": "Use print(sum((base | novos).values())) para exibir o total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Acessar .values() no dicionário mesclado permite somar apenas os valores atualizados de cada chave."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma dos valores após mesclar base e novos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd1 = {"a": 10, "b": 20}\nd2 = {"b": 30, "c": 40}\nprint(sum((d1 | d2).values()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum((base | novos).values()) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Bônus por igualdade aplicado! Energia atual: {energia}.",
-            "dicas": [
-                "Crie codigo_atual = 7 e codigo_alvo = 7.",
-                "Use if codigo_atual == codigo_alvo: bonus_sinc = 15 else: bonus_sinc = 0.",
-                "Como são iguais, bonus_sinc fica 15.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma do mapa mesclado calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum((base | novos).values()))."],
+        },
     ],
 }

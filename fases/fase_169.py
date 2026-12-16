@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 169 — Cidade 04 | Conceito: média ponderada simples com pesos."""
-import ast
+"""Fase 169 — Retornar múltiplos valores em tupla e desempacotar na chamada."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [15, 40, 25, 60]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    tem_div = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Div) for no in ast.walk(arvore))
-    media = env.get("media_ponderada")
-    if tem_mult and tem_div and isinstance(media, (int, float)) and not isinstance(media, bool) and media >= 15:
-        return None
-    if not (tem_mult and tem_div):
-        return "Use multiplicação (*) e divisão (/) para calcular media_ponderada."
-    return "A variável media_ponderada deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que retorne (min(xs), max(xs)) e exiba o resultado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [15, 40, 25, 60]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Desempacote o retorno da função em lo, hi e exiba lo e hi com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 169,
-    "titulo": "Média Ponderada com Pesos",
-    "conceito_logica": "Cálculo de média ponderada dividindo soma ponderada pela soma dos pesos",
-    "boas_vindas_aria": "Na Fase 169 você calcula media_ponderada multiplicando cada valor pelo peso e dividindo pela soma dos pesos.",
+    "titulo": "Duplo Retorno",
+    "conceito_logica": "Retornar tupla (minimo, maximo) de função e desempacotar variáveis",
+    "boas_vindas_aria": "Fase 169: retornar uma tupla permite devolver mínimo e máximo de uma só vez.",
     "missoes": [
         {
-            "titulo": "Calcular media_ponderada >= 15",
-            "objetivo": "Use * e / para calcular media_ponderada >= 15.",
+            "titulo": "Criar extremos(xs) retornando (min(xs), max(xs))",
+            "objetivo": "Defina extremos(xs) retornando (min(xs), max(xs)), chame com valores e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Média ponderada",
-                    "paragrafos": [
-                        "Na média ponderada, cada nota ou leitura é multiplicada por seu peso, e o total é dividido pela soma dos pesos.",
-                        "Use parênteses para deixar a soma de cima e a soma de baixo bem claras.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina valores e pesos e calcule media_ponderada com resultado >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Separar valores por vírgula no return — como return min(xs), max(xs) — devolve uma tupla."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule mínimo e máximo de valores = [15, 40, 25, 60] em uma função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def limites(nums):\n    return min(nums), max(nums)\n\nprint(limites([3, 9, 1]))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina extremos(xs), chame com valores e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Operações", "Use * e /."],
-                ["Resultado", "media_ponderada >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Tupla de extremos retornada! Energia atual: {energia}.",
+            "dicas": ["Retorne min(xs), max(xs) na função e imprima extremos(valores)."],
+        },
+        {
+            "titulo": "Desempacotar lo, hi = extremos(valores)",
+            "objetivo": "Faça lo, hi = extremos(valores) e exiba lo e hi com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Desempacotar lo, hi = extremos(valores) atribui cada valor retornado a uma variável própria."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe o menor e o maior valor de valores em variáveis lo e hi."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def limites(nums):\n    return min(nums), max(nums)\n\nmn, mx = limites([3, 9, 1])\nprint(mn, mx)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Desempacote lo, hi = extremos(valores) e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Média ponderada calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina v1 = 20, p1 = 2, v2 = 10, p2 = 1.",
-                "Calcule media_ponderada = (v1 * p1 + v2 * p2) / (p1 + p2).",
-                "(40 + 10) / 3 resulta em cerca de 16.67 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Valores desempacotados com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva lo, hi = extremos(valores) e chame print(lo, hi)."],
+        },
     ],
 }

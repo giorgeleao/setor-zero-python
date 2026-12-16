@@ -1,64 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 176 — Cidade 04 | Conceito: acumular com += 4 em laço while até teto."""
-import ast
+"""Fase 176 — Ordenar listas de tuplas por posição específica."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "pares": [("N1", 70), ("N2", 30), ("N3", 50)],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    carga = env.get("carga_while6")
-    if tem_while and isinstance(carga, (int, float)) and not isinstance(carga, bool) and carga >= 20:
-        return None
-    if not tem_while:
-        return "Use um laço while para acumular carga_while6."
-    return "A variável carga_while6 deve atingir >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene pares pelo segundo valor com sorted(pares, key=lambda x: x[1]) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "pares": [("N1", 70), ("N2", 30), ("N3", 50)],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene pares pelo segundo valor em ordem decrescente (reverse=True) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 176,
-    "titulo": "Acumulador em Saltos de 4 com while",
-    "conceito_logica": "Incremento por salto fixo (+= 4) em repetição while",
-    "boas_vindas_aria": "Na Fase 176 você soma de 4 em 4 dentro de um while até carga_while6 atingir pelo menos 20.",
+    "titulo": "Ordenar Tuplas",
+    "conceito_logica": "Ordenar sequências de tuplas por índice com sorted(..., key=lambda x: x[1])",
+    "boas_vindas_aria": "Fase 176: key=lambda x: x[1] ordena tuplas pelo segundo elemento sem alterar o conteúdo interno.",
     "missoes": [
         {
-            "titulo": "Elevar carga_while6 >= 20 com while",
-            "objetivo": "Use while e some até carga_while6 >= 20.",
+            "titulo": "Ordenar pares do menor para o maior segundo valor",
+            "objetivo": "Use print(sorted(pares, key=lambda x: x[1])) para exibir os pares ordenados.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Saltos em while",
-                    "paragrafos": [
-                        "Usar += 4 dentro de um while faz o valor avançar em degraus de 4 unidades.",
-                        "Verifique a condição do while para parar no ponto certo.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie carga_while6 = 0, use while e some até carga_while6 >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Em uma lista de tuplas (codigo, valor), key=lambda x: x[1] ordena usando o índice 1."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ordene pares = [(\"N1\", 70), (\"N2\", 30), (\"N3\", 50)] pelo segundo valor crescente."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ts = [("A", 20), ("B", 5), ("C", 12)]\nprint(sorted(ts, key=lambda t: t[1]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(pares, key=lambda x: x[1]) usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Meta", "carga_while6 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Tuplas ordenadas pelo segundo elemento! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(pares, key=lambda x: x[1]))."],
+        },
+        {
+            "titulo": "Ordenar pares do maior para o menor segundo valor",
+            "objetivo": "Use print(sorted(pares, key=lambda x: x[1], reverse=True)) para ordenar decrescente.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Adicionar reverse=True coloca os maiores valores do índice 1 no início."]},
+                {"titulo": "História e contexto", "paragrafos": ["Exiba pares ordenados do maior para o menor segundo valor."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ts = [("A", 20), ("B", 5), ("C", 12)]\nprint(sorted(ts, key=lambda t: t[1], reverse=True))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(pares, key=lambda x: x[1], reverse=True) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Acumulador em saltos de 4 concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com carga_while6 = 0.",
-                "Use while carga_while6 < 20: e dentro faça carga_while6 += 4.",
-                "0 -> 4 -> 8 -> 12 -> 16 -> 20.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Ordenação decrescente de tuplas concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(pares, key=lambda x: x[1], reverse=True))."],
+        },
     ],
 }

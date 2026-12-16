@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 162 — Cidade 04 | Conceito: testar valor abaixo do piso (<) com if/else."""
-import ast
+"""Fase 162 — Verificar ocorrência e contar subtextos em strings."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "log": "OK-ERR-OK-ERR-OK"}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    deficit = env.get("deficit_detectado")
-    if tem_if_else and isinstance(deficit, bool) and deficit is True:
-        return None
-    if not tem_if_else:
-        return "Use if e else para testar se um valor está abaixo do limite (<) e definir deficit_detectado."
-    return "A variável deficit_detectado deve ser True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte quantas vezes 'ERR' aparece em log usando log.count('ERR') e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "log": "OK-ERR-OK-ERR-OK"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique se 'ERR' está em log usando 'ERR' in log e exiba o booleano com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 162,
-    "titulo": "Detecção de Déficit com <",
-    "conceito_logica": "Comparação com menor que (<) em ramificação if / else",
-    "boas_vindas_aria": "Na Fase 162 você usa < dentro de if e else para identificar quando um nível cai abaixo do mínimo.",
+    "titulo": "Varredura de Log",
+    "conceito_logica": "Verificar presença (in) e contar ocorrências de subtextos com .count()",
+    "boas_vindas_aria": "Fase 162: .count() mede a frequência de um padrão dentro de uma string de log.",
     "missoes": [
         {
-            "titulo": "Confirmar deficit_detectado = True com <",
-            "objetivo": "Use if e else com < para deixar deficit_detectado = True.",
+            "titulo": "Contar ocorrências de 'ERR' em log com .count()",
+            "objetivo": "Use print(log.count(\"ERR\")) para exibir quantas vezes \"ERR\" aparece.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Abaixo do limite (<)",
-                    "paragrafos": [
-                        "Testar nivel < minimo identifica quando a leitura ficou abaixo do patamar exigido.",
-                        "Com if e else, você trata tanto o déficit quanto a situação normal.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina variáveis de nível e mínimo, use if e else com < e deixe deficit_detectado = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método texto.count(sub) devolve quantas vezes a substring sub aparece em texto."]},
+                {"titulo": "História e contexto", "paragrafos": ["Inspecione log = \"OK-ERR-OK-ERR-OK\" e conte os registros \"ERR\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'msg = "A-B-A-C"\nprint(msg.count("A"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba log.count(\"ERR\") usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Resultado", "deficit_detectado deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Ocorrências de 'ERR' contadas! Energia atual: {energia}.",
+            "dicas": ["Escreva print(log.count(\"ERR\"))."],
+        },
+        {
+            "titulo": "Verificar presença de 'ERR' em log com 'in'",
+            "objetivo": "Use print(\"ERR\" in log) para exibir True ou False.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O operador in verifica de forma direta se um subtexto existe dentro de uma string."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confirme se há ocorrência de \"ERR\" dentro de log."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'msg = "A-B-C"\nprint("B" in msg)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba \"ERR\" in log usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Déficit verificado com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Crie nivel = 12 e minimo = 20.",
-                "Use if nivel < minimo: deficit_detectado = True else: deficit_detectado = False.",
-                "12 < 20 é verdadeiro.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Presença de 'ERR' verificada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(\"ERR\" in log)."],
+        },
     ],
 }

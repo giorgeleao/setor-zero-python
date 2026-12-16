@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 177 — Cidade 04 | Conceito: subtração entre valores na Cidade 04."""
-import ast
+"""Fase 177 — Gerar sequências transformadas com range() e list comprehension."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "n": 4}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_sub = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub) for no in ast.walk(arvore))
-    dif = env.get("diferenca_setor6")
-    if tem_sub and isinstance(dif, (int, float)) and not isinstance(dif, bool) and dif >= 12:
-        return None
-    if not tem_sub:
-        return "Use subtração (-) para calcular diferenca_setor6."
-    return "A variável diferenca_setor6 deve ser >= 12."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Gere os quadrados de 1 até n ([i ** 2 for i in range(1, n + 1)]) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "base": 5, "qtd": 4}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Gere os qtd primeiros múltiplos de base ([base * i for i in range(1, qtd + 1)]) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 177,
-    "titulo": "Diferença de Sinais na Cidade 04",
-    "conceito_logica": "Subtração numérica para medir diferença entre leituras",
-    "boas_vindas_aria": "Na Fase 177 você calcula diferenca_setor6 usando subtração (-) entre duas leituras.",
+    "titulo": "Série Gerada",
+    "conceito_logica": "Produzir séries matemáticas com range(1, k + 1) e list comprehension",
+    "boas_vindas_aria": "Fase 177: range(1, n + 1) percorre de 1 até n incluído para gerar séries sob medida.",
     "missoes": [
         {
-            "titulo": "Calcular diferenca_setor6 >= 12 com -",
-            "objetivo": "Use subtração (-) para obter diferenca_setor6 >= 12.",
+            "titulo": "Gerar quadrados de 1 até n com list comprehension",
+            "objetivo": "Use print([i ** 2 for i in range(1, n + 1)]) para exibir a sequência.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Diferença direta",
-                    "paragrafos": [
-                        "Subtrair um valor do outro mostra a distância numérica exata entre duas medições.",
-                        "Confira se diferenca_setor6 fica maior ou igual a 12.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina dois valores e calcule diferenca_setor6 com - resultando em >= 12.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar range(1, n + 1) inclui o valor n no final, e i ** 2 calcula o quadrado de cada i."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com n = 4, gere os quadrados dos números de 1 até 4."]},
+                {"titulo": "Exemplo neutro", "exemplo": "k = 3\nprint([x ** 2 for x in range(1, k + 1)])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [i ** 2 for i in range(1, n + 1)] usando print()."]},
             ],
-            "regras_ast": [
-                ["Operação", "Use subtração (-)."],
-                ["Resultado", "diferenca_setor6 >= 12."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Série de quadrados gerada! Energia atual: {energia}.",
+            "dicas": ["Escreva print([i ** 2 for i in range(1, n + 1)])."],
+        },
+        {
+            "titulo": "Gerar os qtd primeiros múltiplos de base",
+            "objetivo": "Use print([base * i for i in range(1, qtd + 1)]) para exibir os múltiplos.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Multiplicar base por i de 1 até qtd gera a sequência de múltiplos em ordem."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com base = 5 e qtd = 4, gere os 4 primeiros múltiplos de 5."]},
+                {"titulo": "Exemplo neutro", "exemplo": "m = 3\nqt = 3\nprint([m * i for i in range(1, qt + 1)])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [base * i for i in range(1, qtd + 1)] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Diferença na Cidade 04 calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie leitura_alta = 42 e leitura_baixa = 25.",
-                "Calcule diferenca_setor6 = leitura_alta - leitura_baixa.",
-                "42 - 25 resulta em 17 (>= 12).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Múltiplos gerados com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print([base * i for i in range(1, qtd + 1)])."],
+        },
     ],
 }

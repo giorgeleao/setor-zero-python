@@ -1,65 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 166 — Cidade 04 | Conceito: combinar or e not em expressão lógica."""
-import ast
+"""Fase 166 — Remover itens duplicados mantendo a ordem original."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "canais": ["C1", "C2", "C1", "C3", "C2"],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_or = any(isinstance(no, ast.BoolOp) and isinstance(no.op, ast.Or) for no in ast.walk(arvore))
-    tem_not = any(isinstance(no, ast.UnaryOp) and isinstance(no.op, ast.Not) for no in ast.walk(arvore))
-    ok = env.get("acesso_alternativo")
-    if tem_or and tem_not and isinstance(ok, bool) and ok is True:
-        return None
-    if not (tem_or and tem_not):
-        return "Use or e not juntos na mesma expressão para definir acesso_alternativo."
-    return "A variável acesso_alternativo deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Remova duplicatas mantendo a ordem com list(dict.fromkeys(canais)) (ou laço) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "canais": ["C1", "C2", "C1", "C3", "C2"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba quantos canais únicos existem após remover duplicatas com len(...) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 166,
-    "titulo": "Combinação de or e not",
-    "conceito_logica": "Expressão lógica combinando disjunção (or) e negação (not)",
-    "boas_vindas_aria": "Na Fase 166 você combina or e not para validar acesso_alternativo.",
+    "titulo": "Únicos em Ordem",
+    "conceito_logica": "Eliminar duplicatas preservando a primeira aparição com dict.fromkeys()",
+    "boas_vindas_aria": "Fase 166: dict.fromkeys() remove repetidos mantendo a ordem em que apareceram.",
     "missoes": [
         {
-            "titulo": "Validar acesso_alternativo = True com or e not",
-            "objetivo": "Use or e not no código e deixe acesso_alternativo = True.",
+            "titulo": "Remover duplicatas de canais mantendo a ordem",
+            "objetivo": "Use print(list(dict.fromkeys(canais))) para exibir os canais sem repetição.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: or + not",
-                    "paragrafos": [
-                        "Combinar or com not permite aceitar uma rota alternativa ou a ausência de bloqueio.",
-                        "Use parênteses para deixar clara a relação entre as partes.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use or e not para obter acesso_alternativo = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Como dicionários em Python preservam a ordem de inserção, list(dict.fromkeys(lista)) remove duplicatas na ordem original."]},
+                {"titulo": "História e contexto", "paragrafos": ["Limpe as repetições de canais = [\"C1\", \"C2\", \"C1\", \"C3\", \"C2\"] mantendo a ordem."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'seq = ["x", "y", "x", "z"]\nprint(list(dict.fromkeys(seq)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba list(dict.fromkeys(canais)) usando print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use or e not."],
-                ["Resultado", "acesso_alternativo deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Duplicatas removidas com ordem preservada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(list(dict.fromkeys(canais)))."],
+        },
+        {
+            "titulo": "Contar canais únicos da lista canais",
+            "objetivo": "Use print(len(dict.fromkeys(canais))) para exibir a quantidade de canais distintos.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar len() sobre dict.fromkeys(canais) conta quantas chaves distintas existem."]},
+                {"titulo": "História e contexto", "paragrafos": ["Informe quantos canais únicos aparecem em canais."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'seq = ["x", "y", "x"]\nprint(len(dict.fromkeys(seq)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba len(dict.fromkeys(canais)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Acesso alternativo validado com or e not! Energia atual: {energia}.",
-            "dicas": [
-                "Crie chave_reserva = True e bloqueio = True.",
-                "Escreva acesso_alternativo = chave_reserva or (not bloqueio).",
-                "Como chave_reserva é True, o resultado final é True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Quantidade de canais únicos exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(len(dict.fromkeys(canais)))."],
+        },
     ],
 }

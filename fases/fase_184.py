@@ -1,70 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 184 — Cidade 04 | Conceito: guardar expressão com and em variável booleana."""
-import ast
+"""Fase 184 — Ordenar textos pelo tamanho com sorted(..., key=len)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotulos": ["delta", "a", "alfa", "beta"],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign_and = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "conexao_firmada" for t in no.targets)
-        and isinstance(no.value, ast.BoolOp)
-        and isinstance(no.value.op, ast.And)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("conexao_firmada")
-    if tem_assign_and and isinstance(val, bool) and val is True:
-        return None
-    if not tem_assign_and:
-        return "Atribua diretamente uma expressão com and à variável conexao_firmada."
-    return "A expressão com and deve resultar em True para conexao_firmada."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene rotulos por tamanho com sorted(rotulos, key=len) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotulos": ["delta", "a", "alfa", "beta"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene rotulos por tamanho decrescente com sorted(rotulos, key=len, reverse=True) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 184,
-    "titulo": "Expressão com and em Variável",
-    "conceito_logica": "Armazenar resultado lógico de and diretamente em variável",
-    "boas_vindas_aria": "Na Fase 184 você guarda o resultado de uma expressão com and direto em conexao_firmada.",
+    "titulo": "Ordem por Tamanho",
+    "conceito_logica": "Ordenar sequências de texto pelo comprimento usando key=len",
+    "boas_vindas_aria": "Fase 184: passar key=len ao sorted() ordena strings pela quantidade de caracteres.",
     "missoes": [
         {
-            "titulo": "Definir conexao_firmada = True com and",
-            "objetivo": "Faça conexao_firmada receber uma expressão com and que avalie como True.",
+            "titulo": "Ordenar rotulos do menor para o maior tamanho com key=len",
+            "objetivo": "Use print(sorted(rotulos, key=len)) para exibir os rótulos por tamanho crescente.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: and direto na atribuição",
-                    "paragrafos": [
-                        "Guardar o resultado de um and em variável deixa a condição nomeada e fácil de ler depois.",
-                        "Só avalia True quando todas as partes forem verdadeiras.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina variáveis e faça conexao_firmada receber uma expressão com and avaliando True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A função len pode ser passada como chave key=len em sorted() para ordenar textos do mais curto ao mais longo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ordene rotulos = [\"delta\", \"a\", \"alfa\", \"beta\"] pelo número de caracteres."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'palavras = ["sol", "lua", "estrela"]\nprint(sorted(palavras, key=len))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(rotulos, key=len) usando print()."]},
             ],
-            "regras_ast": [
-                ["Atribuição", "conexao_firmada deve receber expressão com and."],
-                ["Resultado", "conexao_firmada deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Rótulos ordenados por tamanho crescente! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(rotulos, key=len))."],
+        },
+        {
+            "titulo": "Ordenar rotulos do maior para o menor tamanho",
+            "objetivo": "Use print(sorted(rotulos, key=len, reverse=True)) para exibir do maior para o menor.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar key=len com reverse=True coloca as strings mais longas primeiro."]},
+                {"titulo": "História e contexto", "paragrafos": ["Exiba rotulos do maior para o menor tamanho."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'palavras = ["sol", "lua", "estrela"]\nprint(sorted(palavras, key=len, reverse=True))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(rotulos, key=len, reverse=True) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Conexão firmada com and! Energia atual: {energia}.",
-            "dicas": [
-                "Crie sinal_ok = True e latencia_baixa = True.",
-                "Escreva conexao_firmada = sinal_ok and latencia_baixa.",
-                "True and True resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Rótulos ordenados por tamanho decrescente! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(rotulos, key=len, reverse=True))."],
+        },
     ],
 }

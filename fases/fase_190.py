@@ -1,87 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 190 — Cidade 04 | Conceito: consolidar bloco 181–190 com função, laço, if e print."""
-import ast
+"""Fase 190 — Checkpoint avançado da Cidade 04."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "unidades": [
+            {"cod": "U1", "pot": 75, "ok": True},
+            {"cod": "U2", "pot": 90, "ok": True},
+            {"cod": "U3", "pot": 60, "ok": False},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    total = env.get("energia_setor6_b")
-    if (
-        tem_func_ret
-        and tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(total, (int, float))
-        and not isinstance(total, bool)
-        and total >= 30
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not (tem_func_ret and tem_loop and tem_if):
-        return "Combine função com return (def/return), laço (for/while) e decisão if."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Exiba o resultado final com print(...)."
-    return "Faça energia_setor6_b atingir pelo menos 30."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre os 'cod' das unidades com ok == True e pot >= 70 usando list comprehension e print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "unidades": [
+            {"cod": "U1", "pot": 75, "ok": True},
+            {"cod": "U2", "pot": 90, "ok": True},
+            {"cod": "U3", "pot": 60, "ok": False},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some 'pot' das unidades com ok == True usando sum(...) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "pot_ok": 165, "meta": 150}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que compare pot_ok >= meta e exiba o resultado com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 190,
-    "titulo": "Síntese da Cidade 04 II",
-    "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 190 você consolida o bloco unindo função com return, repetição, decisão e print() na Cidade 04.",
+    "titulo": "Posto de Controle 04",
+    "conceito_logica": "Integrar filtro composto, soma condicional e validação por função",
+    "boas_vindas_aria": "Fase 190: checkpoint avançado da Cidade 04! Complete as 3 missões.",
     "missoes": [
         {
-            "titulo": "Consolidar energia_setor6_b >= 30",
-            "objetivo": "Use def + return, laço, if e print() com energia_setor6_b >= 30.",
+            "titulo": "Listar 'cod' das unidades com ok == True e pot >= 70",
+            "objetivo": "Use print([u[\"cod\"] for u in unidades if u[\"ok\"] and u[\"pot\"] >= 70]) para exibir os códigos.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Síntese do bloco",
-                    "paragrafos": [
-                        "Unir função com retorno, laço, decisão e print() consolida a construção de programas estruturados.",
-                        "Confira se energia_setor6_b atinge >= 30 e imprime uma saída clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use def + return, laço e if para alcançar energia_setor6_b >= 30 e exiba com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar u[\"ok\"] and u[\"pot\"] >= 70 no filtro seleciona apenas unidades ativas e fortes."]},
+                {"titulo": "História e contexto", "paragrafos": ["Selecione os códigos de unidades que estejam com ok == True e pot >= 70."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [{"id": "A", "ok": True, "v": 20}]\nprint([i["id"] for i in itens if i["ok"] and i["v"] >= 15])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [u[\"cod\"] for u in unidades if u[\"ok\"] and u[\"pot\"] >= 70] com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Inclua def + return, laço (for/while), if e print()."],
-                ["Resultado", "energia_setor6_b >= 30 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Códigos selecionados com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print([u[\"cod\"] for u in unidades if u[\"ok\"] and u[\"pot\"] >= 70])."],
+        },
+        {
+            "titulo": "Somar 'pot' das unidades ativas (ok == True)",
+            "objetivo": "Use print(sum(u[\"pot\"] for u in unidades if u[\"ok\"])) para somar a potência ativa.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar u[\"pot\"] apenas quando u[\"ok\"] é verdadeiro ignora unidades inativas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma de \"pot\" nas unidades com ok == True."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [{"ok": True, "v": 10}, {"ok": False, "v": 50}]\nprint(sum(i["v"] for i in itens if i["ok"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(u[\"pot\"] for u in unidades if u[\"ok\"]) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Bloco 181–190 concluído com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina energia_setor6_b = 0, use for i in range(6): e if i >= 0: energia_setor6_b += 5.",
-                "Crie uma função com def e return, chame-a e use print(energia_setor6_b).",
-                "Ao final, energia_setor6_b chega a 30.",
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Potência ativa somada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(u[\"pot\"] for u in unidades if u[\"ok\"]))."],
+        },
+        {
+            "titulo": "Validar meta do posto com função",
+            "objetivo": "Defina uma função que compare pot_ok >= meta e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular a comparação em uma função torna a verificação clara e reutilizável."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com pot_ok = 165 e meta = 150, valide se a meta foi atingida."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def atingiu(atual, alvo):\n    return atual >= alvo\n\nprint(atingiu(80, 70))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com pot_ok e meta e exiba com print()."]},
             ],
-        }
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
+            "sucesso": "Posto de Controle 04 concluído! Energia atual: {energia}.",
+            "dicas": ["Defina uma função que compare pot_ok >= meta e chame print(...) com o retorno."],
+        },
     ],
 }

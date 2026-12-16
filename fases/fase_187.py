@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 187 — Cidade 04 | Conceito: usar not em if/else para escolher caminho."""
-import ast
+"""Fase 187 — Detectar duplicatas comparando len(lista) com len(set(lista))."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "tokens": ["T1", "T2", "T1", "T3"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else_not = any(
-        isinstance(no, ast.If)
-        and len(no.orelse) > 0
-        and isinstance(no.test, ast.UnaryOp)
-        and isinstance(no.test.op, ast.Not)
-        for no in ast.walk(arvore)
-    )
-    ok = env.get("modo_livre")
-    if tem_if_else_not and isinstance(ok, bool) and ok is True:
-        return None
-    if not tem_if_else_not:
-        return "Use if not ...: com else: para definir modo_livre."
-    return "A variável modo_livre deve ser True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique se há duplicatas com 'len(tokens) != len(set(tokens))' e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "tokens": ["T1", "T2", "T1", "T3"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule quantos itens repetidos existem (len(tokens) - len(set(tokens))) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 187,
-    "titulo": "Escolha com if not / else",
-    "conceito_logica": "Ramificação if not / else baseada em negação booleana",
-    "boas_vindas_aria": "Na Fase 187 você usa if not com else para ativar modo_livre quando não há travamento.",
+    "titulo": "Detector de Repetição",
+    "conceito_logica": "Comparar len(lista) e len(set(lista)) para detectar e quantificar duplicatas",
+    "boas_vindas_aria": "Fase 187: se len(lista) é maior que len(set(lista)), existem elementos repetidos na sequência.",
     "missoes": [
         {
-            "titulo": "Ativar modo_livre = True com if not / else",
-            "objetivo": "Use if not ...: e else: para deixar modo_livre = True.",
+            "titulo": "Verificar se tokens contém duplicatas",
+            "objetivo": "Use print(len(tokens) != len(set(tokens))) para exibir True se houver repetição.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: if not com else",
-                    "paragrafos": [
-                        "Quando testamos if not travado:, o bloco principal roda se travado for False.",
-                        "O else cobre o caso em que travado é True.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina travado = False, use if not travado: com else: e deixe modo_livre = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Como set() elimina repetidos, len(tokens) != len(set(tokens)) é True quando há duplicatas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique se tokens = [\"T1\", \"T2\", \"T1\", \"T3\"] possui elementos repetidos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ids = ["a", "b", "a"]\nprint(len(ids) != len(set(ids)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba len(tokens) != len(set(tokens)) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if not com else."],
-                ["Resultado", "modo_livre deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Verificação de duplicatas concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(len(tokens) != len(set(tokens)))."],
+        },
+        {
+            "titulo": "Calcular diferença len(tokens) - len(set(tokens))",
+            "objetivo": "Use print(len(tokens) - len(set(tokens))) para exibir a diferença de tamanho.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Subtrair len(set(tokens)) de len(tokens) mostra quantos itens excedem o total de únicos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule len(tokens) - len(set(tokens)) para tokens."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ids = ["a", "b", "a"]\nprint(len(ids) - len(set(ids)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba len(tokens) - len(set(tokens)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Modo livre ativado com if not / else! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com travado = False.",
-                "Use if not travado: modo_livre = True else: modo_livre = False.",
-                "Como travado é False, modo_livre fica True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Diferença entre total e únicos calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(len(tokens) - len(set(tokens)))."],
+        },
     ],
 }

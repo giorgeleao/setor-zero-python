@@ -1,87 +1,106 @@
 # -*- coding: utf-8 -*-
-"""Fase 170 — Cidade 04 | Conceito: encerrar Cidade 04 unindo def/return, laço, if e print."""
-import ast
+"""Fase 170 — Checkpoint intermediário da Cidade 04."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "leituras": [20, 50, 80, 40],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    nucleo = env.get("nucleo_setor5_final")
-    if (
-        tem_func_ret
-        and tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(nucleo, (int, float))
-        and not isinstance(nucleo, bool)
-        and nucleo >= 30
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not (tem_func_ret and tem_loop and tem_if):
-        return "Combine função com return (def/return), laço (for/while) e decisão if."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Exiba o encerramento com print(...)."
-    return "Faça nucleo_setor5_final atingir pelo menos 30."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre os valores > 45 em leituras e exiba a lista com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 15
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "chaves": ["C1", "C2"],
+        "valores": [100, 150],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie um dicionário combinando chaves e valores com dict(zip(chaves, valores)) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "total": 250, "meta": 220}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que compare total >= meta e exiba o resultado com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 170,
-    "titulo": "Encerramento da Cidade 04",
-    "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 170 você encerra a Cidade 04 reunindo função com return, repetição, decisão e print().",
+    "titulo": "Base Operacional 04",
+    "conceito_logica": "Integrar filtragem de lista, construção de dicionário com zip e função de meta",
+    "boas_vindas_aria": "Fase 170: checkpoint intermediário da Cidade 04! Complete as 3 missões.",
     "missoes": [
         {
-            "titulo": "Consolidar nucleo_setor5_final >= 30",
-            "objetivo": "Use def + return, laço, if e print() com nucleo_setor5_final >= 30.",
+            "titulo": "Filtrar leituras maiores que 45",
+            "objetivo": "Use print([x for x in leituras if x > 45]) para exibir os valores acima de 45.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Fechamento da Cidade 04",
-                    "paragrafos": [
-                        "Encerrar a Cidade 04 unindo função com retorno, repetição, decisão e print() consolida o ciclo.",
-                        "Confira se nucleo_setor5_final atinge >= 30 e imprime uma saída clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use def + return, laço e if para alcançar nucleo_setor5_final >= 30 e exiba com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["List comprehension com condição seleciona apenas os elementos que superam o corte."]},
+                {"titulo": "História e contexto", "paragrafos": ["Filtre de leituras = [20, 50, 80, 40] apenas os números maiores que 45."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [5, 15, 25]\nprint([x for x in xs if x > 10])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [x for x in leituras if x > 45] usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Inclua def + return, laço (for/while), if e print()."],
-                ["Resultado", "nucleo_setor5_final >= 30 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Leituras filtradas com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print([x for x in leituras if x > 45])."],
+        },
+        {
+            "titulo": "Criar dicionário de chaves e valores com dict(zip(...))",
+            "objetivo": "Use print(dict(zip(chaves, valores))) para montar o dicionário.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar dict() e zip(chaves, valores) cria um dicionário direto de duas listas paralelas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Associe chaves = [\"C1\", \"C2\"] aos valores = [100, 150]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ks = ["a", "b"]\nvs = [1, 2]\nprint(dict(zip(ks, vs)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba dict(zip(chaves, valores)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Cidade 04 encerrada com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina nucleo_setor5_final = 0, use for i in range(6): e if i >= 0: nucleo_setor5_final += 5.",
-                "Crie uma função com def e return, chame-a e use print(nucleo_setor5_final).",
-                "Ao final, nucleo_setor5_final chega a 30.",
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Dicionário criado com dict(zip(...))! Energia atual: {energia}.",
+            "dicas": ["Escreva print(dict(zip(chaves, valores)))."],
+        },
+        {
+            "titulo": "Validar meta do checkpoint com função",
+            "objetivo": "Defina uma função que compare total >= meta e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular a comparação em uma função torna a regra reutilizável e clara."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com total = 250 e meta = 220, verifique se a meta foi atingida."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def atingiu(atual, alvo):\n    return atual >= alvo\n\nprint(atingiu(80, 70))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com total e meta e exiba com print()."]},
             ],
-        }
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
+            "sucesso": "Base Operacional 04 concluída! Energia atual: {energia}.",
+            "dicas": ["Defina uma função que compare total >= meta e chame print(...) com o retorno."],
+        },
     ],
 }

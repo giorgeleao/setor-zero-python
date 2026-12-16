@@ -1,68 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 171 — Cidade 04 | Conceito: variáveis iniciais e atribuição na Cidade 04."""
-import ast
+"""Fase 171 — Calcular diferenças par a par em listas sincronizadas com zip()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "antes": [100, 80, 60],
+        "depois": [70, 65, 60],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "pulso_setor6" for t in no.targets)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("pulso_setor6")
-    if tem_assign and isinstance(val, int) and not isinstance(val, bool) and val >= 20:
-        return None
-    if not tem_assign:
-        return "Crie a variável pulso_setor6 e atribua um número inteiro a ela."
-    return "A variável pulso_setor6 deve ser inteira e >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule [a - d for a, d in zip(antes, depois)] e exiba a lista com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "antes": [100, 80, 60],
+        "depois": [70, 65, 60],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a soma total das diferenças (sum(a - d for a, d in zip(antes, depois))) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 171,
-    "titulo": "Pulso Inicial da Cidade 04",
-    "conceito_logica": "Variáveis e atribuição de estado inicial na Cidade 04",
-    "boas_vindas_aria": "Bem-vindo à Cidade 04! Na Fase 171 você registra pulso_setor6 para abrir a nova etapa.",
+    "titulo": "Queda por Par",
+    "conceito_logica": "Subtrair elementos correspondentes de duas listas com zip() e list comprehension",
+    "boas_vindas_aria": "Fase 171: parear leituras de 'antes' e 'depois' com zip() mede a variação em cada ponto.",
     "missoes": [
         {
-            "titulo": "Registrar pulso_setor6 >= 20",
-            "objetivo": "Defina pulso_setor6 como número inteiro >= 20.",
+            "titulo": "Gerar lista de diferenças a - d com zip(antes, depois)",
+            "objetivo": "Use print([a - d for a, d in zip(antes, depois)]) para exibir cada diferença.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Estado inicial da Cidade 04",
-                    "paragrafos": [
-                        "Ao começar a Cidade 04, definimos pulso_setor6 com um valor inteiro claro para representar o sinal inicial.",
-                        "Manter variáveis organizadas ajuda na leitura do programa.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie pulso_setor6 com valor inteiro maior ou igual a 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar zip(antes, depois) com a - d calcula a diferença posição por posição em uma nova lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Compare antes = [100, 80, 60] com depois = [70, 65, 60] em cada posição."]},
+                {"titulo": "Exemplo neutro", "exemplo": "ini = [50, 40]\nfim = [30, 35]\nprint([x - y for x, y in zip(ini, fim)])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [a - d for a, d in zip(antes, depois)] usando print()."]},
             ],
-            "regras_ast": [
-                ["Variável", "Atribua um inteiro a pulso_setor6."],
-                ["Meta", "pulso_setor6 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Diferenças par a par calculadas! Energia atual: {energia}.",
+            "dicas": ["Escreva print([a - d for a, d in zip(antes, depois)])."],
+        },
+        {
+            "titulo": "Somar todas as diferenças a - d com sum() e zip()",
+            "objetivo": "Use print(sum(a - d for a, d in zip(antes, depois))) para exibir o total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar a expressão geradora direto para sum() soma todas as variações sem criar lista intermediária."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma total das diferenças entre antes e depois."]},
+                {"titulo": "Exemplo neutro", "exemplo": "ini = [50, 40]\nfim = [30, 35]\nprint(sum(x - y for x, y in zip(ini, fim)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(a - d for a, d in zip(antes, depois)) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Cidade 04 iniciada! Energia atual: {energia}.",
-            "dicas": [
-                "Use pulso_setor6 = 25.",
-                "Mantenha como inteiro (sem aspas).",
-                "Confira o nome exato: pulso_setor6.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma das diferenças exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(a - d for a, d in zip(antes, depois)))."],
+        },
     ],
 }

@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 178 — Cidade 04 | Conceito: função com return combinando subtração e soma."""
-import ast
+"""Fase 178 — Lidar com listas vazias sem erro em lógica condicional."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": []}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(s, ast.BinOp) and isinstance(s.op, ast.Sub) for s in ast.walk(no))
-        and any(isinstance(a, ast.BinOp) and isinstance(a.op, ast.Add) for a in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 20:
-        return None
-    if not tem_func_ret:
-        return "Crie uma função com def que combine - e + e devolva com return."
-    return "Chame a função para que resultado seja >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique se leituras está vazia ('not leituras' ou 'len(leituras) == 0') e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": []}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule média segura (sum(leituras) / len(leituras) if leituras else 0) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 178,
-    "titulo": "Função de Ajuste Composto",
-    "conceito_logica": "Função com return combinando subtração e soma",
-    "boas_vindas_aria": "Na Fase 178 você cria uma função que combina subtração e soma e devolve o valor com return.",
+    "titulo": "Lista Vazia Segura",
+    "conceito_logica": "Detectar sequências vazias e evitar divisão por zero com condição ternária",
+    "boas_vindas_aria": "Fase 178: em Python, uma lista vazia avalia como falsa (not lista) e dividir por len() sem checar gera ZeroDivisionError.",
     "missoes": [
         {
-            "titulo": "Criar função com -, + e return >= 20",
-            "objetivo": "Defina função com -, + e return (>= 20) e chame a função.",
+            "titulo": "Verificar se leituras está vazia com not leituras",
+            "objetivo": "Use print(not leituras) para exibir True quando a lista estiver vazia.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Ajuste em função",
-                    "paragrafos": [
-                        "Uma função pode aplicar um desconto ou ajuste (-) e somar um bônus (+) antes de retornar.",
-                        "Chame a função para obter o resultado em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def usando - e +, retorne valor >= 20 e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Uma lista vazia [] tem valor lógico False, então not leituras retorna True quando não há itens."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista leituras chegou vazia ([]). Verifique essa condição."]},
+                {"titulo": "Exemplo neutro", "exemplo": "fila = []\nprint(not fila)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba not leituras usando print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter -, + e return."],
-                ["Resultado", "Chame a função para resultado >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Lista vazia detectada com segurança! Energia atual: {energia}.",
+            "dicas": ["Escreva print(not leituras)."],
+        },
+        {
+            "titulo": "Calcular média segura evitando divisão por zero",
+            "objetivo": "Use print(sum(leituras) / len(leituras) if leituras else 0) para exibir a média segura.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Checar if leituras antes de dividir por len(leituras) evita ZeroDivisionError quando a lista está vazia."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a média de leituras retornando 0 caso não haja elementos."]},
+                {"titulo": "Exemplo neutro", "exemplo": "vals = []\nprint(sum(vals) / len(vals) if vals else 0)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(leituras) / len(leituras) if leituras else 0 com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função de ajuste composto executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def ajustar_setor6(): return 30 - 10 + 5.",
-                "Fora da função, chame ajustar_setor6().",
-                "30 - 10 + 5 devolve 25 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Média segura calculada sem erro! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(leituras) / len(leituras) if leituras else 0)."],
+        },
     ],
 }

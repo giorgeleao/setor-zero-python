@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 196 — Cidade 04 | Conceito: calcular diferença entre valores com if e -."""
-import ast
+"""Fase 196 — Fatiar listas em metades e trechos com slices."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "blocos": [10, 20, 30, 40, 50, 60]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_sub = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    dif = env.get("margem_setor6")
-    if tem_sub and tem_if and isinstance(dif, (int, float)) and not isinstance(dif, bool) and dif >= 10:
-        return None
-    if not (tem_sub and tem_if):
-        return "Use if e subtração (-) para calcular margem_setor6."
-    return "A variável margem_setor6 deve ser >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a primeira metade de blocos usando fatiamento [:len(blocos)//2] e print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "blocos": [10, 20, 30, 40, 50, 60]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a segunda metade de blocos usando fatiamento [len(blocos)//2:] e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 196,
-    "titulo": "Margem Entre Valores com if e -",
-    "conceito_logica": "Cálculo condicional de margem/diferença com if e subtração (-)",
-    "boas_vindas_aria": "Na Fase 196 você verifica uma condição com if e calcula margem_setor6 com subtração.",
+    "titulo": "Metades da Grade",
+    "conceito_logica": "Dividir uma sequência em primeira e segunda metade com fatiamento e // 2",
+    "boas_vindas_aria": "Fase 196: usar len(lista) // 2 como ponto de corte divide a sequência ao meio com clareza.",
     "missoes": [
         {
-            "titulo": "Calcular margem_setor6 >= 10 com if e -",
-            "objetivo": "Use if e - para obter margem_setor6 >= 10.",
+            "titulo": "Exibir a primeira metade de blocos com [:len(blocos)//2]",
+            "objetivo": "Use print(blocos[:len(blocos) // 2]) para exibir a primeira metade.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Margem segura",
-                    "paragrafos": [
-                        "Calcular a diferença entre o valor atual e um piso mínimo mostra quanta margem ainda existe.",
-                        "Use if para validar a condição antes de registrar a margem.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina dois valores, use if e - e deixe margem_setor6 >= 10.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O fatiamento [:meio] pega todos os elementos do início até o índice meio (sem incluí-lo)."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe a primeira metade de blocos = [10, 20, 30, 40, 50, 60]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [1, 2, 3, 4]\nprint(xs[:len(xs) // 2])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba blocos[:len(blocos) // 2] usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use if e -."],
-                ["Resultado", "margem_setor6 >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Primeira metade exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(blocos[:len(blocos) // 2])."],
+        },
+        {
+            "titulo": "Exibir a segunda metade de blocos com [len(blocos)//2:]",
+            "objetivo": "Use print(blocos[len(blocos) // 2:]) para exibir a segunda metade.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O fatiamento [meio:] pega os elementos a partir do índice meio até o final da lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe a segunda metade de blocos."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [1, 2, 3, 4]\nprint(xs[len(xs) // 2:])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba blocos[len(blocos) // 2:] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Margem calculada com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Crie atual = 35 e piso = 20.",
-                "Use if atual >= piso: margem_setor6 = atual - piso.",
-                "35 - 20 resulta em 15 (>= 10).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Segunda metade exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(blocos[len(blocos) // 2:])."],
+        },
     ],
 }

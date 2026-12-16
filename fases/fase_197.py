@@ -1,69 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 197 — Cidade 04 | Conceito: função com return usando divisão (/)."""
-import ast
+"""Fase 197 — Calcular média apenas dos valores que passam em um filtro."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [20, 80, 90, 30, 100], "corte": 70}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_div_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(d, ast.BinOp) and isinstance(d.op, ast.Div) for d in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_div_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 10:
-        return None
-    if not tem_func_div_ret:
-        return "Crie uma função com def que use divisão (/) e devolva com return."
-    return "Chame a função para que resultado seja >= 10."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre [v for v in valores if v >= corte] e exiba a lista com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "valores": [20, 80, 90, 30, 100], "corte": 70}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a média dos valores >= corte (sum(altos) / len(altos)) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 197,
-    "titulo": "Função Divisora com return",
-    "conceito_logica": "Encapsular divisão e retorno em função def",
-    "boas_vindas_aria": "Na Fase 197 você cria uma função que divide valores e devolve o resultado com return.",
+    "titulo": "Média Filtrada",
+    "conceito_logica": "Calcular média aritmética sobre subconjunto filtrado de valores",
+    "boas_vindas_aria": "Fase 197: calcular a média apenas dos valores acima do corte mostra o desempenho real da faixa alta.",
     "missoes": [
         {
-            "titulo": "Criar função com / e return >= 10",
-            "objetivo": "Defina função com / e return (>= 10) e chame a função.",
+            "titulo": "Separar valores de valores que são >= corte (70)",
+            "objetivo": "Use altos = [v for v in valores if v >= corte] e exiba altos com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Divisão dentro de def",
-                    "paragrafos": [
-                        "Encapsular uma divisão dentro de def evita repetir fórmulas em vários lugares.",
-                        "Ao chamar a função, o retorno fica disponível em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def que use / e return (>= 10) e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Guardar o subconjunto filtrado em uma variável evita repetir o filtro na hora de somar e contar."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe de valores = [20, 80, 90, 30, 100] os números >= corte = 70."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [10, 50, 70, 20]\nfit = [x for x in xs if x >= 50]\nprint(fit)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie altos com [v for v in valores if v >= corte] e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter / e return."],
-                ["Resultado", "Chame a função para resultado >= 10."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Subconjunto filtrado separado! Energia atual: {energia}.",
+            "dicas": ["Crie altos = [v for v in valores if v >= corte] e chame print(altos)."],
+        },
+        {
+            "titulo": "Calcular média aritmética dos valores >= corte",
+            "objetivo": "Monte altos = [v for v in valores if v >= corte] e exiba print(sum(altos) / len(altos)).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Dividir sum(altos) por len(altos) calcula a média exata dos itens filtrados."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre a média apenas dos valores em valores que estão com v >= 70."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [10, 50, 70, 20]\nfit = [x for x in xs if x >= 50]\nprint(sum(fit) / len(fit))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Calcule e exiba sum(altos) / len(altos) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função divisora executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def dividir_carga(): return 50 / 2.",
-                "Fora da função, chame dividir_carga().",
-                "50 / 2 devolve 25 (>= 10).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Média filtrada calculada! Energia atual: {energia}.",
+            "dicas": ["Após montar altos, chame print(sum(altos) / len(altos))."],
+        },
     ],
 }

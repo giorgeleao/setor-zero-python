@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 174 — Cidade 04 | Conceito: guardar comparação com != em variável booleana."""
-import ast
+"""Fase 174 — Classificar cada item de uma lista com expressão condicional."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "niveis": [30, 85, 50, 95]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign_neq = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "mudanca_ativa" for t in no.targets)
-        and isinstance(no.value, ast.Compare)
-        and any(isinstance(op, ast.NotEq) for op in no.value.ops)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("mudanca_ativa")
-    if tem_assign_neq and isinstance(val, bool) and val is True:
-        return None
-    if not tem_assign_neq:
-        return "Atribua diretamente uma comparação com != à variável mudanca_ativa."
-    return "A comparação com != deve resultar em True para mudanca_ativa."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Classifique cada nível com ['ALTO' if n >= 70 else 'NORMAL' for n in niveis] e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "niveis": [30, 85, 50, 95]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte quantos itens em niveis recebem 'ALTO' (n >= 70) usando sum(...) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 174,
-    "titulo": "Comparação != em Variável",
-    "conceito_logica": "Armazenar resultado booleano de != diretamente em variável",
-    "boas_vindas_aria": "Na Fase 174 você guarda o resultado de uma comparação com != direto em mudanca_ativa.",
+    "titulo": "Rótulo por Faixa",
+    "conceito_logica": "Transformar cada elemento com 'A if cond else B' dentro de list comprehension",
+    "boas_vindas_aria": "Fase 174: colocar if/else antes do 'for' rotula cada item sem descartar nenhum elemento.",
     "missoes": [
         {
-            "titulo": "Definir mudanca_ativa = True com !=",
-            "objetivo": "Faça mudanca_ativa receber uma comparação com != que avalie como True.",
+            "titulo": "Rotular cada item de niveis como 'ALTO' ou 'NORMAL'",
+            "objetivo": "Use print([\"ALTO\" if n >= 70 else \"NORMAL\" for n in niveis]) para exibir os rótulos.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: != direto na atribuição",
-                    "paragrafos": [
-                        "Escrever mudanca_ativa = atual != anterior já grava True ou False na variável.",
-                        "É direto e evita escrever um if só para atribuir True.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina dois valores diferentes e faça mudanca_ativa receber a comparação com !=.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Quando o if/else vem antes do for na list comprehension, ele transforma cada item em um rótulo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Em niveis = [30, 85, 50, 95], rotule valores >= 70 como \"ALTO\" e os demais como \"NORMAL\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = [10, 40, 25]\nprint(["OK" if x >= 20 else "BAIXO" for x in xs])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [\"ALTO\" if n >= 70 else \"NORMAL\" for n in niveis] com print()."]},
             ],
-            "regras_ast": [
-                ["Atribuição", "mudanca_ativa deve receber comparação com !=."],
-                ["Resultado", "mudanca_ativa deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Lista rotulada por faixa! Energia atual: {energia}.",
+            "dicas": ["Escreva print([\"ALTO\" if n >= 70 else \"NORMAL\" for n in niveis])."],
+        },
+        {
+            "titulo": "Contar quantos itens de niveis são 'ALTO' (n >= 70)",
+            "objetivo": "Use print(sum(1 for n in niveis if n >= 70)) para contar os itens altos.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar 1 para cada n que atende a n >= 70 conta quantos itens entraram na faixa alta."]},
+                {"titulo": "História e contexto", "paragrafos": ["Informe quantos valores em niveis estão com n >= 70."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [10, 40, 25]\nprint(sum(1 for x in xs if x >= 20))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(1 for n in niveis if n >= 70) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Comparação != armazenada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina atual = 15 e anterior = 10.",
-                "Escreva mudanca_ativa = atual != anterior.",
-                "15 != 10 resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem de itens 'ALTO' concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(1 for n in niveis if n >= 70))."],
+        },
     ],
 }

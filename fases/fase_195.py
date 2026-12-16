@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 195 — Cidade 04 | Conceito: contar múltiplos de 4 com % 4 == 0 em for."""
-import ast
+"""Fase 195 — Definir parâmetros padrão em funções para casos comuns."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "valor": 100}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    qtd = env.get("qtd_mult4")
-    if tem_for and tem_mod and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 2:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para contar múltiplos de 4 em qtd_mult4."
-    return "A variável qtd_mult4 deve ser inteira e >= 2."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função com parâmetro padrão (ex.: def somar_bonus(v, bonus=20):) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "valor": 100, "bonus_custom": 35}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Chame sua função passando bonus_custom e exiba o resultado com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 195,
-    "titulo": "Contador de Múltiplos de 4",
-    "conceito_logica": "Detecção de múltiplos de 4 (% 4 == 0) dentro de laço for",
-    "boas_vindas_aria": "Na Fase 195 você usa for e % para contar quantos múltiplos de 4 aparecem na faixa.",
+    "titulo": "Parâmetro Padrão",
+    "conceito_logica": "Usar valores padrão em parâmetros de função para chamadas flexíveis",
+    "boas_vindas_aria": "Fase 195: parâmetros padrão assumem um valor quando omitidos e aceitam sobrescrita quando informados.",
     "missoes": [
         {
-            "titulo": "Contar qtd_mult4 >= 2 com for e %",
-            "objetivo": "Use for e % para contar pelo menos 2 múltiplos de 4 em qtd_mult4.",
+            "titulo": "Criar somar_bonus(v, bonus=20) e chamar com valor",
+            "objetivo": "Defina somar_bonus(v, bonus=20) retornando v + bonus, chame com valor e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Múltiplos de 4",
-                    "paragrafos": [
-                        "Um número é múltiplo de 4 quando n % 4 == 0.",
-                        "Some +1 em qtd_mult4 a cada múltiplo encontrado no laço.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie qtd_mult4 = 0, use for e % e conte pelo menos 2 múltiplos de 4.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Atribuir bonus=20 na assinatura da função define 20 como padrão caso o segundo argumento não seja passado."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique o bônus padrão de 20 sobre valor = 100."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def com_extra(x, extra=5):\n    return x + extra\n\nprint(com_extra(10))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina somar_bonus(v, bonus=20), chame com valor e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Contador", "qtd_mult4 inteiro >= 2."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Função com parâmetro padrão testada! Energia atual: {energia}.",
+            "dicas": ["Retorne v + bonus na função e chame print(somar_bonus(valor))."],
+        },
+        {
+            "titulo": "Sobrescrever o parâmetro padrão passando bonus_custom",
+            "objetivo": "Chame somar_bonus(valor, bonus_custom) e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar o segundo argumento explicitamente substitui o valor padrão definido na função."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule o resultado para valor = 100 usando bonus_custom = 35."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def com_extra(x, extra=5):\n    return x + extra\n\nprint(com_extra(10, 12))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Chame somar_bonus(valor, bonus_custom) e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Múltiplos de 4 contados! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com qtd_mult4 = 0.",
-                "Use for n in range(1, 13): e if n % 4 == 0: qtd_mult4 += 1.",
-                "4, 8 e 12 são múltiplos de 4 (total 3).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Parâmetro padrão sobrescrito com sucesso! Energia atual: {energia}.",
+            "dicas": ["Chame print(somar_bonus(valor, bonus_custom))."],
+        },
     ],
 }

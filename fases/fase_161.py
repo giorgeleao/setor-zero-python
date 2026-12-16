@@ -1,70 +1,73 @@
 # -*- coding: utf-8 -*-
-"""Fase 161 — Cidade 04 | Conceito: atualização composta com *=."""
-import ast
+"""Fase 161 — Criar dicionários padronizados com chaves fixas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "nome": "Nó Alfa", "valor": 85}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_aug_mult = any(
-        isinstance(no, ast.AugAssign)
-        and isinstance(no.op, ast.Mult)
-        and isinstance(no.target, ast.Name)
-        and no.target.id == "ganho_setor5"
-        for no in ast.walk(arvore)
-    )
-    res = env.get("ganho_setor5")
-    if tem_aug_mult and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 20:
-        return None
-    if not tem_aug_mult:
-        return "Atualize ganho_setor5 usando *= após criá-la."
-    return "Após usar *=, a variável ganho_setor5 deve ser >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Monte um dicionário com as chaves 'nome' e 'valor' e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "pares": [("N1", 40), ("N2", 60)],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Converta pares em dicionário com dict(pares) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 161,
-    "titulo": "Multiplicação Composta com *=",
-    "conceito_logica": "Atualização de variável por multiplicação direta (*=)",
-    "boas_vindas_aria": "Na Fase 161 você usa *= para multiplicar ganho_setor5 diretamente sem repetir o nome da variável.",
+    "titulo": "Pacote Padronizado",
+    "conceito_logica": "Estruturar dados em dicionários e converter sequências de pares com dict()",
+    "boas_vindas_aria": "Fase 161: usar chaves padronizadas mantém cada registro previsível em toda a Cidade 04.",
     "missoes": [
         {
-            "titulo": "Atualizar ganho_setor5 com *= até >= 20",
-            "objetivo": "Crie ganho_setor5, use *= e deixe o valor >= 20.",
+            "titulo": "Montar dicionário com chaves 'nome' e 'valor'",
+            "objetivo": "Crie reg = {\"nome\": nome, \"valor\": valor} e exiba reg com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Operador *=",
-                    "paragrafos": [
-                        "Escrever ganho_setor5 *= 3 multiplica o valor atual por 3 e guarda o resultado na própria variável.",
-                        "É a forma direta de escrever ganho_setor5 = ganho_setor5 * 3.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina ganho_setor5 inicialmente, aplique *= e termine com ganho_setor5 >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Associar variáveis a chaves fixas em um dicionário organiza dados relacionados em um único objeto."]},
+                {"titulo": "História e contexto", "paragrafos": ["Empacote nome = \"Nó Alfa\" e valor = 85 em um dicionário."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'rot = "X1"\npts = 15\ndado = {"rot": rot, "pts": pts}\nprint(dado)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie reg com \"nome\" e \"valor\" e imprima com print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Use ganho_setor5 *= valor."],
-                ["Resultado", "ganho_setor5 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pacote padronizado criado! Energia atual: {energia}.",
+            "dicas": ["Crie {\"nome\": nome, \"valor\": valor} e chame print()."],
+        },
+        {
+            "titulo": "Converter lista de tuplas pares em dicionário com dict()",
+            "objetivo": "Use print(dict(pares)) para transformar os pares em dicionário.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A função dict() converte uma sequência de pares (chave, valor) diretamente em dicionário."]},
+                {"titulo": "História e contexto", "paragrafos": ["Converta pares = [(\"N1\", 40), (\"N2\", 60)] em um dicionário."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = [("a", 1), ("b", 2)]\nprint(dict(itens))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba dict(pares) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Multiplicação composta aplicada! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com ganho_setor5 = 8.",
-                "Use ganho_setor5 *= 3.",
-                "8 * 3 resulta em 24 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Pares convertidos em dicionário! Energia atual: {energia}.",
+            "dicas": ["Escreva print(dict(pares))."],
+        },
     ],
 }

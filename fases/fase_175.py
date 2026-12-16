@@ -1,65 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 175 — Cidade 04 | Conceito: acumular multiplicação do índice em laço for."""
-import ast
+"""Fase 175 — Escrever funções que processam dicionários com segurança."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "painel": {"setor": "Norte", "base": 100, "extra": 25},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    soma = env.get("soma_escalada")
-    if tem_for and tem_mult and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 15:
-        return None
-    if not (tem_for and tem_mult):
-        return "Use for e multiplicação (*) para acumular em soma_escalada."
-    return "Faça soma_escalada chegar a pelo menos 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que calcule base + extra de um dicionário e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "painel": {"setor": "Norte", "base": 100, "extra": 25},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que retorne 'setor' usando .get('setor', 'Sem setor') e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 175,
-    "titulo": "Soma Escalonada em for",
-    "conceito_logica": "Acumulador somando produto do passo em repetição for",
-    "boas_vindas_aria": "Na Fase 175 você multiplica cada passo do for por um fator e acumula em soma_escalada.",
+    "titulo": "Função Sobre Dicionário",
+    "conceito_logica": "Passar dicionários para funções e ler campos com .get() e cálculo direto",
+    "boas_vindas_aria": "Fase 175: funções que recebem dicionários centralizam regras de cálculo em um único lugar.",
     "missoes": [
         {
-            "titulo": "Acumular soma_escalada >= 15 com for e *",
-            "objetivo": "Use for e * para acumular soma_escalada >= 15.",
+            "titulo": "Calcular total (base + extra) de painel em função",
+            "objetivo": "Defina total_painel(p) retornando p.get(\"base\", 0) + p.get(\"extra\", 0), chame com painel e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Soma escalonada",
-                    "paragrafos": [
-                        "Multiplicar o índice de cada passo por um número fixo antes de somar cria uma progressão escalonada.",
-                        "Confira o total acumulado ao final do laço.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_escalada = 0, use for e * e termine com soma_escalada >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Receber um dicionário como parâmetro permite ler campos como base e extra e somá-los dentro da função."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma de \"base\" e \"extra\" do dicionário painel usando uma função."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def soma_reg(r):\n    return r.get("a", 0) + r.get("b", 0)\n\nprint(soma_reg({"a": 12, "b": 8}))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina total_painel(p), chame com painel e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e *."],
-                ["Meta", "soma_escalada >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Total do painel calculado por função! Energia atual: {energia}.",
+            "dicas": ["Retorne p.get(\"base\", 0) + p.get(\"extra\", 0) e imprima total_painel(painel)."],
+        },
+        {
+            "titulo": "Ler 'setor' com fallback usando função",
+            "objetivo": "Defina nome_setor(p) retornando p.get(\"setor\", \"Indefinido\"), chame com painel e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar .get(chave, padrao) dentro de uma função garante um valor padrão mesmo se a chave faltar."]},
+                {"titulo": "História e contexto", "paragrafos": ["Obtenha o \"setor\" de painel por meio de função com valor padrão caso ausente."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def rotulo(r):\n    return r.get("rot", "Padrao")\n\nprint(rotulo({"rot": "Z1"}))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina nome_setor(p), chame com painel e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma escalonada concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_escalada = 0.",
-                "Use for i in range(1, 5): e dentro faça soma_escalada += i * 2.",
-                "2 + 4 + 6 + 8 resulta em 20 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Nome do setor obtido com segurança! Energia atual: {energia}.",
+            "dicas": ["Retorne p.get(\"setor\", \"Indefinido\") e chame print(nome_setor(painel))."],
+        },
     ],
 }

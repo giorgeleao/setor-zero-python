@@ -1,64 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 172 — Cidade 04 | Conceito: calcular resto da divisão com operador %."""
-import ast
+"""Fase 172 — Verificar existência de chaves e valores em dicionários."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": {"R1": 120, "R2": 250, "R3": 90},
+        "alvo": "R2",
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    resto = env.get("sobra_ciclo")
-    if tem_mod and isinstance(resto, int) and not isinstance(resto, bool) and resto >= 3:
-        return None
-    if not tem_mod:
-        return "Use o operador % para calcular sobra_ciclo."
-    return "A variável sobra_ciclo deve ser inteira e >= 3."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique 'alvo in rotas' e exiba o booleano com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": {"R1": 120, "R2": 250, "R3": 90},
+        "valor_alvo": 250,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique 'valor_alvo in rotas.values()' e exiba o booleano com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 172,
-    "titulo": "Sobra de Ciclo com %",
-    "conceito_logica": "Cálculo de resto da divisão usando operador %",
-    "boas_vindas_aria": "Na Fase 172 você usa % para descobrir a sobra de uma divisão em sobra_ciclo.",
+    "titulo": "Consulta em Mapa",
+    "conceito_logica": "Testar presença de chave com 'in dic' e de valor com 'in dic.values()'",
+    "boas_vindas_aria": "Fase 172: 'chave in dic' checa chaves em tempo constante; 'val in dic.values()' checa valores.",
     "missoes": [
         {
-            "titulo": "Calcular sobra_ciclo >= 3 usando %",
-            "objetivo": "Use % e deixe sobra_ciclo como inteiro >= 3.",
+            "titulo": "Checar se 'alvo' existe nas chaves de rotas",
+            "objetivo": "Use print(alvo in rotas) para exibir True ou False.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Resto da divisão (%)",
-                    "paragrafos": [
-                        "O operador % devolve o que sobra após uma divisão inteira.",
-                        "Por exemplo, 17 % 7 deixa sobra 3.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule sobra_ciclo usando % com valor inteiro >= 3.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Em Python, usar in diretamente em um dicionário verifica se a chave existe nele."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confira se alvo = \"R2\" consta como chave em rotas = {\"R1\": 120, \"R2\": 250, \"R3\": 90}."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'mapa = {"a": 1, "b": 2}\nchave = "b"\nprint(chave in mapa)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba alvo in rotas usando print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Use %."],
-                ["Resultado", "sobra_ciclo inteiro >= 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Verificação de chave concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(alvo in rotas)."],
+        },
+        {
+            "titulo": "Checar se 'valor_alvo' aparece nos valores de rotas",
+            "objetivo": "Use print(valor_alvo in rotas.values()) para exibir True ou False.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Testar valor_alvo in dic.values() verifica se algum valor do dicionário coincide com valor_alvo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique se valor_alvo = 250 existe entre os valores de rotas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'mapa = {"a": 10, "b": 20}\nval = 20\nprint(val in mapa.values())'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba valor_alvo in rotas.values() usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Sobra calculada com %! Energia atual: {energia}.",
-            "dicas": [
-                "Experimente sobra_ciclo = 19 % 8.",
-                "19 dividido por 8 é 2 com resto 3 (>= 3).",
-                "Confira o nome da variável: sobra_ciclo.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Verificação de valor em .values() concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(valor_alvo in rotas.values())."],
+        },
     ],
 }

@@ -1,65 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 168 — Cidade 04 | Conceito: contar números pares em laço for."""
-import ast
+"""Fase 168 — Atualizar valores de um dicionário aplicando regra condicional."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "niveis": {"A": 40, "B": 80, "C": 30},
+        "bonus": 10,
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    qtd = env.get("qtd_pares")
-    if tem_for and tem_mod and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 3:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para contar números pares em qtd_pares."
-    return "A variável qtd_pares deve ser inteira e >= 3."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie um novo dicionário somando bonus aos valores < 50 ({k: v + bonus if v < 50 else v for k, v in niveis.items()}) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "niveis": {"A": 40, "B": 80, "C": 30},
+        "bonus": 10,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a soma dos valores atualizados com sum(...) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 168,
-    "titulo": "Contador de Pares em for",
-    "conceito_logica": "Contagem de números pares (% 2 == 0) em repetição for",
-    "boas_vindas_aria": "Na Fase 168 você percorre uma faixa com for e conta quantos números pares aparecem.",
+    "titulo": "Ajuste Seletivo",
+    "conceito_logica": "Aplicar expressão condicional por valor dentro de dict comprehension",
+    "boas_vindas_aria": "Fase 168: ajustar apenas os valores abaixo de 50 corrige pontos fracos sem mexer no resto.",
     "missoes": [
         {
-            "titulo": "Contar qtd_pares >= 3 com for e %",
-            "objetivo": "Use for e % para contar pelo menos 3 pares em qtd_pares.",
+            "titulo": "Somar bonus apenas aos valores < 50 em niveis",
+            "objetivo": "Use print({k: v + bonus if v < 50 else v for k, v in niveis.items()}) para exibir o ajuste.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contar pares",
-                    "paragrafos": [
-                        "Testar n % 2 == 0 dentro de um for permite identificar cada número par da sequência.",
-                        "Some +1 em qtd_pares cada vez que a condição for verdadeira.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie qtd_pares = 0, use for e % e conte pelo menos 3 números pares.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar v + bonus if v < 50 else v como valor na dict comprehension ajusta só quem atende à condição."]},
+                {"titulo": "História e contexto", "paragrafos": ["Em niveis = {\"A\": 40, \"B\": 80, \"C\": 30}, some bonus = 10 apenas onde v < 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"x": 5, "y": 20}\nprint({k: v + 2 if v < 10 else v for k, v in d.items()})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba o dicionário ajustado de niveis com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Contador", "qtd_pares inteiro >= 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Ajuste seletivo concluído! Energia atual: {energia}.",
+            "dicas": ["Use v + bonus if v < 50 else v dentro da dict comprehension."],
+        },
+        {
+            "titulo": "Calcular soma total após o ajuste seletivo",
+            "objetivo": "Monte o dicionário ajustado e exiba print(sum(ajustado.values())).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Após gerar o dicionário ajustado, sum(ajustado.values()) consolida o novo total."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre a soma total dos valores de niveis após somar bonus aos menores que 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"x": 5, "y": 20}\nnovo = {k: v + 2 if v < 10 else v for k, v in d.items()}\nprint(sum(novo.values()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie o dicionário ajustado e imprima a soma de seus valores com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Números pares contados com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com qtd_pares = 0.",
-                "Use for n in range(1, 8): e if n % 2 == 0: qtd_pares += 1.",
-                "2, 4 e 6 são pares (total 3).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma pós-ajuste calculada! Energia atual: {energia}.",
+            "dicas": ["Guarde o dicionário em ajustado e chame print(sum(ajustado.values()))."],
+        },
     ],
 }

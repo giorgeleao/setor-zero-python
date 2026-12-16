@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 185 — Cidade 04 | Conceito: contar valores estritamente maiores que 3 em for."""
-import ast
+"""Fase 185 — Criar funções de ajuste percentual e aplicar em listas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "valor": 200, "pct": 15}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    qtd = env.get("contagem_maior3")
-    if tem_for and tem_if and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 3:
-        return None
-    if not (tem_for and tem_if):
-        return "Combine for e if para contar valores > 3 em contagem_maior3."
-    return "A variável contagem_maior3 deve ser inteira e >= 3."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que calcule valor * (1 + pct / 100) (ou similar), chame com valor e pct e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "custos": [100, 200], "pct": 15}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Aplique sua função de ajuste a cada item de custos com list comprehension e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 185,
-    "titulo": "Contagem de Valores > 3",
-    "conceito_logica": "Contador condicional (> 3) dentro de repetição for",
-    "boas_vindas_aria": "Na Fase 185 você percorre uma faixa com for e conta quantos itens são maiores que 3.",
+    "titulo": "Ajuste Percentual",
+    "conceito_logica": "Encapsular cálculo de acréscimo percentual em função e reutilizar em listas",
+    "boas_vindas_aria": "Fase 185: centralizar o ajuste percentual em uma função evita repetir fórmulas em cada cálculo.",
     "missoes": [
         {
-            "titulo": "Contar contagem_maior3 >= 3 com for e if",
-            "objetivo": "Use for e if para contar pelo menos 3 itens > 3 em contagem_maior3.",
+            "titulo": "Definir ajustar_pct(val, pct) e calcular para valor",
+            "objetivo": "Defina ajustar_pct(val, pct) retornando val * (1 + pct / 100), chame com valor e pct e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contar com >",
-                    "paragrafos": [
-                        "Usar > 3 dentro do if conta apenas valores estritamente acima de 3.",
-                        "Some +1 em contagem_maior3 a cada ocorrência aprovada.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie contagem_maior3 = 0, use for e if e conte pelo menos 3 ocorrências.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Multiplicar val por (1 + pct / 100) aplica um acréscimo percentual direto."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique pct = 15% sobre valor = 200 usando uma função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def acrescer(x, p):\n    return x * (1 + p / 100)\n\nprint(acrescer(100, 10))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina ajustar_pct(val, pct), chame com valor e pct e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e if."],
-                ["Contador", "contagem_maior3 inteiro >= 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Ajuste percentual calculado por função! Energia atual: {energia}.",
+            "dicas": ["Retorne val * (1 + pct / 100) na função e imprima ajustar_pct(valor, pct)."],
+        },
+        {
+            "titulo": "Aplicar ajustar_pct(c, pct) a todos os itens de custos",
+            "objetivo": "Use print([ajustar_pct(c, pct) for c in custos]) para exibir os custos ajustados.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Chamar uma função personalizada dentro de uma list comprehension transforma todos os elementos da lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique o ajuste de pct = 15% em cada item de custos = [100, 200]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def acrescer(x, p):\n    return x * (1 + p / 100)\n\nbase = [50, 80]\nprint([acrescer(v, 10) for v in base])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [ajustar_pct(c, pct) for c in custos] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contagem > 3 concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com contagem_maior3 = 0.",
-                "Use for n in range(1, 8): e if n > 3: contagem_maior3 += 1.",
-                "4, 5, 6 e 7 são maiores que 3 (total 4).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista de custos ajustada com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print([ajustar_pct(c, pct) for c in custos])."],
+        },
     ],
 }
