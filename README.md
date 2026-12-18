@@ -1,6 +1,6 @@
 # Setor Zero — Jogo Educativo de Lógica em Python
 
-Jogo educativo interativo em português para aprender lógica de programação em Python na prática, com validação via AST, progressão por cidades e fases com múltiplas missões.
+Jogo educativo interativo em português para aprender lógica de programação em Python na prática, com validação via AST, abordagem não punitiva, progressão por 10 cidades e fases com múltiplas missões.
 
 Repositório: `https://github.com/giorgeleao/setor-zero-python`
 
@@ -44,25 +44,20 @@ Como o **Setor Zero** utiliza um servidor web local em Python (`setor_zero_pytho
      http://localhost:8000
      ```
      *(ou a porta exibida no terminal ao iniciar o `setor_zero_python_web.py`)*
-   - A partir daí, toda a jogabilidade acontece direto no navegador.
+   - A partir daí, a interface e as missões rodam no navegador conectadas ao servidor local.
 
-> **Observação sobre jogar direto online sem instalar Python:** hoje o motor roda em servidor HTTP local em Python. Para disponibilizar um link público direto no navegador sem rodar servidor local (por exemplo, via GitHub Pages + Pyodide), é necessário publicar uma versão estática/WebAssembly compatível com o navegador.
+> **Observação sobre jogar direto online sem instalar Python:** hoje o motor roda em servidor HTTP local em Python. Uma versão estática no navegador (por exemplo, via GitHub Pages + Pyodide) não está habilitada neste repositório.
 
 ---
 
 ## Estrutura do projeto
 
-* `setor_zero_python_web.py` — servidor HTTP local, execução de código, validação via AST e rotas das telas do jogo.
-* `trilha.html` — interface da trilha de fases, cidades e missões no navegador.
-* `fases/` — módulos individuais por fase (`fase_01.py` até `fase_100.py`), cada um com 2 a 4 missões, contexto, objetivo, exemplo neutro e verificação.
-* `README.md` — documentação e guia de execução.
-
----
-
-## Conteúdo e progressão
-
-* **Fases 01 a 50 (Cidade 01):** fundamentos de variáveis, operadores, condicionais, laços, listas, dicionários, funções, fatiamento, ordenação e checkpoints.
-* **Fases 51 a 100 (Cidade 02):** funções com múltiplos parâmetros, dicionários aninhados, fatiamento com passo, `not in`, dict comprehension, flags booleanas, escopo, `*args`/`**kwargs`, conjuntos (`|`, `&`, `-`), `while`, `break`, `enumerate()`, `zip()`, tratamento de erros e núcleo final da Cidade 02.
-
----
-
+```text
+setor-zero-python/
+├── fases/                    # Módulos individuais por fase (fase_01.py até fase_500.py)
+├── setor_zero_python_web.py  # Servidor HTTP local, rotas, execução e validação via AST
+├── ciclos_cidade.py          # Regras e metadados dos ciclos de cidades
+├── criar_fases.py            # Utilitário de apoio para criação/estruturação de fases
+├── trilha.html               # Interface da trilha de cidades, fases e missões
+├── progresso_setor_zero.json # Save local gerado automaticamente (energia e missões)
+└── README.md
