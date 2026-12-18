@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Fase 500 — Encerramento do Setor Zero: consolidação das 500 fases."""
 
+import ast
+
 
 def _inicial_m1(ctx):
     return {
@@ -14,8 +16,9 @@ def _inicial_m1(ctx):
 
 
 def _ver_m1(arvore, saida, env, ini):
-    if not saida.strip():
-        return "Some 'pts' das cidades com ok == True e exiba com print()."
+    esperado = sum(c["pts"] for c in ini["cidades"] if c["ok"])
+    if saida.strip() != str(esperado):
+        return f"Exiba a soma dos 'pts' aprovados ({esperado}) com print()."
     return None
 
 
@@ -35,8 +38,10 @@ def _inicial_m2(ctx):
 
 
 def _ver_m2(arvore, saida, env, ini):
-    if not saida.strip():
-        return "Ordene cidades por 'pts' decrescente e exiba os 'id' com print()."
+    ordenada = sorted(ini["cidades"], key=lambda c: c["pts"], reverse=True)
+    esperado = str([c["id"] for c in ordenada])
+    if saida.strip() != esperado:
+        return "Ordene as cidades por 'pts' decrescente e exiba a lista de 'id' com print()."
     return None
 
 
@@ -49,8 +54,11 @@ def _inicial_m3(ctx):
 
 
 def _ver_m3(arvore, saida, env, ini):
-    if not saida.strip():
-        return "Defina uma função que compare fases_concluidas >= meta_fases e exiba o resultado com print()."
+    tem_funcao = any(isinstance(no, ast.FunctionDef) for no in ast.walk(arvore))
+    if not tem_funcao:
+        return "Defina uma função (def ...) para validar fases_concluidas >= meta_fases."
+    if saida.strip() != "True":
+        return "Chame a função com fases_concluidas e meta_fases e exiba True com print()."
     return None
 
 
@@ -63,8 +71,9 @@ def _inicial_m4(ctx):
 
 
 def _ver_m4(arvore, saida, env, ini):
-    if not saida.strip():
-        return "Exiba f'{projeto}:{versao}:OK' com print()."
+    esperado = f'{ini["projeto"]}:{ini["versao"]}:OK'
+    if saida.strip() != esperado:
+        return f"Exiba a assinatura {esperado} usando f-string e print()."
     return None
 
 
@@ -91,7 +100,7 @@ FASE = {
             "verificar": _ver_m1,
             "energia_final": _ef_m1,
             "sucesso": "Pontuação consolidada! Energia atual: {energia}.",
-            "dicas": ["Escreva print(sum(c[\"pts\"] for c in cidades if c[\"ok\"]))."],
+            "dicas": ["Some apenas os dicionários em que c[\"ok\"] é verdadeiro."],
         },
         {
             "titulo": "Ordenar cidades por 'pts' decrescente e exibir os 'id'",
@@ -106,7 +115,7 @@ FASE = {
             "verificar": _ver_m2,
             "energia_final": _ef_m2,
             "sucesso": "Ranking final exibido! Energia atual: {energia}.",
-            "dicas": ["Use ord = sorted(cidades, key=lambda c: c[\"pts\"], reverse=True) e imprima [c[\"id\"] for c in ord]."],
+            "dicas": ["Use reverse=True em sorted() com key baseada em c[\"pts\"]."],
         },
         {
             "titulo": "Confirmar conclusão das 500 fases com função",
@@ -121,7 +130,7 @@ FASE = {
             "verificar": _ver_m3,
             "energia_final": _ef_m3,
             "sucesso": "500 fases confirmadas! Energia atual: {energia}.",
-            "dicas": ["Defina uma função que compare fases_concluidas >= meta_fases e chame print(...) com o retorno."]},
+            "dicas": ["Crie uma função com def que retorne a comparação >= entre os dois valores."],
         },
         {
             "titulo": "Emitir a assinatura final do Setor Zero",
@@ -136,7 +145,7 @@ FASE = {
             "verificar": _ver_m4,
             "energia_final": _ef_m4,
             "sucesso": "SETOR ZERO CONCLUÍDO! Energia final: {energia}.",
-            "dicas": ["Escreva print(f\"{projeto}:{versao}:OK\")."],
+            "dicas": ["Combine projeto, versao e :OK dentro de uma f-string."],
         },
     ],
 }
