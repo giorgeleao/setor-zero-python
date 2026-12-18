@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 234 — Cidade 05 | Conceito: duplicar ou manter valor com if/else."""
-import ast
+"""Fase 234 — Escrever funções de filtragem por limiar mínimo."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "sinais": [10, 45, 25, 70, 5], "minimo": 30}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    val = env.get("pulso_ajustado5")
-    if tem_if_else and isinstance(val, (int, float)) and not isinstance(val, bool) and val >= 20:
-        return None
-    if not tem_if_else:
-        return "Use if e else para calcular pulso_ajustado5."
-    return "A variável pulso_ajustado5 deve ser >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina filtrar_acima(xs, lim) retornando [x for x in xs if x >= lim], chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "sinais": [10, 45, 25, 70, 5], "minimo": 30}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use len(filtrar_acima(sinais, minimo)) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 234,
-    "titulo": "Ajuste Condicional com if / else",
-    "conceito_logica": "Aplicar cálculo condicional em if / else para atualizar variável numérica",
-    "boas_vindas_aria": "Na Fase 234 você usa if e else para definir pulso_ajustado5 com valor >= 20.",
+    "titulo": "Filtro Reutilizável",
+    "conceito_logica": "Criar função parametrizada para filtrar valores acima de um limiar",
+    "boas_vindas_aria": "Fase 234: parametrizar o limiar dentro da função permite reutilizar o mesmo filtro em vários cenários.",
     "missoes": [
         {
-            "titulo": "Definir pulso_ajustado5 >= 20 com if/else",
-            "objetivo": "Use if e else para deixar pulso_ajustado5 >= 20.",
+            "titulo": "Criar filtrar_acima(xs, lim) e aplicar em sinais e minimo (30)",
+            "objetivo": "Defina filtrar_acima(xs, lim) retornando [x for x in xs if x >= lim], chame com sinais e minimo e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Escolher cálculo no if / else",
-                    "paragrafos": [
-                        "Um bloco if / else pode aplicar um multiplicador ou ajuste diferente conforme a condição.",
-                        "Garanta que o ramo executado deixe pulso_ajustado5 >= 20.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina uma variável inicial, use if e else e deixe pulso_ajustado5 >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Receber xs e lim como parâmetros permite filtrar qualquer lista conforme o limiar informado."]},
+                {"titulo": "História e contexto", "paragrafos": ["Filtre os valores de sinais = [10, 45, 25, 70, 5] maiores ou iguais a minimo = 30."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def acima_de(nums, corte):\n    return [n for n in nums if n >= corte]\n\nprint(acima_de([4, 15, 9], 10))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina filtrar_acima(xs, lim), chame com sinais e minimo e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Resultado", "pulso_ajustado5 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Filtro por limiar executado via função! Energia atual: {energia}.",
+            "dicas": ["Retorne [x for x in xs if x >= lim] e imprima filtrar_acima(sinais, minimo)."],
+        },
+        {
+            "titulo": "Contar quantos itens passam em filtrar_acima(sinais, minimo)",
+            "objetivo": "Use print(len(filtrar_acima(sinais, minimo))) para exibir a quantidade.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar len() sobre o retorno de filtrar_acima(sinais, minimo) informa quantos itens passaram."]},
+                {"titulo": "História e contexto", "paragrafos": ["Conte quantos sinais atingem minimo = 30."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def acima_de(nums, corte):\n    return [n for n in nums if n >= corte]\n\nprint(len(acima_de([4, 15, 9], 10)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba len(filtrar_acima(sinais, minimo)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Ajuste condicional concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Crie base = 15.",
-                "Use if base >= 10: pulso_ajustado5 = base * 2 else: pulso_ajustado5 = base.",
-                "Com base = 15, pulso_ajustado5 fica 30 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Quantidade de sinais filtrados exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(len(filtrar_acima(sinais, minimo)))."],
+        },
     ],
 }

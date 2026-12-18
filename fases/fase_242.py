@@ -1,64 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Fase 242 — Cidade 05 | Conceito: ajuste numérico com > em if/else."""
-import ast
+"""Fase 242 — Filtrar elementos com condição composta usando and."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "valores": [15, 55, 80, 95, 60],
+        "minimo": 50,
+        "maximo": 85,
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    ajuste = env.get("ajuste_pico5")
-    if tem_if_else and isinstance(ajuste, (int, float)) and not isinstance(ajuste, bool) and ajuste >= 15:
-        return None
-    if not tem_if_else:
-        return "Use if e else para calcular ajuste_pico5."
-    return "A variável ajuste_pico5 deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre [v for v in valores if v >= minimo and v <= maximo] e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "valores": [15, 55, 80, 95, 60],
+        "minimo": 50,
+        "maximo": 85,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some os valores dentro da faixa [v for v in valores if v >= minimo and v <= maximo] com sum(...) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 242,
-    "titulo": "Ajuste por Pico com if / else",
-    "conceito_logica": "Decisão if / else com > definindo valor numérico de ajuste",
-    "boas_vindas_aria": "Na Fase 242 você usa if e else com > para calcular ajuste_pico5 na Cidade 05.",
+    "titulo": "Faixa Fechada",
+    "conceito_logica": "Filtrar valores dentro de um intervalo [minimo, maximo] com operador and",
+    "boas_vindas_aria": "Fase 242: combinar v >= minimo and v <= maximo seleciona apenas o que está dentro da faixa.",
     "missoes": [
         {
-            "titulo": "Definir ajuste_pico5 >= 15 com if/else",
-            "objetivo": "Use if e else para deixar ajuste_pico5 >= 15.",
+            "titulo": "Filtrar valores de valores entre minimo (50) e maximo (85)",
+            "objetivo": "Use print([v for v in valores if v >= minimo and v <= maximo]) para exibir a lista filtrada.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Ajuste em cenário de pico",
-                    "paragrafos": [
-                        "Quando uma leitura supera um limite (>), o ramo do if pode aplicar um reforço maior em ajuste_pico5.",
-                        "O else trata o cenário abaixo do limite.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável de leitura, use if e else com > e deixe ajuste_pico5 >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A condição v >= minimo and v <= maximo exige que ambos os limites sejam respeitados ao mesmo tempo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Selecione de valores = [15, 55, 80, 95, 60] os itens entre minimo = 50 e maximo = 85."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [5, 12, 18, 25]\nprint([x for x in xs if x >= 10 and x <= 20])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [v for v in valores if v >= minimo and v <= maximo] usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Resultado", "ajuste_pico5 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Valores dentro da faixa filtrados! Energia atual: {energia}.",
+            "dicas": ["Escreva print([v for v in valores if v >= minimo and v <= maximo])."],
+        },
+        {
+            "titulo": "Somar valores de valores entre minimo (50) e maximo (85)",
+            "objetivo": "Use print(sum(v for v in valores if v >= minimo and v <= maximo)) para exibir a soma.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar a expressão filtrada para sum() soma apenas os valores que caem dentro do intervalo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma dos valores que estão entre 50 e 85."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [5, 12, 18, 25]\nprint(sum(x for x in xs if x >= 10 and x <= 20))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(v for v in valores if v >= minimo and v <= maximo) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Ajuste por pico calculado! Energia atual: {energia}.",
-            "dicas": [
-                "Defina leitura = 75.",
-                "Use if leitura > 50: ajuste_pico5 = 20 else: ajuste_pico5 = 5.",
-                "Com leitura = 75, ajuste_pico5 fica 20 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma da faixa calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(v for v in valores if v >= minimo and v <= maximo))."],
+        },
     ],
 }

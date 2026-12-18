@@ -1,69 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 226 — Cidade 05 | Conceito: função com return calculando diferença de variáveis externas."""
-import ast
+"""Fase 226 — Testar condições em listas com any() e all()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "niveis": [50, 60, 55, 70], "minimo": 50}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_sub_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(s, ast.BinOp) and isinstance(s.op, ast.Sub) for s in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_sub_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 15:
-        return None
-    if not tem_func_sub_ret:
-        return "Crie uma função com def que faça subtração (-) e devolva com return."
-    return "Chame a função para que resultado seja >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique se todos os níveis são >= minimo com all(n >= minimo for n in niveis) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "niveis": [50, 60, 55, 70], "alerta": 65}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique se algum nível está >= alerta com any(n >= alerta for n in niveis) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 226,
-    "titulo": "Função de Diferença na Cidade 05",
-    "conceito_logica": "Função com def e return calculando subtração de valores",
-    "boas_vindas_aria": "Na Fase 226 você define dois valores e cria uma função com subtração e return para calcular a diferença.",
+    "titulo": "Condição Coletiva",
+    "conceito_logica": "Verificar condições sobre todos ou algum elemento com all() e any()",
+    "boas_vindas_aria": "Fase 226: all() exige que todos passem no teste; any() basta que pelo menos um passe.",
     "missoes": [
         {
-            "titulo": "Calcular diferença >= 15 com função e return",
-            "objetivo": "Defina função com - e return (>= 15) e chame a função.",
+            "titulo": "Verificar se todos em niveis são >= minimo (50) com all()",
+            "objetivo": "Use print(all(n >= minimo for n in niveis)) para exibir True ou False.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Diferença em função",
-                    "paragrafos": [
-                        "Encapsular uma subtração dentro de def permite reutilizar o cálculo de variação em vários pontos.",
-                        "Ao chamar a função, o retorno fica disponível em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def que use - e return (>= 15) e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão all(n >= minimo for n in niveis) retorna True apenas se cada elemento atender a n >= minimo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confira se todos os itens de niveis = [50, 60, 55, 70] estão com valor >= minimo = 50."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [10, 20, 15]\nprint(all(x >= 10 for x in xs))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba all(n >= minimo for n in niveis) usando print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter - e return."],
-                ["Resultado", "Chame a função para resultado >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Teste coletivo com all() concluído! Energia atual: {energia}.",
+            "dicas": ["Escreva print(all(n >= minimo for n in niveis))."],
+        },
+        {
+            "titulo": "Verificar se algum item em niveis está >= alerta (65) com any()",
+            "objetivo": "Use print(any(n >= alerta for n in niveis)) para exibir True ou False.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão any(n >= alerta for n in niveis) retorna True assim que encontra ao menos um valor >= alerta."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique se há algum valor em niveis que atinja alerta = 65."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [10, 20, 15]\nprint(any(x >= 20 for x in xs))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba any(n >= alerta for n in niveis) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função de diferença executada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina max_sinal = 45 e min_sinal = 25.",
-                "Crie def diferenca_sinal(): return max_sinal - min_sinal e chame diferenca_sinal().",
-                "45 - 25 devolve 20 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Teste de existência com any() concluído! Energia atual: {energia}.",
+            "dicas": ["Escreva print(any(n >= alerta for n in niveis))."],
+        },
     ],
 }

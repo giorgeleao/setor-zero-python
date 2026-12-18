@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 237 — Cidade 05 | Conceito: função com return combinando subtração e multiplicação."""
-import ast
+"""Fase 237 — Ordenar listas em ordem decrescente com reverse=True."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "pontuacoes": [40, 95, 60, 85]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(s, ast.BinOp) and isinstance(s.op, ast.Sub) for s in ast.walk(no))
-        and any(isinstance(m, ast.BinOp) and isinstance(m.op, ast.Mult) for m in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 18:
-        return None
-    if not tem_func_ret:
-        return "Crie uma função com def que combine - e * e devolva com return."
-    return "Chame a função para que resultado seja >= 18."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene pontuacoes em ordem decrescente com sorted(pontuacoes, reverse=True) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "pontuacoes": [40, 95, 60, 85]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba os dois maiores valores com sorted(pontuacoes, reverse=True)[:2] e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 237,
-    "titulo": "Função com Subtração e Produto",
-    "conceito_logica": "Função com def e return combinando subtração e multiplicação",
-    "boas_vindas_aria": "Na Fase 237 você cria uma função que combina subtração e multiplicação e devolve com return.",
+    "titulo": "Ranking Decrescente",
+    "conceito_logica": "Ordenar do maior para o menor com sorted(..., reverse=True) e fatiar o topo",
+    "boas_vindas_aria": "Fase 237: reverse=True coloca os maiores valores na frente para destacar o topo do ranking.",
     "missoes": [
         {
-            "titulo": "Criar função com -, * e return >= 18",
-            "objetivo": "Defina função com -, * e return (>= 18) e chame a função.",
+            "titulo": "Ordenar pontuacoes do maior para o menor com reverse=True",
+            "objetivo": "Use print(sorted(pontuacoes, reverse=True)) para exibir a lista decrescente.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: - e * dentro de def",
-                    "paragrafos": [
-                        "Encapsular subtração e multiplicação dentro de def permite calcular ajustes escalonados com clareza.",
-                        "Chame a função para obter o retorno em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def usando - e *, retorne valor >= 18 e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar reverse=True para sorted() ordena os valores em ordem decrescente sem alterar a lista original."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ordene pontuacoes = [40, 95, 60, 85] da maior para a menor."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [12, 30, 5]\nprint(sorted(xs, reverse=True))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(pontuacoes, reverse=True) usando print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter -, * e return."],
-                ["Resultado", "Chame a função para resultado >= 18."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Lista ordenada em ordem decrescente! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(pontuacoes, reverse=True))."],
+        },
+        {
+            "titulo": "Exibir os 2 maiores valores com sorted(pontuacoes, reverse=True)[:2]",
+            "objetivo": "Use print(sorted(pontuacoes, reverse=True)[:2]) para exibir o top 2.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Fatiar [:2] após ordenar com reverse=True extrai os dois maiores valores."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre os 2 maiores valores de pontuacoes."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [12, 30, 5, 22]\nprint(sorted(xs, reverse=True)[:2])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(pontuacoes, reverse=True)[:2] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função com subtração e produto executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def calcular_ajuste5(): return (10 - 4) * 4.",
-                "Fora da função, chame calcular_ajuste5().",
-                "(10 - 4) * 4 devolve 24 (>= 18).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Top 2 de pontuações exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(pontuacoes, reverse=True)[:2])."],
+        },
     ],
 }

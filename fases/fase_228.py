@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 228 — Cidade 05 | Conceito: combinar and e or em expressão booleana."""
-import ast
+"""Fase 228 — Combinar fatiamento de lista com soma de elementos."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "pacotes": [10, 20, 30, 40, 50]}
 
 
-def _verificar(arvore, saida, env, ini):
-    ops = {type(no.op) for no in ast.walk(arvore) if isinstance(no, ast.BoolOp)}
-    tem_and_or = (ast.And in ops) and (ast.Or in ops)
-    ok = env.get("regra_composta5")
-    if tem_and_or and isinstance(ok, bool) and ok is True:
-        return None
-    if not tem_and_or:
-        return "Combine and e or na mesma expressão para definir regra_composta5."
-    return "A variável regra_composta5 deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a soma dos três primeiros pacotes com sum(pacotes[:3]) e print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "pacotes": [10, 20, 30, 40, 50]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a soma dos dois últimos pacotes com sum(pacotes[-2:]) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 228,
-    "titulo": "Expressão com and e or",
-    "conceito_logica": "Combinação de conjunção (and) e disjunção (or) em expressão lógica",
-    "boas_vindas_aria": "Na Fase 228 você combina and e or para validar regra_composta5.",
+    "titulo": "Soma de Fatias",
+    "conceito_logica": "Somar trechos iniciais e finais de listas usando fatiamento com sum()",
+    "boas_vindas_aria": "Fase 228: fatiar com [:3] ou [-2:] seleciona exatamente a janela que você quer somar.",
     "missoes": [
         {
-            "titulo": "Validar regra_composta5 = True com and e or",
-            "objetivo": "Use and e or no código e deixe regra_composta5 = True.",
+            "titulo": "Somar os 3 primeiros elementos de pacotes com sum(pacotes[:3])",
+            "objetivo": "Use print(sum(pacotes[:3])) para exibir a soma dos três primeiros.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: and + or combinados",
-                    "paragrafos": [
-                        "Ao combinar and e or, usar parênteses deixa claro quais condições precisam ocorrer juntas e quais servem como alternativa.",
-                        "Confira se o resultado final avalia como True.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use and e or para obter regra_composta5 = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A fatia pacotes[:3] pega os elementos dos índices 0, 1 e 2; passar isso para sum() soma esse início."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma dos 3 primeiros itens de pacotes = [10, 20, 30, 40, 50]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [5, 10, 15, 20]\nprint(sum(xs[:2]))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(pacotes[:3]) usando print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use and e or."],
-                ["Resultado", "regra_composta5 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Soma inicial calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(pacotes[:3]))."],
+        },
+        {
+            "titulo": "Somar os 2 últimos elementos de pacotes com sum(pacotes[-2:])",
+            "objetivo": "Use print(sum(pacotes[-2:])) para exibir a soma dos dois últimos.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A fatia pacotes[-2:] seleciona os dois últimos itens da lista e sum() calcula o total deles."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma dos 2 últimos itens de pacotes."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [5, 10, 15, 20]\nprint(sum(xs[-2:]))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(pacotes[-2:]) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Regra composta validada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie a = True, b = True e c = False.",
-                "Escreva regra_composta5 = (a and b) or c.",
-                "(True and True) or False resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma final calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(pacotes[-2:]))."],
+        },
     ],
 }

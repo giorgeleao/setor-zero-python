@@ -1,65 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 245 — Cidade 05 | Conceito: contar múltiplos de 3 a partir de 6 em laço for."""
-import ast
+"""Fase 245 — Gerar somas parciais pareando duas listas com zip()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "base": [10, 20, 30],
+        "bonus": [5, 10, 15],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    qtd = env.get("qtd_mult3_5")
-    if tem_for and tem_mod and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 2:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para contar múltiplos de 3 em qtd_mult3_5."
-    return "A variável qtd_mult3_5 deve ser inteira e >= 2."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie [a + b for a, b in zip(base, bonus)] e exiba a lista com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "base": [10, 20, 30],
+        "bonus": [5, 10, 15],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba o maior valor de [a + b for a, b in zip(base, bonus)] com max(...) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 245,
-    "titulo": "Múltiplos de 3 a Partir de 6",
-    "conceito_logica": "Contador de múltiplos de 3 (% 3 == 0) em faixa inicializada em 6",
-    "boas_vindas_aria": "Na Fase 245 você percorre uma faixa a partir de 6 com for e conta múltiplos de 3 em qtd_mult3_5.",
+    "titulo": "Soma Pareada",
+    "conceito_logica": "Somar elementos posição a posição com zip() e extrair o maior total",
+    "boas_vindas_aria": "Fase 245: zip(base, bonus) soma cada par de posições sem precisar gerenciar índices na mão.",
     "missoes": [
         {
-            "titulo": "Contar qtd_mult3_5 >= 2 com for e %",
-            "objetivo": "Use for e % para contar pelo menos 2 múltiplos de 3 em qtd_mult3_5.",
+            "titulo": "Gerar lista de somas [a + b for a, b in zip(base, bonus)]",
+            "objetivo": "Use print([a + b for a, b in zip(base, bonus)]) para exibir as somas.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Faixa deslocada com %",
-                    "paragrafos": [
-                        "Começar o range() em 6 foca a contagem em valores mais altos da malha.",
-                        "Some +1 em qtd_mult3_5 cada vez que n % 3 == 0 for verdadeiro.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie qtd_mult3_5 = 0, use for e % e conte pelo menos 2 múltiplos de 3.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A compreensão [a + b for a, b in zip(base, bonus)] soma os elementos correspondentes de cada lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some cada elemento de base = [10, 20, 30] com o correspondente em bonus = [5, 10, 15]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [1, 2, 3]\nys = [4, 5, 6]\nprint([x + y for x, y in zip(xs, ys)])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [a + b for a, b in zip(base, bonus)] usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Contador", "qtd_mult3_5 inteiro >= 2."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Somas pareadas geradas com zip()! Energia atual: {energia}.",
+            "dicas": ["Escreva print([a + b for a, b in zip(base, bonus)])."],
+        },
+        {
+            "titulo": "Exibir o maior valor de [a + b for a, b in zip(base, bonus)]",
+            "objetivo": "Use print(max(a + b for a, b in zip(base, bonus))) para exibir o maior total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar a expressão geradora para max() encontra o maior valor combinado sem criar lista intermediária."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre o maior valor entre as somas a + b de base e bonus."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [1, 2, 3]\nys = [4, 5, 6]\nprint(max(x + y for x, y in zip(xs, ys)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba max(a + b for a, b in zip(base, bonus)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Múltiplos de 3 contados! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com qtd_mult3_5 = 0.",
-                "Use for n in range(6, 13): e if n % 3 == 0: qtd_mult3_5 += 1.",
-                "6, 9 e 12 são múltiplos de 3 (total 3).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Maior soma pareada exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(max(a + b for a, b in zip(base, bonus)))."],
+        },
     ],
 }

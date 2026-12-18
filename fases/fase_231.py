@@ -1,70 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 231 — Cidade 05 | Conceito: guardar comparação com >= diretamente em variável."""
-import ast
+"""Fase 231 — Montar dicionário combinando chaves e valores com dict(zip(...))."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "chaves": ["Norte", "Sul", "Leste"],
+        "valores": [40, 75, 55],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign_ge = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "meta_atingida5" for t in no.targets)
-        and isinstance(no.value, ast.Compare)
-        and any(isinstance(op, ast.GtE) for op in no.value.ops)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("meta_atingida5")
-    if tem_assign_ge and isinstance(val, bool) and val is True:
-        return None
-    if not tem_assign_ge:
-        return "Atribua diretamente uma comparação com >= à variável meta_atingida5."
-    return "A comparação com >= deve resultar em True para meta_atingida5."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie dict(zip(chaves, valores)) e exiba o dicionário com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "chaves": ["Norte", "Sul", "Leste"],
+        "valores": [40, 75, 55],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Monte mapa = dict(zip(chaves, valores)) e exiba mapa['Sul'] com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 231,
-    "titulo": "Comparação >= em Variável",
-    "conceito_logica": "Armazenar resultado booleano de >= diretamente em variável",
-    "boas_vindas_aria": "Na Fase 231 você guarda o resultado de uma comparação com >= direto em meta_atingida5.",
+    "titulo": "Mapa por Zip",
+    "conceito_logica": "Construir dicionário pareando listas de chaves e valores com dict(zip())",
+    "boas_vindas_aria": "Fase 231: dict(zip(chaves, valores)) une duas listas paralelas em um dicionário pronto para consulta.",
     "missoes": [
         {
-            "titulo": "Definir meta_atingida5 = True com >=",
-            "objetivo": "Faça meta_atingida5 receber uma comparação com >= que avalie como True.",
+            "titulo": "Criar dicionário com dict(zip(chaves, valores))",
+            "objetivo": "Use print(dict(zip(chaves, valores))) para exibir o dicionário criado.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: >= direto na atribuição",
-                    "paragrafos": [
-                        "Escrever meta_atingida5 = carga >= 50 já grava True ou False na variável sem precisar de if.",
-                        "É direto e deixa o código mais enxuto.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina uma variável numérica e faça meta_atingida5 receber uma comparação com >= avaliando True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar zip(chaves, valores) dentro de dict(...) cria pares chave: valor na ordem das listas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Una chaves = [\"Norte\", \"Sul\", \"Leste\"] e valores = [40, 75, 55] em um dicionário."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ks = ["a", "b"]\nvs = [10, 20]\nprint(dict(zip(ks, vs)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba dict(zip(chaves, valores)) usando print()."]},
             ],
-            "regras_ast": [
-                ["Atribuição", "meta_atingida5 deve receber comparação com >=."],
-                ["Resultado", "meta_atingida5 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Dicionário criado com dict(zip())! Energia atual: {energia}.",
+            "dicas": ["Escreva print(dict(zip(chaves, valores)))."],
+        },
+        {
+            "titulo": "Consultar mapa['Sul'] após criar dict(zip(chaves, valores))",
+            "objetivo": "Crie mapa = dict(zip(chaves, valores)) e exiba print(mapa[\"Sul\"]).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Depois de montar o dicionário, acessar mapa[\"Sul\"] lê o valor associado diretamente à chave \"Sul\"."]},
+                {"titulo": "História e contexto", "paragrafos": ["Monte mapa com dict(zip(chaves, valores)) e exiba o valor de \"Sul\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ks = ["a", "b"]\nvs = [10, 20]\nm = dict(zip(ks, vs))\nprint(m["b"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Crie mapa = dict(zip(chaves, valores)) e imprima mapa[\"Sul\"] com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Comparação >= armazenada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina carga = 60.",
-                "Escreva meta_atingida5 = carga >= 50.",
-                "60 >= 50 resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Valor de 'Sul' consultado no mapa! Energia atual: {energia}.",
+            "dicas": ["Faça mapa = dict(zip(chaves, valores)) e chame print(mapa[\"Sul\"])."],
+        },
     ],
 }

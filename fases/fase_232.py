@@ -1,69 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 232 — Cidade 05 | Conceito: subtração entre duas expressões com parênteses."""
-import ast
+"""Fase 232 — Encontrar menor e maior item em lista de tuplas com key."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "pares": [("P1", 30), ("P2", 12), ("P3", 45)],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_sub_expr = any(
-        isinstance(no, ast.BinOp)
-        and isinstance(no.op, ast.Sub)
-        and (isinstance(no.left, ast.BinOp) or isinstance(no.right, ast.BinOp))
-        for no in ast.walk(arvore)
-    )
-    dif = env.get("variacao_expressao5")
-    if tem_sub_expr and isinstance(dif, (int, float)) and not isinstance(dif, bool) and dif >= 12:
-        return None
-    if not tem_sub_expr:
-        return "Subtraia (-) duas expressões aritméticas para calcular variacao_expressao5."
-    return "A variável variacao_expressao5 deve ser >= 12."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use min(pares, key=lambda p: p[1]) e exiba o resultado com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "pares": [("P1", 30), ("P2", 12), ("P3", 45)],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use max(pares, key=lambda p: p[1])[0] e exiba o rótulo do maior com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 232,
-    "titulo": "Diferença Entre Expressões (-)",
-    "conceito_logica": "Subtrair o resultado de duas expressões aritméticas",
-    "boas_vindas_aria": "Na Fase 232 você calcula variacao_expressao5 subtraindo duas expressões aritméticas.",
+    "titulo": "Extremos em Tuplas",
+    "conceito_logica": "Selecionar mínimo e máximo por posição de tupla usando key=lambda",
+    "boas_vindas_aria": "Fase 232: informar key=lambda p: p[1] faz min() e max() compararem o segundo elemento da tupla.",
     "missoes": [
         {
-            "titulo": "Calcular variacao_expressao5 >= 12",
-            "objetivo": "Subtraia duas expressões e deixe variacao_expressao5 >= 12.",
+            "titulo": "Encontrar tupla de menor valor com min(pares, key=lambda p: p[1])",
+            "objetivo": "Use print(min(pares, key=lambda p: p[1])) para exibir a tupla mínima.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Subtração de expressões",
-                    "paragrafos": [
-                        "Você pode subtrair o resultado de uma conta do resultado de outra — por exemplo, (10 * 4) - (5 * 2).",
-                        "Parênteses ajudam a deixar cada parcela bem definida.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule variacao_expressao5 subtraindo duas expressões com resultado >= 12.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com key=lambda p: p[1], min() avalia cada tupla pelo seu segundo elemento (índice 1)."]},
+                {"titulo": "História e contexto", "paragrafos": ["Encontre em pares = [(\"P1\", 30), (\"P2\", 12), (\"P3\", 45)] a tupla com menor valor."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ts = [("A", 9), ("B", 4)]\nprint(min(ts, key=lambda t: t[1]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba min(pares, key=lambda p: p[1]) usando print()."]},
             ],
-            "regras_ast": [
-                ["Expressão", "Subtraia (-) duas expressões aritméticas."],
-                ["Resultado", "variacao_expressao5 >= 12."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Tupla de menor valor encontrada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(min(pares, key=lambda p: p[1]))."],
+        },
+        {
+            "titulo": "Exibir rótulo [0] da tupla de maior valor com max()",
+            "objetivo": "Use print(max(pares, key=lambda p: p[1])[0]) para exibir o rótulo do máximo.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Indexar [0] após max(pares, key=lambda p: p[1]) extrai o rótulo da tupla vencedora."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre o rótulo (posição 0) da tupla com maior valor em pares."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ts = [("A", 9), ("B", 4)]\nprint(max(ts, key=lambda t: t[1])[0])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba max(pares, key=lambda p: p[1])[0] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Diferença entre expressões calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Experimente variacao_expressao5 = (10 * 3) - (4 * 2).",
-                "30 - 8 resulta em 22 (>= 12).",
-                "Confira o nome da variável: variacao_expressao5.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Rótulo de maior valor exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(max(pares, key=lambda p: p[1])[0])."],
+        },
     ],
 }

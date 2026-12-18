@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 244 — Cidade 05 | Conceito: combinar and e not em expressão booleana."""
-import ast
+"""Fase 244 — Criar funções que calculam diferença ou razão entre dois indicadores."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "atual": 120, "anterior": 100}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_and = any(isinstance(no, ast.BoolOp) and isinstance(no.op, ast.And) for no in ast.walk(arvore))
-    tem_not = any(isinstance(no, ast.UnaryOp) and isinstance(no.op, ast.Not) for no in ast.walk(arvore))
-    ok = env.get("liberado_and_not5")
-    if tem_and and tem_not and isinstance(ok, bool) and ok is True:
-        return None
-    if not (tem_and and tem_not):
-        return "Use and e not juntos na mesma expressão para definir liberado_and_not5."
-    return "A variável liberado_and_not5 deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina variacao(atual, ant) retornando atual - ant, chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "atual": 120, "anterior": 100}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina razao(atual, ant) retornando atual / ant, chame e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 244,
-    "titulo": "Combinação de and e not",
-    "conceito_logica": "Expressão lógica combinando conjunção (and) e negação (not) na Cidade 05",
-    "boas_vindas_aria": "Na Fase 244 você combina and e not para validar liberado_and_not5.",
+    "titulo": "Indicador Comparativo",
+    "conceito_logica": "Calcular variação absoluta e razão entre dois valores por meio de funções",
+    "boas_vindas_aria": "Fase 244: comparar atual com anterior em funções facilita acompanhar evolução de métricas.",
     "missoes": [
         {
-            "titulo": "Validar liberado_and_not5 = True com and e not",
-            "objetivo": "Use and e not no código e deixe liberado_and_not5 = True.",
+            "titulo": "Criar variacao(atual, ant) retornando atual - ant",
+            "objetivo": "Defina variacao(atual, ant) retornando atual - ant, chame com atual e anterior e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: and + not na Cidade 05",
-                    "paragrafos": [
-                        "Combinar and com not permite exigir um sinal ativo E a ausência de falha ao mesmo tempo.",
-                        "Use parênteses para deixar a leitura bem clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use and e not para obter liberado_and_not5 = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Subtrair ant de atual dentro de variacao(atual, ant) mede o ganho ou queda do indicador."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a variação entre atual = 120 e anterior = 100 usando função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def delta(novo, velho):\n    return novo - velho\n\nprint(delta(50, 40))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina variacao(atual, ant), chame com atual e anterior e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use and e not."],
-                ["Resultado", "liberado_and_not5 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Variação calculada por função! Energia atual: {energia}.",
+            "dicas": ["Retorne atual - ant e chame print(variacao(atual, anterior))."],
+        },
+        {
+            "titulo": "Criar razao(atual, ant) retornando atual / ant",
+            "objetivo": "Defina razao(atual, ant) retornando atual / ant, chame com atual e anterior e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Dividir atual por ant calcula a razão multiplicativa entre o valor atual e o anterior."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a razão entre atual = 120 e anterior = 100 usando função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def fator(novo, velho):\n    return novo / velho\n\nprint(fator(50, 40))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina razao(atual, ant), chame com atual e anterior e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Combinação and e not validada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina ativo = True e falha = False.",
-                "Escreva liberado_and_not5 = ativo and (not falha).",
-                "True and (not False) resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Razão entre indicadores calculada! Energia atual: {energia}.",
+            "dicas": ["Retorne atual / ant e chame print(razao(atual, anterior))."],
+        },
     ],
 }

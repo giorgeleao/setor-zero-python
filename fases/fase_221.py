@@ -1,70 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 221 — Cidade 05 | Conceito: atribuição booleana direta em variável de estado."""
-import ast
+"""Fase 221 — Filtrar índices com enumerate() sob condição."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "leituras": [15, 80, 30, 95, 20],
+        "corte": 75,
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign_bool = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "sensor_setor5" for t in no.targets)
-        and isinstance(no.value, ast.Constant)
-        and isinstance(no.value.value, bool)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("sensor_setor5")
-    if tem_assign_bool and isinstance(val, bool) and val is True:
-        return None
-    if not tem_assign_bool:
-        return "Atribua um valor booleano (True ou False) diretamente a sensor_setor5."
-    return "A variável sensor_setor5 deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba [idx for idx, val in enumerate(leituras) if val >= corte] com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "leituras": [15, 80, 30, 95, 20],
+        "corte": 75,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba [(idx, val) for idx, val in enumerate(leituras) if val >= corte] com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 221,
-    "titulo": "Estado Booleano na Cidade 05",
-    "conceito_logica": "Atribuição booleana explícita (True/False) para estado de sensor",
-    "boas_vindas_aria": "Na Fase 221 você define sensor_setor5 com um valor booleano explícito na Cidade 05.",
+    "titulo": "Índices em Alerta",
+    "conceito_logica": "Localizar posições e pares (índice, valor) que atendem a um limiar com enumerate()",
+    "boas_vindas_aria": "Fase 221: enumerate() com condição no final revela exatamente onde ocorreram os picos na lista.",
     "missoes": [
         {
-            "titulo": "Definir sensor_setor5 = True",
-            "objetivo": "Atribua um booleano a sensor_setor5 e deixe o valor True.",
+            "titulo": "Listar índices de leituras com valor >= corte (75)",
+            "objetivo": "Use print([idx for idx, val in enumerate(leituras) if val >= corte]) para exibir os índices.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Variável booleana direta",
-                    "paragrafos": [
-                        "Valores booleanos em Python são True e False (com a primeira letra maiúscula e sem aspas).",
-                        "Eles representam estados binários claros, como ligado/desligado ou ativo/inativo.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Atribua um valor booleano a sensor_setor5 para que termine em True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar if val >= corte ao final da compreensão com enumerate(leituras) seleciona apenas os índices das leituras altas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra os índices em leituras = [15, 80, 30, 95, 20] cujo valor é >= corte = 75."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [10, 50, 20, 60]\nprint([i for i, v in enumerate(xs) if v >= 50])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [idx for idx, val in enumerate(leituras) if val >= corte] usando print()."]},
             ],
-            "regras_ast": [
-                ["Variável", "Atribua True ou False a sensor_setor5."],
-                ["Resultado", "sensor_setor5 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Índices em alerta localizados! Energia atual: {energia}.",
+            "dicas": ["Escreva print([idx for idx, val in enumerate(leituras) if val >= corte])."],
+        },
+        {
+            "titulo": "Listar pares (idx, val) de leituras com valor >= corte (75)",
+            "objetivo": "Use print([(idx, val) for idx, val in enumerate(leituras) if val >= corte]) para exibir os pares.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Retornar (idx, val) na compreensão mantém tanto a posição quanto o valor que disparou o filtro."]},
+                {"titulo": "História e contexto", "paragrafos": ["Liste os pares (idx, val) de leituras que estão com val >= 75."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [10, 50, 20, 60]\nprint([(i, v) for i, v in enumerate(xs) if v >= 50])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [(idx, val) for idx, val in enumerate(leituras) if val >= corte] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Sensor da Cidade 05 ativado! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva sensor_setor5 = True.",
-                "Não coloque aspas em torno de True.",
-                "Confira o nome exato: sensor_setor5.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Pares de índice e valor exibidos! Energia atual: {energia}.",
+            "dicas": ["Escreva print([(idx, val) for idx, val in enumerate(leituras) if val >= corte])."],
+        },
     ],
 }

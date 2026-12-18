@@ -1,64 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 243 — Cidade 05 | Conceito: laço while acumulando com += 4 até >= 24."""
-import ast
+"""Fase 243 — Contar frequências em dicionário usando .get(k, 0) + 1."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "tipos": ["A", "B", "A", "C", "A", "B"],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    carga = env.get("carga_meta5")
-    if tem_while and isinstance(carga, (int, float)) and not isinstance(carga, bool) and carga >= 24:
-        return None
-    if not tem_while:
-        return "Use um laço while para acumular carga_meta5."
-    return "A variável carga_meta5 deve atingir >= 24."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte frequências em freq usando freq[t] = freq.get(t, 0) + 1 e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "tipos": ["A", "B", "A", "C", "A", "B"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Monte freq e exiba a contagem da chave 'A' com freq['A'] e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 243,
-    "titulo": "Acumulador Até 24 com while",
-    "conceito_logica": "Repetição while acumulando com += 4 até patamar >= 24",
-    "boas_vindas_aria": "Na Fase 243 você soma de 4 em 4 dentro de um while até carga_meta5 atingir pelo menos 24.",
+    "titulo": "Contador de Frequência",
+    "conceito_logica": "Acumular contagem por categoria em dicionário com .get(chave, 0) + 1",
+    "boas_vindas_aria": "Fase 243: freq[t] = freq.get(t, 0) + 1 inicializa automaticamente em 0 quando t aparece pela primeira vez.",
     "missoes": [
         {
-            "titulo": "Elevar carga_meta5 >= 24 com while",
-            "objetivo": "Use while e some até carga_meta5 >= 24.",
+            "titulo": "Contar frequência de cada item em tipos dentro de freq",
+            "objetivo": "Use freq = {} e no for t in tipos: faça freq[t] = freq.get(t, 0) + 1; exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Meta acumulada em while",
-                    "paragrafos": [
-                        "O laço while avança enquanto carga_meta5 não alcança o patamar mínimo.",
-                        "Confira a condição de parada para encerrar quando a meta for atingida.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie carga_meta5 = 0, use while e some até carga_meta5 >= 24.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão freq.get(t, 0) + 1 pega o valor atual de t (ou 0 se novo) e soma 1."]},
+                {"titulo": "História e contexto", "paragrafos": ["Conte quantas vezes cada letra aparece em tipos = [\"A\", \"B\", \"A\", \"C\", \"A\", \"B\"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["x", "y", "x"]\ncont = {}\nfor item in xs:\n    cont[item] = cont.get(item, 0) + 1\nprint(cont)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte freq percorrendo tipos e imprima freq com print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Meta", "carga_meta5 >= 24."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Frequências contabilizadas no dicionário! Energia atual: {energia}.",
+            "dicas": ["Use freq[t] = freq.get(t, 0) + 1 dentro do laço for t in tipos:."],
+        },
+        {
+            "titulo": "Exibir a frequência da chave 'A' após montar freq",
+            "objetivo": "Monte freq e exiba print(freq[\"A\"]).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Após preencher o dicionário de frequências, ler freq[\"A\"] recupera o total da chave \"A\"."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre quantas vezes \"A\" apareceu em tipos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["x", "y", "x"]\ncont = {}\nfor item in xs:\n    cont[item] = cont.get(item, 0) + 1\nprint(cont["x"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte freq e imprima freq[\"A\"] com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Meta em while concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com carga_meta5 = 0.",
-                "Use while carga_meta5 < 24: e dentro faça carga_meta5 += 4.",
-                "0 -> 4 -> 8 -> 12 -> 16 -> 20 -> 24.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Frequência da chave 'A' exibida! Energia atual: {energia}.",
+            "dicas": ["Monte freq e chame print(freq[\"A\"])."],
+        },
     ],
 }

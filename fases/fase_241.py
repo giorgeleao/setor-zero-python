@@ -1,71 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 241 — Cidade 05 | Conceito: somar sequência par com range() de 3 argumentos."""
-import ast
+"""Fase 241 — Substituir separadores em textos com str.replace()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo": "SET_05_ROTA_A"}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_range_3 = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "range"
-        and len(no.args) == 3
-        for no in ast.walk(arvore)
-    )
-    soma = env.get("soma_pares5")
-    if tem_for and tem_range_3 and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 18:
-        return None
-    if not (tem_for and tem_range_3):
-        return "Use for com range(inicio, fim, passo) de 3 argumentos para calcular soma_pares5."
-    return "Faça soma_pares5 chegar a pelo menos 18."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Substitua '_' por '-' em codigo com codigo.replace('_', '-') e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo": "SET_05_ROTA_A"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Normalize codigo para minúsculas e troque '_' por '-' em uma expressão e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 241,
-    "titulo": "Sequência Par em range()",
-    "conceito_logica": "Acumulação de sequência par com passo 2 em for e range()",
-    "boas_vindas_aria": "Na Fase 241 você percorre uma sequência par com range() de 3 argumentos e soma em soma_pares5.",
+    "titulo": "Troca de Separador",
+    "conceito_logica": "Padronizar identificadores textuais substituindo caracteres com .replace()",
+    "boas_vindas_aria": "Fase 241: .replace(antigo, novo) padroniza separadores sem alterar a string original.",
     "missoes": [
         {
-            "titulo": "Acumular soma_pares5 >= 18 com range() de 3 argumentos",
-            "objetivo": "Use for com range() de 3 argumentos e deixe soma_pares5 >= 18.",
+            "titulo": "Trocar '_' por '-' em codigo com codigo.replace('_', '-')",
+            "objetivo": "Use print(codigo.replace(\"_\", \"-\")) para exibir o código formatado.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Sequência par direta",
-                    "paragrafos": [
-                        "Começar em um número par (como 2) e usar passo 2 em range() visita apenas valores pares em ordem crescente.",
-                        "Somá-los acumula a progressão de forma direta.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_pares5 = 0, use for com range() de 3 argumentos e acumule >= 18.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método .replace(\"_\", \"-\") cria uma nova string trocando cada underline por hífen."]},
+                {"titulo": "História e contexto", "paragrafos": ["Padronize codigo = \"SET_05_ROTA_A\" trocando \"_\" por \"-\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tag = "MOD_01_OK"\nprint(tag.replace("_", "-"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba codigo.replace(\"_\", \"-\") usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Use for com range() de 3 argumentos."],
-                ["Meta", "soma_pares5 >= 18."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Separador substituído com .replace()! Energia atual: {energia}.",
+            "dicas": ["Escreva print(codigo.replace(\"_\", \"-\"))."],
+        },
+        {
+            "titulo": "Converter codigo para minúsculas e trocar '_' por '-'",
+            "objetivo": "Use print(codigo.lower().replace(\"_\", \"-\")) para exibir o identificador normalizado.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encadear .lower().replace(\"_\", \"-\") aplica ambas as transformações em sequência."]},
+                {"titulo": "História e contexto", "paragrafos": ["Gere a versão em minúsculas de codigo com \"_\" substituído por \"-\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tag = "MOD_01_OK"\nprint(tag.lower().replace("_", "-"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba codigo.lower().replace(\"_\", \"-\") usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Sequência par acumulada! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_pares5 = 0.",
-                "Use for n in range(2, 11, 2): e dentro faça soma_pares5 += n.",
-                "2 + 4 + 6 + 8 + 10 resulta em 30 (>= 18).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Identificador normalizado em minúsculas e com hífen! Energia atual: {energia}.",
+            "dicas": ["Escreva print(codigo.lower().replace(\"_\", \"-\"))."],
+        },
     ],
 }

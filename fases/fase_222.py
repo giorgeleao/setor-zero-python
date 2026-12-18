@@ -1,68 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 222 — Cidade 05 | Conceito: testar divisibilidade exata (% == 0) dentro de if."""
-import ast
+"""Fase 222 — Percorrer dicionários com .items() e calcular totais."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "unidades": {"Norte": 12, "Sul": 18, "Leste": 10},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_mod = any(
-        isinstance(no, ast.If)
-        and any(isinstance(m, ast.BinOp) and isinstance(m.op, ast.Mod) for m in ast.walk(no.test))
-        for no in ast.walk(arvore)
-    )
-    ok = env.get("divisivel_setor5")
-    if tem_if_mod and isinstance(ok, bool) and ok is True:
-        return None
-    if not tem_if_mod:
-        return "Use % na condição de um if para testar divisibilidade exata."
-    return "A variável divisivel_setor5 deve ser True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Percorra unidades.items() com for k, v in unidades.items(): e exiba cada par com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "unidades": {"Norte": 12, "Sul": 18, "Leste": 10},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a soma dos valores de unidades.items() com sum(v for _, v in unidades.items()) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 222,
-    "titulo": "Divisibilidade Exata no if",
-    "conceito_logica": "Teste de resto zero (% == 0) na condição de um if",
-    "boas_vindas_aria": "Na Fase 222 você usa % dentro de um if para confirmar divisibilidade exata na Cidade 05.",
+    "titulo": "Pares do Mapa",
+    "conceito_logica": "Iterar sobre chave e valor de dicionários com .items() e agregar valores",
+    "boas_vindas_aria": "Fase 222: .items() entrega chave e valor juntos, evitando buscas repetidas em d[chave].",
     "missoes": [
         {
-            "titulo": "Confirmar divisivel_setor5 = True com % no if",
-            "objetivo": "Use % na condição do if e deixe divisivel_setor5 = True.",
+            "titulo": "Percorrer unidades.items() e exibir cada chave e valor",
+            "objetivo": "Use for reg, qtd in unidades.items(): e exiba print(reg, qtd).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: % na condição do if",
-                    "paragrafos": [
-                        "Colocar % direto no teste de um if permite saber na hora se um número divide outro sem sobra.",
-                        "Quando o resto é 0, a divisão é exata.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use % na condição do if e defina divisivel_setor5 = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método .items() produz pares (chave, valor) que podem ser desempacotados diretamente no laço for."]},
+                {"titulo": "História e contexto", "paragrafos": ["Exiba cada região e sua quantidade a partir de unidades = {\"Norte\": 12, \"Sul\": 18, \"Leste\": 10}."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'mapa = {"A": 3, "B": 7}\nfor k, v in mapa.items():\n    print(k, v)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Percorra unidades.items() e imprima cada par com print()."]},
             ],
-            "regras_ast": [
-                ["Condição", "if deve usar %."],
-                ["Resultado", "divisivel_setor5 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pares de unidades exibidos com .items()! Energia atual: {energia}.",
+            "dicas": ["Use for reg, qtd in unidades.items(): e chame print(reg, qtd)."],
+        },
+        {
+            "titulo": "Somar valores via unidades.items()",
+            "objetivo": "Use print(sum(qtd for _, qtd in unidades.items())) para exibir o total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Extrair qtd em sum(qtd for _, qtd in unidades.items()) soma todos os valores do dicionário."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma total de unidades."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'mapa = {"A": 3, "B": 7}\nprint(sum(v for _, v in mapa.items()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(qtd for _, qtd in unidades.items()) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Divisibilidade exata confirmada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie ciclo = 15.",
-                "Use if ciclo % 5 == 0: divisivel_setor5 = True.",
-                "15 dividido por 5 deixa resto 0.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Total de unidades calculado! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(qtd for _, qtd in unidades.items()))."],
+        },
     ],
 }

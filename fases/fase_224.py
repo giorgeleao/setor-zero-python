@@ -1,69 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 224 — Cidade 05 | Conceito: laço while com decremento -= 3 até <= 3."""
-import ast
+"""Fase 224 — Formatar mensagens de status com f-strings dentro de funções."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "setor": "Setor 05", "carga": 85}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    tem_sub = any(
-        (isinstance(no, ast.AugAssign) and isinstance(no.op, ast.Sub))
-        or (isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub))
-        for no in ast.walk(arvore)
-    )
-    nivel = env.get("queda_setor5")
-    if tem_while and tem_sub and isinstance(nivel, (int, float)) and not isinstance(nivel, bool) and 0 <= nivel <= 3:
-        return None
-    if not (tem_while and tem_sub):
-        return "Use while com subtração (- ou -=) para reduzir queda_setor5."
-    return "Faça queda_setor5 terminar entre 0 e 3."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que retorne uma f-string com setor e carga, chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "setor": "Setor 05", "carga": 85}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que informe 'OK' ou 'BAIXA' se carga >= 70 e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 224,
-    "titulo": "Queda em Saltos de 3 com while",
-    "conceito_logica": "Decremento por salto fixo (-= 3) em repetição while até patamar baixo",
-    "boas_vindas_aria": "Na Fase 224 você reduz queda_setor5 de 3 em 3 dentro de um while até chegar a no máximo 3.",
+    "titulo": "Relatório Formatado",
+    "conceito_logica": "Combinar f-strings e lógica condicional dentro de funções de saída",
+    "boas_vindas_aria": "Fase 224: funções que montam mensagens com f-string mantêm o formato padronizado em todo o sistema.",
     "missoes": [
         {
-            "titulo": "Reduzir queda_setor5 até <= 3 com while",
-            "objetivo": "Use while e subtração para deixar queda_setor5 entre 0 e 3.",
+            "titulo": "Criar resumir_setor(nome, val) retornando f-string",
+            "objetivo": "Defina resumir_setor(nome, val) retornando f\"{nome}: {val}\", chame com setor e carga e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Decremento escalonado",
-                    "paragrafos": [
-                        "Subtrair 3 a cada volta faz o valor cair rapidamente até o patamar desejado.",
-                        "Confira a condição do while para parar entre 0 e 3.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie queda_setor5 = 15, use while com subtração e termine entre 0 e 3.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Retornar uma f-string dentro de uma função formata variáveis diretamente no texto."]},
+                {"titulo": "História e contexto", "paragrafos": ["Monte o resumo de setor = \"Setor 05\" com carga = 85."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def rotulo(cod, n):\n    return f"{cod}={n}"\n\nprint(rotulo("R1", 42))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina resumir_setor(nome, val), chame com setor e carga e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use while e subtração."],
-                ["Resultado", "queda_setor5 entre 0 e 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Resumo com f-string gerado! Energia atual: {energia}.",
+            "dicas": ["Retorne f\"{nome}: {val}\" e chame print(resumir_setor(setor, carga))."],
+        },
+        {
+            "titulo": "Retornar status 'OK' ou 'BAIXA' conforme carga >= 70",
+            "objetivo": "Defina status_carga(val) retornando \"OK\" if val >= 70 else \"BAIXA\", chame com carga e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Uma expressão condicional no return escolhe o rótulo de estado de forma compacta."]},
+                {"titulo": "História e contexto", "paragrafos": ["Classifique carga = 85 como \"OK\" se >= 70 ou \"BAIXA\" caso contrário."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def estado(x):\n    return "ALTO" if x >= 50 else "NORMAL"\n\nprint(estado(65))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina status_carga(val), chame com carga e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Queda em saltos de 3 concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com queda_setor5 = 15.",
-                "Use while queda_setor5 > 3: e dentro faça queda_setor5 -= 3.",
-                "15 -> 12 -> 9 -> 6 -> 3.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Status de carga classificado! Energia atual: {energia}.",
+            "dicas": ["Retorne \"OK\" if val >= 70 else \"BAIXA\" e chame print(status_carga(carga))."],
+        },
     ],
 }

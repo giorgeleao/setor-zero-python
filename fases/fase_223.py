@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 223 — Cidade 05 | Conceito: acumular quadrado de cada passo em laço for."""
-import ast
+"""Fase 223 — Gerar sequências com passo usando range(inicio, fim, passo)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "inicio": 10, "fim": 35, "passo": 5}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_pow = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Pow) for no in ast.walk(arvore))
-    soma = env.get("soma_quadrados5")
-    if tem_for and tem_pow and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 14:
-        return None
-    if not (tem_for and tem_pow):
-        return "Use for e potência (**) para somar os quadrados em soma_quadrados5."
-    return "Faça soma_quadrados5 chegar a pelo menos 14."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie list(range(inicio, fim, passo)) e exiba a lista com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "inicio": 10, "fim": 35, "passo": 5}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a soma da sequência sum(range(inicio, fim, passo)) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 223,
-    "titulo": "Soma de Quadrados em for",
-    "conceito_logica": "Elevar cada item ao quadrado (**) e acumular em repetição for",
-    "boas_vindas_aria": "Na Fase 223 você eleva cada valor ao quadrado com ** dentro de um for e soma em soma_quadrados5.",
+    "titulo": "Passo de Varredura",
+    "conceito_logica": "Gerar progressões aritméticas com range(inicio, fim, passo)",
+    "boas_vindas_aria": "Fase 223: o terceiro argumento de range() define o salto entre cada número gerado.",
     "missoes": [
         {
-            "titulo": "Acumular soma_quadrados5 >= 14 com for e **",
-            "objetivo": "Use for e ** para acumular soma_quadrados5 >= 14.",
+            "titulo": "Gerar lista com list(range(inicio, fim, passo))",
+            "objetivo": "Use print(list(range(inicio, fim, passo))) para exibir os valores.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Potência dentro do laço",
-                    "paragrafos": [
-                        "Combinar ** com um acumulador dentro de for soma potências de cada passo (como 1**2 + 2**2 + 3**2).",
-                        "Confira o valor final para garantir que fique >= 14.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_quadrados5 = 0, use for e ** e termine com soma_quadrados5 >= 14.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com range(inicio, fim, passo), cada termo avança de acordo com passo até antes de fim."]},
+                {"titulo": "História e contexto", "paragrafos": ["Gere a sequência de inicio = 10 até antes de fim = 35 avançando de passo = 5."]},
+                {"titulo": "Exemplo neutro", "exemplo": "print(list(range(2, 10, 2)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba list(range(inicio, fim, passo)) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e **."],
-                ["Meta", "soma_quadrados5 >= 14."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Sequência com passo gerada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(list(range(inicio, fim, passo)))."],
+        },
+        {
+            "titulo": "Somar valores de range(inicio, fim, passo) com sum()",
+            "objetivo": "Use print(sum(range(inicio, fim, passo))) para exibir a soma.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar range(inicio, fim, passo) diretamente para sum() soma os termos sem precisar criar lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma da sequência gerada por inicio, fim e passo."]},
+                {"titulo": "Exemplo neutro", "exemplo": "print(sum(range(2, 10, 2)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(range(inicio, fim, passo)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma de quadrados concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_quadrados5 = 0.",
-                "Use for i in range(1, 4): e dentro faça soma_quadrados5 += i ** 2.",
-                "1 + 4 + 9 resulta em 14 (>= 14).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma da progressão calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(range(inicio, fim, passo)))."],
+        },
     ],
 }

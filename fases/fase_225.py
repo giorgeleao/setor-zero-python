@@ -1,69 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 225 — Cidade 05 | Conceito: comparação encadeada de intervalo dentro de if."""
-import ast
+"""Fase 225 — Remover duplicatas preservando a ordem com dict.fromkeys()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": ["R1", "R2", "R1", "R3", "R2"],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_encadeado = any(
-        isinstance(no, ast.If)
-        and isinstance(no.test, ast.Compare)
-        and len(no.test.ops) >= 2
-        for no in ast.walk(arvore)
-    )
-    ok = env.get("intervalo_valido5")
-    if tem_if_encadeado and isinstance(ok, bool) and ok is True:
-        return None
-    if not tem_if_encadeado:
-        return "Use uma comparação encadeada no if (ex.: if 10 <= pulso <= 30:)."
-    return "A variável intervalo_valido5 deve ser True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba list(dict.fromkeys(rotas)) com print() para remover duplicatas mantendo a ordem."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": ["R1", "R2", "R1", "R3", "R2"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba len(list(dict.fromkeys(rotas))) com print() para mostrar quantas rotas únicas existem."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 225,
-    "titulo": "Comparação Encadeada no if",
-    "conceito_logica": "Expressão comparativa encadeada (a <= x <= b) em condicional if",
-    "boas_vindas_aria": "Na Fase 225 você usa uma comparação encadeada no if para checar se um valor está entre dois limites.",
+    "titulo": "Ordem Sem Repetição",
+    "conceito_logica": "Eliminar itens repetidos preservando a ordem original com dict.fromkeys()",
+    "boas_vindas_aria": "Fase 225: dict.fromkeys(lista) mantém apenas a primeira ocorrência de cada item na ordem em que apareceu.",
     "missoes": [
         {
-            "titulo": "Validar intervalo_valido5 = True com comparação encadeada",
-            "objetivo": "Use comparação encadeada no if e deixe intervalo_valido5 = True.",
+            "titulo": "Remover duplicatas de rotas mantendo ordem com dict.fromkeys()",
+            "objetivo": "Use print(list(dict.fromkeys(rotas))) para exibir as rotas únicas em ordem.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Comparação encadeada",
-                    "paragrafos": [
-                        "Em Python você pode escrever 10 <= x <= 30 diretamente em uma única expressão comparativa.",
-                        "Ela confere se x está ao mesmo tempo acima ou igual a 10 e abaixo ou igual a 30.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina uma variável dentro do intervalo, use comparação encadeada no if e deixe intervalo_valido5 = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Como chaves de dicionário não repetem e preservam a ordem de inserção, list(dict.fromkeys(rotas)) limpa duplicatas sem embaralhar."]},
+                {"titulo": "História e contexto", "paragrafos": ["Remova duplicatas de rotas = [\"R1\", \"R2\", \"R1\", \"R3\", \"R2\"] preservando a ordem."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["a", "b", "a", "c"]\nprint(list(dict.fromkeys(xs)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba list(dict.fromkeys(rotas)) usando print()."]},
             ],
-            "regras_ast": [
-                ["Condição", "if deve ter comparação encadeada (2 ou mais operadores)."],
-                ["Resultado", "intervalo_valido5 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Duplicatas removidas mantendo a ordem! Energia atual: {energia}.",
+            "dicas": ["Escreva print(list(dict.fromkeys(rotas)))."],
+        },
+        {
+            "titulo": "Contar quantas rotas únicas existem em rotas",
+            "objetivo": "Use print(len(list(dict.fromkeys(rotas)))) para exibir a quantidade.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar len() sobre a lista sem duplicatas informa quantos elementos distintos existem."]},
+                {"titulo": "História e contexto", "paragrafos": ["Informe quantas rotas distintas existem em rotas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["a", "b", "a", "c"]\nprint(len(list(dict.fromkeys(xs))))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba len(list(dict.fromkeys(rotas))) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Intervalo encadeado validado! Energia atual: {energia}.",
-            "dicas": [
-                "Crie pulso = 20.",
-                "Use if 10 <= pulso <= 30: intervalo_valido5 = True.",
-                "20 está entre 10 e 30.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Quantidade de rotas únicas exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(len(list(dict.fromkeys(rotas))))."],
+        },
     ],
 }

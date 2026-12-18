@@ -1,71 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 238 — Cidade 05 | Conceito: somar sequência ímpar com range() de 3 argumentos."""
-import ast
+"""Fase 238 — Formatar itens numerados com enumerate() e f-strings."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "etapas": ["Coletar", "Validar", "Enviar"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_range_3 = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "range"
-        and len(no.args) == 3
-        for no in ast.walk(arvore)
-    )
-    soma = env.get("soma_impares5")
-    if tem_for and tem_range_3 and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 15:
-        return None
-    if not (tem_for and tem_range_3):
-        return "Use for com range(inicio, fim, passo) de 3 argumentos para calcular soma_impares5."
-    return "Faça soma_impares5 chegar a pelo menos 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie [f'{i}. {e}' for i, e in enumerate(etapas, start=1)] e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "etapas": ["Coletar", "Validar", "Enviar"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Una os itens numerados com ' | ' usando ' | '.join(...) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 238,
-    "titulo": "Ímpares em Sequência com range()",
-    "conceito_logica": "Acumular sequência ímpar usando passo 2 em for e range()",
-    "boas_vindas_aria": "Na Fase 238 você percorre uma sequência ímpar com range() de 3 argumentos e soma em soma_impares5.",
+    "titulo": "Etapas Numeradas",
+    "conceito_logica": "Combinar enumerate(..., start=1) com f-strings e join() para formatar sequências",
+    "boas_vindas_aria": "Fase 238: numerar etapas com enumerate(..., start=1) cria uma sequência legível para exibição.",
     "missoes": [
         {
-            "titulo": "Acumular soma_impares5 >= 15 com range() de 3 argumentos",
-            "objetivo": "Use for com range() de 3 argumentos e deixe soma_impares5 >= 15.",
+            "titulo": "Formatar etapas como '1. Coletar' com enumerate(etapas, start=1)",
+            "objetivo": "Use print([f\"{i}. {e}\" for i, e in enumerate(etapas, start=1)]) para exibir a lista.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Sequência ímpar com passo 2",
-                    "paragrafos": [
-                        "Começando em um número ímpar (como 1) e usando passo 2 em range(), cada volta visita o próximo ímpar.",
-                        "Somá-los acumula a progressão de forma direta.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_impares5 = 0, use for com range() de 3 argumentos e acumule >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar f\"{i}. {e}\" dentro da compreensão com enumerate(etapas, start=1) numera cada etapa a partir de 1."]},
+                {"titulo": "História e contexto", "paragrafos": ["Formate etapas = [\"Coletar\", \"Validar\", \"Enviar\"] com numeração iniciando em 1."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["Ler", "Gravar"]\nprint([f"{n}. {item}" for n, item in enumerate(xs, start=1)])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [f\"{i}. {e}\" for i, e in enumerate(etapas, start=1)] usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Use for com range() de 3 argumentos."],
-                ["Meta", "soma_impares5 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Etapas numeradas formatadas! Energia atual: {energia}.",
+            "dicas": ["Escreva print([f\"{i}. {e}\" for i, e in enumerate(etapas, start=1)])."],
+        },
+        {
+            "titulo": "Unir etapas numeradas com ' | ' usando .join()",
+            "objetivo": "Use print(\" | \".join(f\"{i}. {e}\" for i, e in enumerate(etapas, start=1))) para exibir a linha.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar a expressão geradora diretamente para \" | \".join(...) une as etapas formatadas em uma única linha."]},
+                {"titulo": "História e contexto", "paragrafos": ["Junte as etapas numeradas separando cada uma por \" | \"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["Ler", "Gravar"]\nprint(" | ".join(f"{n}. {item}" for n, item in enumerate(xs, start=1)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba \" | \".join(f\"{i}. {e}\" for i, e in enumerate(etapas, start=1)) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Sequência ímpar acumulada! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_impares5 = 0.",
-                "Use for n in range(1, 10, 2): e dentro faça soma_impares5 += n.",
-                "1 + 3 + 5 + 7 + 9 resulta em 25 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Linha de etapas unida com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print(\" | \".join(f\"{i}. {e}\" for i, e in enumerate(etapas, start=1)))."],
+        },
     ],
 }

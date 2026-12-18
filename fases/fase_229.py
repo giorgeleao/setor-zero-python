@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 229 — Cidade 05 | Conceito: divisão inteira composta com //=."""
-import ast
+"""Fase 229 — Calcular acréscimos e descontos percentuais via função."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "valor": 200, "pct": 15}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_aug_floordiv = any(
-        isinstance(no, ast.AugAssign)
-        and isinstance(no.op, ast.FloorDiv)
-        and isinstance(no.target, ast.Name)
-        and no.target.id == "partes_setor5"
-        for no in ast.walk(arvore)
-    )
-    val = env.get("partes_setor5")
-    if tem_aug_floordiv and isinstance(val, int) and not isinstance(val, bool) and val >= 6:
-        return None
-    if not tem_aug_floordiv:
-        return "Atualize partes_setor5 usando //= após criá-la."
-    return "Após usar //=, a variável partes_setor5 deve ser inteira e >= 6."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que calcule valor + (valor * pct / 100), chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "valor": 200, "pct": 15}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que calcule valor - (valor * pct / 100), chame e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 229,
-    "titulo": "Divisão Inteira Composta com //=",
-    "conceito_logica": "Atualização de variável por divisão inteira direta (//=)",
-    "boas_vindas_aria": "Na Fase 229 você usa //= para reduzir partes_setor5 por divisão inteira mantendo valor >= 6.",
+    "titulo": "Ajuste Percentual",
+    "conceito_logica": "Calcular acréscimo e desconto percentuais encapsulados em funções",
+    "boas_vindas_aria": "Fase 229: isolar o cálculo percentual em funções evita errar parênteses e divisões por 100.",
     "missoes": [
         {
-            "titulo": "Atualizar partes_setor5 com //= até >= 6",
-            "objetivo": "Crie partes_setor5, use //= e deixe o valor inteiro >= 6.",
+            "titulo": "Calcular acréscimo percentual valor + (valor * pct / 100) em função",
+            "objetivo": "Defina acrescer(v, p) retornando v + (v * p / 100), chame com valor e pct e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Operador //=",
-                    "paragrafos": [
-                        "Escrever partes_setor5 //= 2 divide partes_setor5 por 2 descartando decimais e guarda o resultado na própria variável.",
-                        "É a forma direta de escrever partes_setor5 = partes_setor5 // 2.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina partes_setor5 inicialmente, aplique //= e termine com valor inteiro >= 6.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A parcela v * p / 100 representa p por cento de v; somá-la a v aplica o acréscimo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique pct = 15% de acréscimo sobre valor = 200 usando função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def mais_pct(x, perc):\n    return x + (x * perc / 100)\n\nprint(mais_pct(100, 10))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina acrescer(v, p), chame com valor e pct e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Use partes_setor5 //= valor."],
-                ["Resultado", "partes_setor5 inteiro >= 6."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Acréscimo percentual calculado! Energia atual: {energia}.",
+            "dicas": ["Retorne v + (v * p / 100) e chame print(acrescer(valor, pct))."],
+        },
+        {
+            "titulo": "Calcular desconto percentual valor - (valor * pct / 100) em função",
+            "objetivo": "Defina descontar(v, p) retornando v - (v * p / 100), chame com valor e pct e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Subtrair v * p / 100 de v aplica o desconto percentual solicitado."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique pct = 15% de desconto sobre valor = 200 usando função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def menos_pct(x, perc):\n    return x - (x * perc / 100)\n\nprint(menos_pct(100, 10))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina descontar(v, p), chame com valor e pct e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Divisão inteira composta aplicada! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com partes_setor5 = 17.",
-                "Use partes_setor5 //= 2.",
-                "17 // 2 resulta em 8 (>= 6).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Desconto percentual calculado! Energia atual: {energia}.",
+            "dicas": ["Retorne v - (v * p / 100) e chame print(descontar(valor, pct))."],
+        },
     ],
 }
