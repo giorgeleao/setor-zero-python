@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 254 — Cidade 06 | Conceito: expressão lógica com and e or na Cidade 06."""
-import ast
+"""Fase 254 — Reverter sequências com [::-1] e list(reversed())."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "fila": ["A", "B", "C", "D"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    ops = {type(no.op) for no in ast.walk(arvore) if isinstance(no, ast.BoolOp)}
-    tem_and_or = (ast.And in ops) and (ast.Or in ops)
-    ok = env.get("via_segura6")
-    if tem_and_or and isinstance(ok, bool) and ok is True:
-        return None
-    if not tem_and_or:
-        return "Combine and e or na mesma expressão para definir via_segura6."
-    return "A variável via_segura6 deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba fila[::-1] com print() para inverter a ordem da fila."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "fila": ["A", "B", "C", "D"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba list(reversed(fila)) com print() para confirmar a reversão."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 254,
-    "titulo": "Via Segura com and e or",
-    "conceito_logica": "Expressão booleana combinando and e or na Cidade 06",
-    "boas_vindas_aria": "Na Fase 254 você combina and e or para validar via_segura6 na Cidade 06.",
+    "titulo": "Ordem Invertida",
+    "conceito_logica": "Inverter listas sem mutação usando fatiamento [::-1] e reversed()",
+    "boas_vindas_aria": "Fase 254: [::-1] e reversed() devolvem a sequência de trás para frente sem alterar fila.",
     "missoes": [
         {
-            "titulo": "Definir via_segura6 = True com and e or",
-            "objetivo": "Use and e or no código e deixe via_segura6 = True.",
+            "titulo": "Inverter fila com fatiamento fila[::-1]",
+            "objetivo": "Use print(fila[::-1]) para exibir a fila invertida.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: and + or no Setor 6",
-                    "paragrafos": [
-                        "Combinar and e or permite modelar condições conjuntas junto de rotas alternativas.",
-                        "Use parênteses para deixar a prioridade clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use and e or para obter via_segura6 = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O passo -1 em fila[::-1] percorre a lista do último elemento até o primeiro."]},
+                {"titulo": "História e contexto", "paragrafos": ["Exiba fila = [\"A\", \"B\", \"C\", \"D\"] em ordem inversa."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = [1, 2, 3]\nprint(xs[::-1])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba fila[::-1] usando print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use and e or."],
-                ["Resultado", "via_segura6 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Fila invertida com [::-1]! Energia atual: {energia}.",
+            "dicas": ["Escreva print(fila[::-1])."],
+        },
+        {
+            "titulo": "Reverter fila com list(reversed(fila))",
+            "objetivo": "Use print(list(reversed(fila))) para exibir a fila invertida.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A função embutida reversed() cria um iterador reverso; list() materializa a lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confirme a reversão de fila usando reversed()."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = [1, 2, 3]\nprint(list(reversed(xs)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba list(reversed(fila)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Via segura validada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie a = True, b = True e c = False.",
-                "Escreva via_segura6 = (a and b) or c.",
-                "(True and True) or False resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Fila revertida com reversed()! Energia atual: {energia}.",
+            "dicas": ["Escreva print(list(reversed(fila)))."],
+        },
     ],
 }

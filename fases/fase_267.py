@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 267 — Cidade 06 | Conceito: função com return combinando subtração e soma."""
-import ast
+"""Fase 267 — Calcular mínimo e máximo apenas sobre valores filtrados."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "amostras": [0, 45, 0, 80, 30]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(s, ast.BinOp) and isinstance(s.op, ast.Sub) for s in ast.walk(no))
-        and any(isinstance(a, ast.BinOp) and isinstance(a.op, ast.Add) for a in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 20:
-        return None
-    if not tem_func_ret:
-        return "Crie uma função com def que combine - e + e devolva com return."
-    return "Chame a função para que resultado seja >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre [a for a in amostras if a > 0] e exiba min(validas) com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "amostras": [0, 45, 0, 80, 30]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre [a for a in amostras if a > 0] e exiba max(validas) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 267,
-    "titulo": "Função com Subtração e Soma no Setor 6",
-    "conceito_logica": "Função com def e return combinando subtração e adição",
-    "boas_vindas_aria": "Na Fase 267 você cria uma função que combina subtração e soma e devolve com return.",
+    "titulo": "Extremos Válidos",
+    "conceito_logica": "Descartar zeros com filtro antes de calcular min() e max()",
+    "boas_vindas_aria": "Fase 267: remover leituras zeradas antes de chamar min() evita distorcer o piso.",
     "missoes": [
         {
-            "titulo": "Criar função com -, + e return >= 20",
-            "objetivo": "Defina função com -, + e return (>= 20) e chame a função.",
+            "titulo": "Encontrar o menor valor positivo (a > 0) em amostras",
+            "objetivo": "Monte validas = [a for a in amostras if a > 0] e exiba print(min(validas)).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: - e + dentro de def no Setor 6",
-                    "paragrafos": [
-                        "Encapsular subtração e soma dentro de def permite aplicar um desconto e um reforço em uma única etapa.",
-                        "Chame a função para obter o retorno em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def usando - e +, retorne valor >= 20 e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Filtrar a > 0 remove zeros antes de chamar min(), revelando o menor valor válido."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra o menor valor positivo em amostras = [0, 45, 0, 80, 30]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [0, 12, 0, 25]\noks = [x for x in xs if x > 0]\nprint(min(oks))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte validas com a > 0 e imprima min(validas) com print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter -, + e return."],
-                ["Resultado", "Chame a função para resultado >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Menor valor positivo encontrado! Energia atual: {energia}.",
+            "dicas": ["Faça validas = [a for a in amostras if a > 0] e chame print(min(validas))."],
+        },
+        {
+            "titulo": "Encontrar o maior valor positivo (a > 0) em amostras",
+            "objetivo": "Monte validas = [a for a in amostras if a > 0] e exiba print(max(validas)).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar max(validas) sobre a lista filtrada retorna o pico entre os valores positivos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra o maior valor positivo em amostras."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [0, 12, 0, 25]\noks = [x for x in xs if x > 0]\nprint(max(oks))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Monte validas com a > 0 e imprima max(validas) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função com subtração e soma executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def calcular_setor6(): return 35 - 12 + 4.",
-                "Fora da função, chame calcular_setor6().",
-                "35 - 12 + 4 devolve 27 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Maior valor positivo encontrado! Energia atual: {energia}.",
+            "dicas": ["Faça validas = [a for a in amostras if a > 0] e chame print(max(validas))."],
+        },
     ],
 }

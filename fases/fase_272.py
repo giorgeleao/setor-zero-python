@@ -1,69 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 272 — Cidade 06 | Conceito: resto com % dentro de if/else."""
-import ast
+"""Fase 272 — Identificar elementos exclusivos com diferença de conjuntos (-)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "esperados": {"A", "B", "C", "D"},
+        "recebidos": {"A", "C"},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else_mod = any(
-        isinstance(no, ast.If)
-        and len(no.orelse) > 0
-        and any(isinstance(m, ast.BinOp) and isinstance(m.op, ast.Mod) for m in ast.walk(no.test))
-        for no in ast.walk(arvore)
-    )
-    paridade = env.get("paridade_setor6")
-    if tem_if_else_mod and isinstance(paridade, str) and len(paridade.strip()) > 0:
-        return None
-    if not tem_if_else_mod:
-        return "Use if e else com % na condição para definir paridade_setor6."
-    return "Defina paridade_setor6 como um texto não vazio."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba sorted(esperados - recebidos) com print() para mostrar os itens pendentes."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "esperados": {"A", "B", "C", "D"},
+        "recebidos": {"A", "C"},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba len(esperados - recebidos) com print() para mostrar quantos itens faltam."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 272,
-    "titulo": "Teste de Resto (%) em if / else",
-    "conceito_logica": "Classificação textual com operador % na condição de if / else",
-    "boas_vindas_aria": "Na Fase 272 você usa % dentro da condição de if / else para definir paridade_setor6.",
+    "titulo": "Pendências por Diferença",
+    "conceito_logica": "Detectar itens ausentes usando diferença de conjuntos (esperados - recebidos)",
+    "boas_vindas_aria": "Fase 272: esperados - recebidos revela exatamente o que ainda não chegou.",
     "missoes": [
         {
-            "titulo": "Definir paridade_setor6 com if/else usando %",
-            "objetivo": "Use if e else com % para definir paridade_setor6 como texto.",
+            "titulo": "Listar itens pendentes com sorted(esperados - recebidos)",
+            "objetivo": "Use print(sorted(esperados - recebidos)) para exibir os itens que faltam.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: % direto no teste de if / else",
-                    "paragrafos": [
-                        "Testar n % 2 == 0 na condição do if permite escolher um texto para pares e outro no else para ímpares.",
-                        "Confira se paridade_setor6 recebe um texto não vazio.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use if e else com % e defina paridade_setor6 (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A diferença esperados - recebidos retorna os elementos de esperados que não estão em recebidos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Compare esperados = {\"A\", \"B\", \"C\", \"D\"} com recebidos = {\"A\", \"C\"}."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'exp = {"X", "Y", "Z"}\nrec = {"X"}\nprint(sorted(exp - rec))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(esperados - recebidos) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else com % na condição."],
-                ["Variável", "paridade_setor6 deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Itens pendentes listados! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(esperados - recebidos))."],
+        },
+        {
+            "titulo": "Contar quantos itens faltam com len(esperados - recebidos)",
+            "objetivo": "Use print(len(esperados - recebidos)) para exibir a quantidade de pendências.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar len() sobre esperados - recebidos informa o número exato de pendências."]},
+                {"titulo": "História e contexto", "paragrafos": ["Informe quantos itens ainda não foram recebidos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'exp = {"X", "Y", "Z"}\nrec = {"X"}\nprint(len(exp - rec))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba len(esperados - recebidos) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Teste de resto em if/else concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Crie pulso = 12.",
-                'Use if pulso % 2 == 0: paridade_setor6 = "par" else: paridade_setor6 = "impar".',
-                "12 % 2 é 0, então fica 'par'.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Quantidade de pendências exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(len(esperados - recebidos))."],
+        },
     ],
 }

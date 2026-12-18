@@ -1,65 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 253 — Cidade 06 | Conceito: multiplicação e divisão combinadas na Cidade 06."""
-import ast
+"""Fase 253 — Filtrar pares chave:valor com dict comprehension."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "sensores": {"S1": 40, "S2": 85, "S3": 92, "S4": 50},
+        "limite": 80,
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    tem_div = any(isinstance(no, ast.BinOp) and isinstance(no.op, (ast.Div, ast.FloorDiv)) for no in ast.walk(arvore))
-    escala = env.get("escala_setor6")
-    if tem_mult and tem_div and isinstance(escala, (int, float)) and not isinstance(escala, bool) and escala >= 15:
-        return None
-    if not (tem_mult and tem_div):
-        return "Use multiplicação (*) e divisão (/ ou //) para calcular escala_setor6."
-    return "A variável escala_setor6 deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie {k: v for k, v in sensores.items() if v >= limite} e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "sensores": {"S1": 40, "S2": 85, "S3": 92, "S4": 50},
+        "limite": 80,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba as chaves filtradas list(k for k, v in sensores.items() if v >= limite) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 253,
-    "titulo": "Ajuste de Escala na Cidade 06",
-    "conceito_logica": "Combinação de multiplicação e divisão para ajustar escala",
-    "boas_vindas_aria": "Na Fase 253 você ajusta escala_setor6 combinando multiplicação e divisão.",
+    "titulo": "Mapa Filtrado",
+    "conceito_logica": "Selecionar subconjuntos de dicionários usando dict comprehension com if",
+    "boas_vindas_aria": "Fase 253: dict comprehension com if cria um novo mapa contendo apenas os sensores em alerta.",
     "missoes": [
         {
-            "titulo": "Calcular escala_setor6 >= 15",
-            "objetivo": "Use * e / (ou //) para obter escala_setor6 >= 15.",
+            "titulo": "Criar dicionário com sensores >= limite (80)",
+            "objetivo": "Use print({k: v for k, v in sensores.items() if v >= limite}) para exibir o mapa.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Escala no Setor 6",
-                    "paragrafos": [
-                        "Multiplicar e dividir na mesma expressão ajuda a converter unidades ou ajustar faixas de leitura.",
-                        "Verifique se o resultado final fica >= 15.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule escala_setor6 usando * e divisão e deixe o valor >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A sintaxe {k: v for k, v in sensores.items() if v >= limite} monta um dicionário só com as entradas que passam no teste."]},
+                {"titulo": "História e contexto", "paragrafos": ["Filtre em sensores os itens com leitura maior ou igual a limite = 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"a": 10, "b": 30, "c": 5}\nprint({k: v for k, v in d.items() if v >= 20})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba {k: v for k, v in sensores.items() if v >= limite} usando print()."]},
             ],
-            "regras_ast": [
-                ["Operações", "Use * e / (ou //)."],
-                ["Resultado", "escala_setor6 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa filtrado criado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print({k: v for k, v in sensores.items() if v >= limite})."],
+        },
+        {
+            "titulo": "Listar chaves de sensores com valor >= limite (80)",
+            "objetivo": "Use print([k for k, v in sensores.items() if v >= limite]) para exibir as chaves.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Colocar apenas k na compreensão de lista extrai somente os identificadores que atenderam ao filtro."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre os nomes dos sensores com leitura >= 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"a": 10, "b": 30, "c": 5}\nprint([k for k, v in d.items() if v >= 20])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [k for k, v in sensores.items() if v >= limite] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Escala da Cidade 06 ajustada! Energia atual: {energia}.",
-            "dicas": [
-                "Experimente escala_setor6 = (30 * 4) / 5.",
-                "30 * 4 = 120 e 120 / 5 = 24 (>= 15).",
-                "Confira o nome da variável: escala_setor6.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Chaves dos sensores em alerta exibidas! Energia atual: {energia}.",
+            "dicas": ["Escreva print([k for k, v in sensores.items() if v >= limite])."],
+        },
     ],
 }

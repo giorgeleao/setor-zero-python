@@ -1,69 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 276 — Cidade 06 | Conceito: subtração entre duas expressões na Cidade 06."""
-import ast
+"""Fase 276 — Agrupar ou acumular pares em dicionário por meio de função."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "lancamentos": [("A", 10), ("B", 20), ("A", 15)],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_sub_expr = any(
-        isinstance(no, ast.BinOp)
-        and isinstance(no.op, ast.Sub)
-        and (isinstance(no.left, ast.BinOp) or isinstance(no.right, ast.BinOp))
-        for no in ast.walk(arvore)
-    )
-    dif = env.get("variacao_expr6")
-    if tem_sub_expr and isinstance(dif, (int, float)) and not isinstance(dif, bool) and dif >= 14:
-        return None
-    if not tem_sub_expr:
-        return "Subtraia (-) duas expressões aritméticas para calcular variacao_expr6."
-    return "A variável variacao_expr6 deve ser >= 14."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina somar_por_chave(pares) acumulando em dict com .get(k, 0) + v, chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "lancamentos": [("A", 10), ("B", 20), ("A", 15)],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use somar_por_chave(lancamentos)['A'] e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 276,
-    "titulo": "Diferença Entre Expressões no Setor 6",
-    "conceito_logica": "Subtrair o resultado de duas expressões aritméticas na Cidade 06",
-    "boas_vindas_aria": "Na Fase 276 você calcula variacao_expr6 subtraindo duas expressões aritméticas.",
+    "titulo": "Agregador por Chave",
+    "conceito_logica": "Consolidar pares (chave, valor) em totais por chave dentro de função",
+    "boas_vindas_aria": "Fase 276: somar_por_chave() junta múltiplos lançamentos da mesma chave em um único mapa.",
     "missoes": [
         {
-            "titulo": "Calcular variacao_expr6 >= 14",
-            "objetivo": "Subtraia duas expressões e deixe variacao_expr6 >= 14.",
+            "titulo": "Criar somar_por_chave(pares) e aplicar em lancamentos",
+            "objetivo": "Defina somar_por_chave(pares) acumulando d[k] = d.get(k, 0) + v e retornando d; chame com lancamentos e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Subtração de expressões no Setor 6",
-                    "paragrafos": [
-                        "Subtrair o resultado de uma conta do resultado de outra ajuda a comparar cenários compostos.",
-                        "Use parênteses para deixar cada parcela bem clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Calcule variacao_expr6 subtraindo duas expressões com resultado >= 14.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Acumular d[k] = d.get(k, 0) + v para cada (k, v) em pares soma valores repetidos sob a mesma chave."]},
+                {"titulo": "História e contexto", "paragrafos": ["Consolide lancamentos = [(\"A\", 10), (\"B\", 20), (\"A\", 15)] por chave."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def agrupar(ps):\n    d = {}\n    for k, v in ps:\n        d[k] = d.get(k, 0) + v\n    return d\n\nprint(agrupar([("X", 2), ("X", 3)]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina somar_por_chave(pares), chame com lancamentos e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Expressão", "Subtraia (-) duas expressões aritméticas."],
-                ["Resultado", "variacao_expr6 >= 14."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Totais por chave consolidados! Energia atual: {energia}.",
+            "dicas": ["Use d = {}, for k, v in pares: d[k] = d.get(k, 0) + v, return d."],
+        },
+        {
+            "titulo": "Consultar o total da chave 'A' em somar_por_chave(lancamentos)",
+            "objetivo": "Use print(somar_por_chave(lancamentos)[\"A\"]) para exibir o total de 'A'.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Indexar [\"A\"] diretamente sobre o retorno da função consulta o total acumulado da chave."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre o total consolidado para \"A\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def agrupar(ps):\n    d = {}\n    for k, v in ps:\n        d[k] = d.get(k, 0) + v\n    return d\n\nprint(agrupar([("X", 2), ("X", 3)])["X"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba somar_por_chave(lancamentos)[\"A\"] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Diferença entre expressões calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Experimente variacao_expr6 = (8 * 4) - (3 * 2).",
-                "32 - 6 resulta em 26 (>= 14).",
-                "Confira o nome da variável: variacao_expr6.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Total da chave 'A' exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(somar_por_chave(lancamentos)[\"A\"])."],
+        },
     ],
 }

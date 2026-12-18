@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 268 — Cidade 06 | Conceito: contar múltiplos de 3 com % 3 == 0 em laço for."""
-import ast
+"""Fase 268 — Calcular totais acumulados com laço for dentro de função."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "passos": [10, 20, 30]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    qtd = env.get("qtd_mult3_6")
-    if tem_for and tem_mod and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 2:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para contar múltiplos de 3 em qtd_mult3_6."
-    return "A variável qtd_mult3_6 deve ser inteira e >= 2."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina acumular(xs) usando variável acc e for, retorne acc, chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "passos": [10, 20, 30], "bonus": 5}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina acumular_bonus(xs, extra) somando (x + extra) em acc, chame e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 268,
-    "titulo": "Contador de Múltiplos de 3 no Setor 6",
-    "conceito_logica": "Detecção de múltiplos de 3 (% 3 == 0) dentro de laço for",
-    "boas_vindas_aria": "Na Fase 268 você usa for e % para contar quantos múltiplos de 3 aparecem na faixa.",
+    "titulo": "Acumulador em Função",
+    "conceito_logica": "Implementar soma iterativa com variável acumuladora dentro de def",
+    "boas_vindas_aria": "Fase 268: acumuladores dentro de funções permitem somar com regras extras a cada passo.",
     "missoes": [
         {
-            "titulo": "Contar qtd_mult3_6 >= 2 com for e %",
-            "objetivo": "Use for e % para contar pelo menos 2 múltiplos de 3 em qtd_mult3_6.",
+            "titulo": "Criar acumular(xs) com laço for e variável acc",
+            "objetivo": "Defina acumular(xs) somando cada x em acc e retornando acc; chame com passos e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Múltiplos de 3 no Setor 6",
-                    "paragrafos": [
-                        "Um número é múltiplo de 3 quando o resto da divisão por 3 é zero (n % 3 == 0).",
-                        "Some +1 em qtd_mult3_6 a cada múltiplo encontrado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie qtd_mult3_6 = 0, use for e % e conte pelo menos 2 múltiplos de 3.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Iniciar acc = 0, somar acc += x no laço for e retornar acc implementa uma redução explícita."]},
+                {"titulo": "História e contexto", "paragrafos": ["Acumule os valores de passos = [10, 20, 30] dentro de uma função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def somar_lista(nums):\n    total = 0\n    for n in nums:\n        total += n\n    return total\n\nprint(somar_lista([2, 4, 6]))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina acumular(xs), chame com passos e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Contador", "qtd_mult3_6 inteiro >= 2."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Acumulador por função executado! Energia atual: {energia}.",
+            "dicas": ["Use acc = 0, for x in xs: acc += x, return acc e chame print(acumular(passos))."],
+        },
+        {
+            "titulo": "Criar acumular_bonus(xs, extra) somando (x + extra)",
+            "objetivo": "Defina acumular_bonus(xs, extra) somando (x + extra) em acc e retornando acc; chame com passos, bonus e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar x + extra a cada passo aplica um bônus fixo por elemento durante a acumulação."]},
+                {"titulo": "História e contexto", "paragrafos": ["Acumule passos adicionando bonus = 5 em cada passo."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def somar_extra(nums, add):\n    total = 0\n    for n in nums:\n        total += (n + add)\n    return total\n\nprint(somar_extra([2, 4], 1))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina acumular_bonus(xs, extra), chame com passos, bonus e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Múltiplos de 3 na Cidade 06 contados! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com qtd_mult3_6 = 0.",
-                "Use for n in range(1, 10): e if n % 3 == 0: qtd_mult3_6 += 1.",
-                "3, 6 e 9 são múltiplos de 3 (total 3).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Acumulação com bônus concluída! Energia atual: {energia}.",
+            "dicas": ["Some (x + extra) em acc dentro do laço e chame print(acumular_bonus(passos, bonus))."],
+        },
     ],
 }

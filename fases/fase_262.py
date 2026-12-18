@@ -1,64 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 262 — Cidade 06 | Conceito: rótulo textual com < em if/else."""
-import ast
+"""Fase 262 — Somar campos internos de dicionários filtrados."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "equipes": [
+            {"nome": "Alfa", "metricas": {"pts": 40, "bonus": 10}, "ativa": True},
+            {"nome": "Beta", "metricas": {"pts": 60, "bonus": 5}, "ativa": False},
+            {"nome": "Gama", "metricas": {"pts": 50, "bonus": 15}, "ativa": True},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    rotulo = env.get("rotulo_setor6")
-    if tem_if_else and isinstance(rotulo, str) and len(rotulo.strip()) > 0:
-        return None
-    if not tem_if_else:
-        return "Use if e else para definir rotulo_setor6."
-    return "Defina rotulo_setor6 como um texto não vazio."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some e['metricas']['pts'] para equipes com ativa == True e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "equipes": [
+            {"nome": "Alfa", "metricas": {"pts": 40, "bonus": 10}, "ativa": True},
+            {"nome": "Beta", "metricas": {"pts": 60, "bonus": 5}, "ativa": False},
+            {"nome": "Gama", "metricas": {"pts": 50, "bonus": 15}, "ativa": True},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some pts + bonus das equipes ativas e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 262,
-    "titulo": "Rótulo com < em if / else",
-    "conceito_logica": "Decisão if / else com < definindo rótulo textual",
-    "boas_vindas_aria": "Na Fase 262 você usa if e else com < para definir rotulo_setor6 como texto.",
+    "titulo": "Mapas Aninhados",
+    "conceito_logica": "Acessar e somar campos dentro de dicionários aninhados sob filtro",
+    "boas_vindas_aria": "Fase 262: encadear ['metricas']['pts'] lê o indicador interno de cada equipe ativa.",
     "missoes": [
         {
-            "titulo": "Definir rotulo_setor6 com if e else",
-            "objetivo": "Use if e else para atribuir um texto a rotulo_setor6.",
+            "titulo": "Somar metricas['pts'] das equipes ativas",
+            "objetivo": "Use print(sum(e[\"metricas\"][\"pts\"] for e in equipes if e[\"ativa\"])) para exibir o total.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Comparação < em if / else",
-                    "paragrafos": [
-                        "Usar < dentro de um if / else permite escolher um texto quando o valor está abaixo de um limiar.",
-                        "O else define o texto quando o valor não está abaixo desse limiar.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use if e else com < e defina rotulo_setor6 (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão e[\"metricas\"][\"pts\"] navega dois níveis de dicionário para somar apenas equipes ativas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma de pts das equipes com ativa == True."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'gs = [{"v": {"x": 10}, "ok": True}, {"v": {"x": 5}, "ok": False}]\nprint(sum(g["v"]["x"] for g in gs if g["ok"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(e[\"metricas\"][\"pts\"] for e in equipes if e[\"ativa\"]) com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Variável", "rotulo_setor6 deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pontos aninhados das equipes ativas somados! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(e[\"metricas\"][\"pts\"] for e in equipes if e[\"ativa\"]))."],
+        },
+        {
+            "titulo": "Somar pts + bonus das equipes ativas",
+            "objetivo": "Use print(sum(e[\"metricas\"][\"pts\"] + e[\"metricas\"][\"bonus\"] for e in equipes if e[\"ativa\"])) para exibir o total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar pts + bonus dentro da expressão geradora consolida o score completo de cada equipe ativa."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some pts e bonus das equipes ativas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'gs = [{"v": {"x": 10, "b": 2}, "ok": True}]\nprint(sum(g["v"]["x"] + g["v"]["b"] for g in gs if g["ok"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba a soma de pts + bonus das equipes ativas com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Rótulo da Cidade 06 definido! Energia atual: {energia}.",
-            "dicas": [
-                "Crie oscilacao = 8.",
-                'Use if oscilacao < 15: rotulo_setor6 = "baixo" else: rotulo_setor6 = "alto".',
-                "Com oscilacao = 8, rotulo_setor6 fica 'baixo'.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Score total das equipes ativas calculado! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(e[\"metricas\"][\"pts\"] + e[\"metricas\"][\"bonus\"] for e in equipes if e[\"ativa\"]))."],
+        },
     ],
 }

@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 278 — Cidade 06 | Conceito: contar valores >= 5 dentro de laço for."""
-import ast
+"""Fase 278 — Transformar e unir elementos textuais com .join()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "tokens": ["setor", "zero", "seis"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    qtd = env.get("contagem_ge5_6")
-    if tem_for and tem_if and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 3:
-        return None
-    if not (tem_for and tem_if):
-        return "Combine for e if para contar valores >= 5 em contagem_ge5_6."
-    return "A variável contagem_ge5_6 deve ser inteira e >= 3."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Una os tokens em maiúsculas com '-' usando '-'.join(t.upper() for t in tokens) e print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "tokens": ["setor", "zero", "seis"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Una os tokens capitalizados com ' ' usando ' '.join(t.capitalize() for t in tokens) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 278,
-    "titulo": "Contagem de Valores >= 5 no Setor 6",
-    "conceito_logica": "Contador condicional (>= 5) dentro de repetição for",
-    "boas_vindas_aria": "Na Fase 278 você percorre uma faixa com for e conta quantos itens são >= 5.",
+    "titulo": "Composição Textual",
+    "conceito_logica": "Transformar strings em gerador e unir com separador via .join()",
+    "boas_vindas_aria": "Fase 278: .join() aceita expressões geradoras, permitindo formatar cada item antes de unir.",
     "missoes": [
         {
-            "titulo": "Contar contagem_ge5_6 >= 3 com for e if",
-            "objetivo": "Use for e if para contar pelo menos 3 itens >= 5 em contagem_ge5_6.",
+            "titulo": "Unir tokens em maiúsculas com '-' usando .join()",
+            "objetivo": "Use print(\"-\".join(t.upper() for t in tokens)) para exibir o código.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contar a partir de 5",
-                    "paragrafos": [
-                        "Usar >= 5 dentro de um if conta valores a partir de 5 na sequência.",
-                        "Some +1 em contagem_ge5_6 cada vez que o teste passar.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie contagem_ge5_6 = 0, use for e if e conte pelo menos 3 ocorrências.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão \"-\".join(t.upper() for t in tokens) converte cada token para maiúscula e os junta com hífen."]},
+                {"titulo": "História e contexto", "paragrafos": ["Monte o código de tokens = [\"setor\", \"zero\", \"seis\"] separado por \"-\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["rio", "sul"]\nprint("-".join(x.upper() for x in xs))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba \"-\".join(t.upper() for t in tokens) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e if."],
-                ["Contador", "contagem_ge5_6 inteiro >= 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Código em maiúsculas montado! Energia atual: {energia}.",
+            "dicas": ["Escreva print(\"-\".join(t.upper() for t in tokens))."],
+        },
+        {
+            "titulo": "Unir tokens capitalizados com espaço usando .join()",
+            "objetivo": "Use print(\" \".join(t.capitalize() for t in tokens)) para exibir o título.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar .capitalize() deixa a primeira letra de cada token maiúscula antes de juntar por espaço."]},
+                {"titulo": "História e contexto", "paragrafos": ["Formate tokens como um título separado por espaços."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["rio", "sul"]\nprint(" ".join(x.capitalize() for x in xs))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba \" \".join(t.capitalize() for t in tokens) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contagem >= 5 na Cidade 06 concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com contagem_ge5_6 = 0.",
-                "Use for n in range(3, 9): e if n >= 5: contagem_ge5_6 += 1.",
-                "5, 6, 7 e 8 atendem ao critério (total 4).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Título capitalizado exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(\" \".join(t.capitalize() for t in tokens))."],
+        },
     ],
 }

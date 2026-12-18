@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 252 — Cidade 06 | Conceito: atualização incremental com += na Cidade 06."""
-import ast
+"""Fase 252 — Definir parâmetros padrão em funções Python."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "base": 100}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_aug_add = any(
-        isinstance(no, ast.AugAssign)
-        and isinstance(no.op, ast.Add)
-        and isinstance(no.target, ast.Name)
-        and no.target.id == "carga_setor6"
-        for no in ast.walk(arvore)
-    )
-    val = env.get("carga_setor6")
-    if tem_aug_add and isinstance(val, (int, float)) and not isinstance(val, bool) and val >= 20:
-        return None
-    if not tem_aug_add:
-        return "Atualize carga_setor6 usando += após criá-la."
-    return "Após usar +=, a variável carga_setor6 deve ser >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina bonus(valor, extra=10) retornando valor + extra, chame com base e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "base": 100}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Chame bonus(base, 25) sobrescrevendo o padrão e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 252,
-    "titulo": "Incremento Direto com += na Cidade 06",
-    "conceito_logica": "Atualização de variável por adição incremental (+=)",
-    "boas_vindas_aria": "Na Fase 252 você usa += para somar um reforço direto em carga_setor6.",
+    "titulo": "Parâmetro Padrão",
+    "conceito_logica": "Usar valor padrão em função para chamadas opcionais e explícitas",
+    "boas_vindas_aria": "Fase 252: parâmetros padrão tornam a função flexível sem exigir repetir o mesmo argumento sempre.",
     "missoes": [
         {
-            "titulo": "Atualizar carga_setor6 com += até >= 20",
-            "objetivo": "Crie carga_setor6, use += e deixe o valor >= 20.",
+            "titulo": "Criar bonus(valor, extra=10) e chamar com base (100)",
+            "objetivo": "Defina bonus(valor, extra=10) retornando valor + extra, chame bonus(base) e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Operador += no Setor 6",
-                    "paragrafos": [
-                        "Escrever carga_setor6 += 10 soma 10 ao valor atual e guarda o resultado na própria variável.",
-                        "É a forma direta de escrever carga_setor6 = carga_setor6 + 10.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina carga_setor6 inicialmente, aplique += e termine com carga_setor6 >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Quando extra=10 é definido na assinatura, chamar bonus(base) usa 10 automaticamente."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule o total de base = 100 usando o bônus padrão de 10."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def somar_taxa(v, taxa=5):\n    return v + taxa\n\nprint(somar_taxa(40))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina bonus(valor, extra=10), chame bonus(base) e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Use carga_setor6 += valor."],
-                ["Resultado", "carga_setor6 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Função com bônus padrão executada! Energia atual: {energia}.",
+            "dicas": ["Retorne valor + extra e chame print(bonus(base))."],
+        },
+        {
+            "titulo": "Chamar bonus(base, 25) informando extra explicitamente",
+            "objetivo": "Use print(bonus(base, 25)) para exibir o resultado com bônus 25.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar o segundo argumento em bonus(base, 25) substitui o valor padrão 10 por 25."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique bônus de 25 sobre base = 100."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def somar_taxa(v, taxa=5):\n    return v + taxa\n\nprint(somar_taxa(40, 12))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Chame bonus(base, 25) e imprima com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Carga da Cidade 06 incrementada! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com carga_setor6 = 12.",
-                "Use carga_setor6 += 10.",
-                "12 + 10 resulta em 22 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Valor padrão sobrescrito com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print(bonus(base, 25))."],
+        },
     ],
 }

@@ -1,65 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 265 — Cidade 06 | Conceito: somar o dobro de cada passo em laço for."""
-import ast
+"""Fase 265 — Inspecionar chaves e valores de dicionários com .keys() e .values()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "cotas": {"Norte": 30, "Sul": 45, "Leste": 25},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    soma = env.get("soma_dobros6")
-    if tem_for and tem_mult and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 12:
-        return None
-    if not (tem_for and tem_mult):
-        return "Use for e multiplicação (*) para somar os dobros em soma_dobros6."
-    return "Faça soma_dobros6 chegar a pelo menos 12."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba sorted(cotas.keys()) com print() para mostrar as chaves em ordem."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "cotas": {"Norte": 30, "Sul": 45, "Leste": 25},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba sum(cotas.values()) com print() para somar todas as cotas."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 265,
-    "titulo": "Acumulador de Dobros na Cidade 06",
-    "conceito_logica": "Multiplicar cada passo por 2 antes de acumular em repetição for",
-    "boas_vindas_aria": "Na Fase 265 você multiplica cada passo do for por 2 e acumula em soma_dobros6.",
+    "titulo": "Chaves e Valores",
+    "conceito_logica": "Ordenar chaves com .keys() e agregar valores com .values()",
+    "boas_vindas_aria": "Fase 265: .keys() expõe os rótulos do mapa e .values() entrega os números prontos para sum().",
     "missoes": [
         {
-            "titulo": "Acumular soma_dobros6 >= 12 com for e *",
-            "objetivo": "Use for e * para acumular soma_dobros6 >= 12.",
+            "titulo": "Exibir chaves de cotas em ordem com sorted(cotas.keys())",
+            "objetivo": "Use print(sorted(cotas.keys())) para exibir as chaves ordenadas.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Dobros em sequência no Setor 6",
-                    "paragrafos": [
-                        "Multiplicar o item atual por 2 dentro do laço for acumula o dobro de cada passo.",
-                        "Confira se soma_dobros6 atinge pelo menos 12.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_dobros6 = 0, use for e * e termine com soma_dobros6 >= 12.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método .keys() devolve uma visão das chaves; sorted() ordena esses nomes alfabeticamente."]},
+                {"titulo": "História e contexto", "paragrafos": ["Liste as chaves de cotas = {\"Norte\": 30, \"Sul\": 45, \"Leste\": 25} em ordem."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"b": 1, "a": 2}\nprint(sorted(d.keys()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(cotas.keys()) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e *."],
-                ["Meta", "soma_dobros6 >= 12."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Chaves ordenadas exibidas! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(cotas.keys()))."],
+        },
+        {
+            "titulo": "Somar valores de cotas com sum(cotas.values())",
+            "objetivo": "Use print(sum(cotas.values())) para exibir a soma total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar cotas.values() diretamente para sum() soma todos os valores do dicionário."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma de todas as cotas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"b": 10, "a": 20}\nprint(sum(d.values()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(cotas.values()) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma de dobros na Cidade 06 concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_dobros6 = 0.",
-                "Use for i in range(1, 5): e dentro faça soma_dobros6 += i * 2.",
-                "2 + 4 + 6 + 8 resulta em 20 (>= 12).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma das cotas calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(cotas.values()))."],
+        },
     ],
 }

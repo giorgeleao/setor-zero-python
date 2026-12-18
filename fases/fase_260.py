@@ -1,87 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 260 — Cidade 06 | Conceito: consolidar bloco 251–260 com função, laço, if e print."""
-import ast
+"""Fase 260 — Checkpoint inicial da Cidade 06: consolidar mapas, filtros e funções."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "nodos": [
+            {"id": "N1", "pts": 55, "ativo": True},
+            {"id": "N2", "pts": 85, "ativo": True},
+            {"id": "N3", "pts": 35, "ativo": False},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    total = env.get("energia_setor6_c")
-    if (
-        tem_func_ret
-        and tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(total, (int, float))
-        and not isinstance(total, bool)
-        and total >= 30
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not (tem_func_ret and tem_loop and tem_if):
-        return "Combine função com return (def/return), laço (for/while) e decisão if."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Exiba o resultado final com print(...)."
-    return "Faça energia_setor6_c atingir pelo menos 30."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some 'pts' dos nodos com ativo == True e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "nodos": [
+            {"id": "N1", "pts": 55, "ativo": True},
+            {"id": "N2", "pts": 85, "ativo": True},
+            {"id": "N3", "pts": 35, "ativo": False},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba os 'id' dos nodos com ativo == True em ordem alfabética com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "pts_ativos": 140, "meta": 120}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que compare pts_ativos >= meta e exiba o resultado com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 260,
-    "titulo": "Síntese da Cidade 06 III",
-    "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 260 você consolida o bloco 251–260 unindo função com return, repetição, decisão e print() na Cidade 06.",
+    "titulo": "Posto de Controle 06",
+    "conceito_logica": "Consolidar soma condicional, ordenação de códigos e função de validação",
+    "boas_vindas_aria": "Fase 260: checkpoint inicial da Cidade 06! Complete as 3 missões.",
     "missoes": [
         {
-            "titulo": "Consolidar energia_setor6_c >= 30",
-            "objetivo": "Use def + return, laço, if e print() com energia_setor6_c >= 30.",
+            "titulo": "Somar 'pts' dos nodos ativos",
+            "objetivo": "Use print(sum(n[\"pts\"] for n in nodos if n[\"ativo\"])) para exibir o total.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Síntese do bloco 251–260",
-                    "paragrafos": [
-                        "Reunir função com retorno, laço, decisão e print() consolida a construção de programas estruturados na Cidade 06.",
-                        "Confira se energia_setor6_c atinge >= 30 e imprime uma saída clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use def + return, laço e if para alcançar energia_setor6_c >= 30 e exiba com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar n[\"pts\"] apenas quando n[\"ativo\"] é True acumula a pontuação ativa."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some \"pts\" dos nodos com ativo == True em nodos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'recs = [{"v": 25, "ok": True}, {"v": 15, "ok": False}]\nprint(sum(r["v"] for r in recs if r["ok"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(n[\"pts\"] for n in nodos if n[\"ativo\"]) com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Inclua def + return, laço (for/while), if e print()."],
-                ["Resultado", "energia_setor6_c >= 30 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pontos dos nodos ativos somados! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(n[\"pts\"] for n in nodos if n[\"ativo\"]))."],
+        },
+        {
+            "titulo": "Listar 'id' dos nodos ativos em ordem alfabética",
+            "objetivo": "Use print(sorted(n[\"id\"] for n in nodos if n[\"ativo\"])) para exibir os códigos.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar sorted() sobre os ids filtrados organiza a lista em ordem alfabética."]},
+                {"titulo": "História e contexto", "paragrafos": ["Liste os \"id\" dos nodos ativos ordenados de A a Z."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'recs = [{"id": "B", "ok": True}, {"id": "A", "ok": True}]\nprint(sorted(r["id"] for r in recs if r["ok"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(n[\"id\"] for n in nodos if n[\"ativo\"]) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Bloco 251–260 concluído com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina energia_setor6_c = 0, use for i in range(6): e if i >= 0: energia_setor6_c += 5.",
-                "Crie uma função com def e return, chame-a e use print(energia_setor6_c).",
-                "Ao final, energia_setor6_c chega a 30.",
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "IDs dos nodos ativos ordenados! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(n[\"id\"] for n in nodos if n[\"ativo\"]))."],
+        },
+        {
+            "titulo": "Validar meta do Posto de Controle 06 com função",
+            "objetivo": "Defina uma função que compare pts_ativos >= meta e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular a comparação em uma função torna a validação clara e reutilizável."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com pts_ativos = 140 e meta = 120, valide se a meta foi atingida."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def atingiu(atual, alvo):\n    return atual >= alvo\n\nprint(atingiu(85, 70))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com pts_ativos e meta e exiba com print()."]},
             ],
-        }
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
+            "sucesso": "Posto de Controle 06 concluído! Energia atual: {energia}.",
+            "dicas": ["Defina uma função que compare pts_ativos >= meta e chame print(...) com o retorno."],
+        },
     ],
 }

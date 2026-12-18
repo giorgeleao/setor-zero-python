@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 257 — Cidade 06 | Conceito: ajuste numérico com >= dentro de if/else."""
-import ast
+"""Fase 257 — Arredondar números decimais com round(valor, casas)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "soma": 125, "qtd": 3}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    ajuste = env.get("ajuste_limite6")
-    if tem_if_else and isinstance(ajuste, (int, float)) and not isinstance(ajuste, bool) and ajuste >= 15:
-        return None
-    if not tem_if_else:
-        return "Use if e else para calcular ajuste_limite6."
-    return "A variável ajuste_limite6 deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule round(soma / qtd, 2) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "taxa": 0.87654}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba round(taxa * 100, 1) com print() para mostrar o percentual com 1 casa decimal."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 257,
-    "titulo": "Ajuste com >= em if / else",
-    "conceito_logica": "Decisão if / else com >= definindo valor numérico",
-    "boas_vindas_aria": "Na Fase 257 você usa if e else com >= para calcular ajuste_limite6 na Cidade 06.",
+    "titulo": "Precisão Decimal",
+    "conceito_logica": "Controlar casas decimais em médias e percentuais usando round()",
+    "boas_vindas_aria": "Fase 257: round(valor, casas) deixa relatórios numéricos legíveis sem excesso de decimais.",
     "missoes": [
         {
-            "titulo": "Definir ajuste_limite6 >= 15 com if/else",
-            "objetivo": "Use if e else para deixar ajuste_limite6 >= 15.",
+            "titulo": "Arredondar média soma / qtd para 2 casas decimais",
+            "objetivo": "Use print(round(soma / qtd, 2)) para exibir a média arredondada.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Limite inclusivo em if / else",
-                    "paragrafos": [
-                        "Usar >= em if / else aplica o ajuste quando o valor atinge ou supera o limite mínimo.",
-                        "O else define o comportamento quando fica abaixo.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use if e else com >= e deixe ajuste_limite6 >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O segundo argumento de round(valor, 2) limita o resultado a duas casas decimais."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a média de soma = 125 por qtd = 3 arredondada para 2 casas."]},
+                {"titulo": "Exemplo neutro", "exemplo": "print(round(10 / 3, 2))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba round(soma / qtd, 2) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Resultado", "ajuste_limite6 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Média arredondada exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(round(soma / qtd, 2))."],
+        },
+        {
+            "titulo": "Exibir taxa * 100 arredondada para 1 casa decimal",
+            "objetivo": "Use print(round(taxa * 100, 1)) para exibir o percentual.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Multiplicar taxa por 100 converte fração em percentual; round(..., 1) ajusta a precisão."]},
+                {"titulo": "História e contexto", "paragrafos": ["Converta taxa = 0.87654 para percentual com 1 casa decimal."]},
+                {"titulo": "Exemplo neutro", "exemplo": "p = 0.456\nprint(round(p * 100, 1))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba round(taxa * 100, 1) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Ajuste com >= calculado! Energia atual: {energia}.",
-            "dicas": [
-                "Defina nivel = 40.",
-                "Use if nivel >= 40: ajuste_limite6 = 20 else: ajuste_limite6 = 5.",
-                "Com nivel = 40, ajuste_limite6 fica 20 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Percentual arredondado exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(round(taxa * 100, 1))."],
+        },
     ],
 }

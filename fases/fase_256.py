@@ -1,64 +1,73 @@
 # -*- coding: utf-8 -*-
-"""Fase 256 — Cidade 06 | Conceito: laço while acumulando com += 5 até >= 25."""
-import ast
+"""Fase 256 — Limpar espaços nas bordas de textos com .strip()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "bruto": "  SETOR_06  \n"}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    carga = env.get("carga_while6_b")
-    if tem_while and isinstance(carga, (int, float)) and not isinstance(carga, bool) and carga >= 25:
-        return None
-    if not tem_while:
-        return "Use um laço while para acumular carga_while6_b."
-    return "A variável carga_while6_b deve atingir >= 25."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Limpe bruto com bruto.strip() e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "entradas": [" alfa ", "BETA\n", "  gama"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Normalize cada item com [e.strip().upper() for e in entradas] e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 256,
-    "titulo": "Acumulador em Saltos de 5 com while",
-    "conceito_logica": "Incremento por salto fixo (+= 5) em repetição while",
-    "boas_vindas_aria": "Na Fase 256 você soma de 5 em 5 dentro de um while até carga_while6_b atingir pelo menos 25.",
+    "titulo": "Limpeza de Borda",
+    "conceito_logica": "Remover espaços e quebras de linha com .strip() em textos e listas",
+    "boas_vindas_aria": "Fase 256: .strip() remove espaços e quebras nas extremidades antes de comparar ou salvar.",
     "missoes": [
         {
-            "titulo": "Elevar carga_while6_b >= 25 com while",
-            "objetivo": "Use while e some até carga_while6_b >= 25.",
+            "titulo": "Remover espaços e quebras de bruto com bruto.strip()",
+            "objetivo": "Use print(bruto.strip()) para exibir o texto limpo.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Saltos de 5 em while",
-                    "paragrafos": [
-                        "Usar += 5 dentro de um while faz o valor avançar em degraus de 5 unidades.",
-                        "Verifique a condição do while para parar quando alcançar a meta.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie carga_while6_b = 0, use while e some até carga_while6_b >= 25.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método .strip() remove espaços em branco, tabulações e quebras de linha no início e no fim."]},
+                {"titulo": "História e contexto", "paragrafos": ["Limpe bruto = \"  SETOR_06  \\n\" antes de registrar."]},
+                {"titulo": "Exemplo neutro", "exemplo": 's = "  OK  \\n"\nprint(s.strip())'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba bruto.strip() usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Meta", "carga_while6_b >= 25."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Texto limpo com .strip()! Energia atual: {energia}.",
+            "dicas": ["Escreva print(bruto.strip())."],
+        },
+        {
+            "titulo": "Limpar e converter entradas para maiúsculas com compreensão",
+            "objetivo": "Use print([e.strip().upper() for e in entradas]) para exibir a lista normalizada.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encadear .strip().upper() dentro de uma compreensão padroniza toda a lista de entradas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Padronize entradas removendo bordas e convertendo para maiúsculas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = [" um ", "DOIS\\n"]\nprint([x.strip().upper() for x in xs])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [e.strip().upper() for e in entradas] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Acumulador em saltos de 5 concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com carga_while6_b = 0.",
-                "Use while carga_while6_b < 25: e dentro faça carga_while6_b += 5.",
-                "0 -> 5 -> 10 -> 15 -> 20 -> 25.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista de entradas normalizada! Energia atual: {energia}.",
+            "dicas": ["Escreva print([e.strip().upper() for e in entradas])."],
+        },
     ],
 }

@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 261 — Cidade 06 | Conceito: atualização decrescente com -= na Cidade 06."""
-import ast
+"""Fase 261 — Separar campos delimitados por caractere com str.split(sep)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "registro": "R06;Norte;85"}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_aug_sub = any(
-        isinstance(no, ast.AugAssign)
-        and isinstance(no.op, ast.Sub)
-        and isinstance(no.target, ast.Name)
-        and no.target.id == "reserva_setor6"
-        for no in ast.walk(arvore)
-    )
-    val = env.get("reserva_setor6")
-    if tem_aug_sub and isinstance(val, (int, float)) and not isinstance(val, bool) and val >= 15:
-        return None
-    if not tem_aug_sub:
-        return "Atualize reserva_setor6 usando -= após criá-la."
-    return "Após usar -=, a variável reserva_setor6 deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Divida registro com registro.split(';') e exiba a lista com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "registro": "R06;Norte;85"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Extraia o campo de valor com int(registro.split(';')[2]) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 261,
-    "titulo": "Desconto Direto com -= na Cidade 06",
-    "conceito_logica": "Atualização de variável por subtração composta (-=)",
-    "boas_vindas_aria": "Na Fase 261 você usa -= para descontar um valor direto de reserva_setor6 mantendo pelo menos 15.",
+    "titulo": "Campos Delimitados",
+    "conceito_logica": "Fatiar registros CSV/ponto-e-vírgula com split(';') e converter tipos",
+    "boas_vindas_aria": "Fase 261: passar ';' para split() separa cada coluna de um registro estruturado.",
     "missoes": [
         {
-            "titulo": "Atualizar reserva_setor6 com -= até >= 15",
-            "objetivo": "Crie reserva_setor6, use -= e deixe o valor >= 15.",
+            "titulo": "Separar registro em campos com registro.split(';')",
+            "objetivo": "Use print(registro.split(\";\")) para exibir a lista de campos.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Operador -=",
-                    "paragrafos": [
-                        "Escrever reserva_setor6 -= 5 subtrai 5 do valor atual e guarda o resultado na própria variável.",
-                        "É a forma direta de escrever reserva_setor6 = reserva_setor6 - 5.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina reserva_setor6 inicialmente, aplique -= e termine com reserva_setor6 >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Informar \";\" em .split(\";\") divide o texto exatamente onde há ponto-e-vírgula."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe registro = \"R06;Norte;85\" em seus campos individuais."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'linha = "A1;Sul;40"\nprint(linha.split(";"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba registro.split(\";\") usando print()."]},
             ],
-            "regras_ast": [
-                ["Operador", "Use reserva_setor6 -= valor."],
-                ["Resultado", "reserva_setor6 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Campos separados com split(';')! Energia atual: {energia}.",
+            "dicas": ["Escreva print(registro.split(\";\"))."],
+        },
+        {
+            "titulo": "Converter o terceiro campo para inteiro com int(registro.split(';')[2])",
+            "objetivo": "Use print(int(registro.split(\";\")[2])) para exibir o valor numérico.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Após separar em lista, o índice [2] acessa o terceiro campo e int() o converte para número."]},
+                {"titulo": "História e contexto", "paragrafos": ["Extraia o valor numérico do terceiro campo de registro."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'linha = "A1;Sul;40"\nprint(int(linha.split(";")[2]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba int(registro.split(\";\")[2]) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Reserva da Cidade 06 ajustada com -=! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com reserva_setor6 = 25.",
-                "Use reserva_setor6 -= 5.",
-                "25 - 5 resulta em 20 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Campo numérico extraído e convertido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(int(registro.split(\";\")[2]))."],
+        },
     ],
 }

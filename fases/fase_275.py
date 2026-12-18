@@ -1,65 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 275 — Cidade 06 | Conceito: acumular o triplo de cada passo em laço for."""
-import ast
+"""Fase 275 — Verificar condições em registros com any() e all()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "servicos": [
+            {"nome": "auth", "lat": 20, "ok": True},
+            {"nome": "fila", "lat": 95, "ok": True},
+            {"nome": "cache", "lat": 15, "ok": True},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    soma = env.get("soma_triplos6")
-    if tem_for and tem_mult and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 15:
-        return None
-    if not (tem_for and tem_mult):
-        return "Use for e multiplicação (*) para somar os triplos em soma_triplos6."
-    return "Faça soma_triplos6 chegar a pelo menos 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique if any(s['lat'] >= 90 for s in servicos) e exiba True ou False com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "servicos": [
+            {"nome": "auth", "lat": 20, "ok": True},
+            {"nome": "fila", "lat": 95, "ok": True},
+            {"nome": "cache", "lat": 15, "ok": True},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique if all(s['ok'] for s in servicos) e exiba True ou False com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 275,
-    "titulo": "Acumulador de Triplos na Cidade 06",
-    "conceito_logica": "Multiplicar o passo por 3 antes de acumular em repetição for",
-    "boas_vindas_aria": "Na Fase 275 você multiplica cada passo do for por 3 e acumula em soma_triplos6.",
+    "titulo": "Saúde dos Serviços",
+    "conceito_logica": "Avaliar alertas e disponibilidade de registros com any() e all()",
+    "boas_vindas_aria": "Fase 275: any() detecta gargalos isolados; all() confirma estabilidade geral.",
     "missoes": [
         {
-            "titulo": "Acumular soma_triplos6 >= 15 com for e *",
-            "objetivo": "Use for e * para acumular soma_triplos6 >= 15.",
+            "titulo": "Detectar se algum serviço tem latência >= 90 com any()",
+            "objetivo": "Use print(any(s[\"lat\"] >= 90 for s in servicos)) para exibir True ou False.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Triplos no Setor 6",
-                    "paragrafos": [
-                        "Multiplicar cada índice do laço por 3 antes de somar cria uma progressão triplicada.",
-                        "Confira o valor final para garantir que fique >= 15.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_triplos6 = 0, use for e * e termine com soma_triplos6 >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão any(s[\"lat\"] >= 90 for s in servicos) retorna True se ao menos um serviço ultrapassar 90."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique se há algum gargalo em servicos com lat >= 90."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ls = [{"t": 10}, {"t": 50}]\nprint(any(x["t"] >= 40 for x in ls))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba any(s[\"lat\"] >= 90 for s in servicos) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e *."],
-                ["Meta", "soma_triplos6 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Verificação de gargalo com any() concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(any(s[\"lat\"] >= 90 for s in servicos))."],
+        },
+        {
+            "titulo": "Confirmar se todos os serviços têm ok == True com all()",
+            "objetivo": "Use print(all(s[\"ok\"] for s in servicos)) para exibir True ou False.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão all(s[\"ok\"] for s in servicos) retorna True apenas se todos os serviços estiverem saudáveis."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confira se todos os itens de servicos têm ok == True."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ls = [{"ok": True}, {"ok": True}]\nprint(all(x["ok"] for x in ls))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba all(s[\"ok\"] for s in servicos) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma de triplos na Cidade 06 concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_triplos6 = 0.",
-                "Use for i in range(1, 5): e dentro faça soma_triplos6 += i * 3.",
-                "3 + 6 + 9 + 12 resulta em 30 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Disponibilidade geral confirmada com all()! Energia atual: {energia}.",
+            "dicas": ["Escreva print(all(s[\"ok\"] for s in servicos))."],
+        },
     ],
 }

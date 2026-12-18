@@ -1,65 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Fase 269 — Cidade 06 | Conceito: expressão aritmética combinando +, - e /."""
-import ast
+"""Fase 269 — Calcular diferenças pareadas com zip() e dict comprehension."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": ["R1", "R2", "R3"],
+        "meta": [50, 80, 60],
+        "real": [60, 75, 65],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    ops = {type(no.op) for no in ast.walk(arvore) if isinstance(no, ast.BinOp)}
-    tem_tres = (ast.Add in ops) and (ast.Sub in ops) and (ast.Div in ops)
-    res = env.get("calculo_misto6")
-    if tem_tres and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 15:
-        return None
-    if not tem_tres:
-        return "Combine +, - e / na mesma expressão para calcular calculo_misto6."
-    return "A variável calculo_misto6 deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie {r: re - me for r, me, re in zip(rotas, meta, real)} e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": ["R1", "R2", "R3"],
+        "meta": [50, 80, 60],
+        "real": [60, 75, 65],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte quantas rotas superaram a meta (re >= me) com sum(1 for _, me, re in zip(rotas, meta, real) if re >= me) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 269,
-    "titulo": "Expressão Mista (+, - e /)",
-    "conceito_logica": "Combinação de adição, subtração e divisão em expressão numérica",
-    "boas_vindas_aria": "Na Fase 269 você combina +, - e / para calcular calculo_misto6 na Cidade 06.",
+    "titulo": "Saldo por Rota",
+    "conceito_logica": "Comparar meta e realizado por chave usando zip() em dicionário e contagem",
+    "boas_vindas_aria": "Fase 269: zip(rotas, meta, real) cruza o planejado e o executado rota a rota.",
     "missoes": [
         {
-            "titulo": "Calcular calculo_misto6 >= 15 com +, - e /",
-            "objetivo": "Use +, - e / no código e deixe calculo_misto6 >= 15.",
+            "titulo": "Montar mapa de saldo {r: re - me} com zip(rotas, meta, real)",
+            "objetivo": "Use print({r: re - me for r, me, re in zip(rotas, meta, real)}) para exibir os saldos.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: +, - e / combinados",
-                    "paragrafos": [
-                        "Combinar soma, subtração e divisão permite calcular proporções ajustadas em uma única fórmula.",
-                        "Confira se o resultado final fica >= 15.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use +, - e / para calcular calculo_misto6 com valor >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A dict comprehension com zip(rotas, meta, real) associa cada rota ao seu saldo (realizado menos meta)."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule o saldo re - me para cada rota em rotas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ks = ["A", "B"]\nm = [10, 20]\nr = [12, 18]\nprint({k: v2 - v1 for k, v1, v2 in zip(ks, m, r)})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba {r: re - me for r, me, re in zip(rotas, meta, real)} usando print()."]},
             ],
-            "regras_ast": [
-                ["Operações", "Use +, - e /."],
-                ["Resultado", "calculo_misto6 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa de saldos montado! Energia atual: {energia}.",
+            "dicas": ["Escreva print({r: re - me for r, me, re in zip(rotas, meta, real)})."],
+        },
+        {
+            "titulo": "Contar quantas rotas atingiram ou superaram a meta (re >= me)",
+            "objetivo": "Use print(sum(1 for _, me, re in zip(rotas, meta, real) if re >= me)) para exibir a contagem.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Testar re >= me dentro de sum(1 for ...) conta quantas rotas bateram a meta."]},
+                {"titulo": "História e contexto", "paragrafos": ["Conte quantas rotas tiveram re >= me."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ks = ["A", "B"]\nm = [10, 20]\nr = [12, 18]\nprint(sum(1 for _, v1, v2 in zip(ks, m, r) if v2 >= v1))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(1 for _, me, re in zip(rotas, meta, real) if re >= me) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Expressão mista calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Experimente calculo_misto6 = (50 - 10) / 2 + 5.",
-                "(50 - 10) / 2 = 20 e 20 + 5 = 25 (>= 15).",
-                "Confira o nome da variável: calculo_misto6.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem de metas atingidas concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(1 for _, me, re in zip(rotas, meta, real) if re >= me))."],
+        },
     ],
 }
