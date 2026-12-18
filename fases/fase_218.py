@@ -1,65 +1,80 @@
 # -*- coding: utf-8 -*-
-"""Fase 218 — Cidade 05 | Conceito: contar valores menores que 4 (< 4) em laço for."""
-import ast
+"""Fase 218 — Combinar três listas paralelas com zip()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "ids": ["A", "B"],
+        "x": [10, 20],
+        "y": [5, 15],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    qtd = env.get("contagem_menor4")
-    if tem_for and tem_if and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 3:
-        return None
-    if not (tem_for and tem_if):
-        return "Combine for e if para contar valores < 4 em contagem_menor4."
-    return "A variável contagem_menor4 deve ser inteira e >= 3."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use print([(i, a + b) for i, a, b in zip(ids, x, y)]) para exibir o resultado."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "ids": ["A", "B"],
+        "x": [10, 20],
+        "y": [5, 15],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a soma total de a + b para i, a, b in zip(ids, x, y) com sum(...) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 218,
-    "titulo": "Contagem de Valores < 4",
-    "conceito_logica": "Contador condicional (< 4) dentro de repetição for",
-    "boas_vindas_aria": "Na Fase 218 você percorre uma faixa com for e conta quantos valores são menores que 4.",
+    "titulo": "Zip Triplo",
+    "conceito_logica": "Parear três sequências com zip(a, b, c) e desempacotar três variáveis",
+    "boas_vindas_aria": "Fase 218: zip() aceita três ou mais listas para alinhar identificadores e valores na mesma posição.",
     "missoes": [
         {
-            "titulo": "Contar contagem_menor4 >= 3 com for e if",
-            "objetivo": "Use for e if para contar pelo menos 3 itens < 4 em contagem_menor4.",
+            "titulo": "Montar pares (i, a + b) com zip(ids, x, y)",
+            "objetivo": "Use print([(i, a + b) for i, a, b in zip(ids, x, y)]) para exibir os pares.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Contar com <",
-                    "paragrafos": [
-                        "Usar < 4 dentro do if conta apenas valores estritamente abaixo de 4.",
-                        "Some +1 em contagem_menor4 a cada ocorrência encontrada.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie contagem_menor4 = 0, use for e if e conte pelo menos 3 ocorrências.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar três listas para zip(ids, x, y) permite desempacotar i, a, b juntos em cada passo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Combine ids = [\"A\", \"B\"], x = [10, 20] e y = [5, 15] gerando (i, a + b)."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'c1 = ["k1", "k2"]\nv1 = [2, 4]\nv2 = [3, 6]\nprint([(k, n1 + n2) for k, n1, n2 in zip(c1, v1, v2)])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [(i, a + b) for i, a, b in zip(ids, x, y)] com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e if."],
-                ["Contador", "contagem_menor4 inteiro >= 3."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Zip triplo executado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print([(i, a + b) for i, a, b in zip(ids, x, y)])."],
+        },
+        {
+            "titulo": "Somar todos os valores a + b em zip(ids, x, y)",
+            "objetivo": "Use print(sum(a + b for _, a, b in zip(ids, x, y))) para exibir a soma total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar _ para o identificador ignora a chave e soma apenas a + b em sum()."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma total de a + b ao percorrer ids, x e y juntos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'c1 = ["k1", "k2"]\nv1 = [2, 4]\nv2 = [3, 6]\nprint(sum(n1 + n2 for _, n1, n2 in zip(c1, v1, v2)))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(a + b for _, a, b in zip(ids, x, y)) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Contagem < 4 concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com contagem_menor4 = 0.",
-                "Use for n in range(1, 7): e if n < 4: contagem_menor4 += 1.",
-                "1, 2 e 3 são menores que 4 (total 3).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma do zip triplo calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(a + b for _, a, b in zip(ids, x, y)))."],
+        },
     ],
 }

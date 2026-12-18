@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 207 — Cidade 05 | Conceito: cálculo de fração percentual com * e /."""
-import ast
+"""Fase 207 — Filtrar e somar múltiplos de um divisor com %."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "numeros": [10, 15, 20, 25, 30], "divisor": 10}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    tem_div = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Div) for no in ast.walk(arvore))
-    parte = env.get("parte_percentual7")
-    if tem_mult and tem_div and isinstance(parte, (int, float)) and not isinstance(parte, bool) and parte >= 15:
-        return None
-    if not (tem_mult and tem_div):
-        return "Use multiplicação (*) e divisão (/) para calcular parte_percentual7."
-    return "A variável parte_percentual7 deve ser >= 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Filtre [n for n in numeros if n % divisor == 0] e exiba a lista com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "numeros": [10, 15, 20, 25, 30], "divisor": 10}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some os múltiplos de divisor em numeros (sum(n for n in numeros if n % divisor == 0)) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 207,
-    "titulo": "Cálculo Percentual (* e /)",
-    "conceito_logica": "Calcular parcela percentual multiplicando pelo percentual e dividindo por 100",
-    "boas_vindas_aria": "Na Fase 207 você calcula parte_percentual7 multiplicando um valor e dividindo por 100.",
+    "titulo": "Múltiplos Exatos",
+    "conceito_logica": "Selecionar e somar múltiplos usando resto da divisão igual a zero (n % divisor == 0)",
+    "boas_vindas_aria": "Fase 207: quando n % divisor == 0, o número é múltiplo exato do divisor.",
     "missoes": [
         {
-            "titulo": "Calcular parte_percentual7 >= 15",
-            "objetivo": "Use * e / para obter parte_percentual7 >= 15.",
+            "titulo": "Filtrar múltiplos de divisor (10) em numeros",
+            "objetivo": "Use print([n for n in numeros if n % divisor == 0]) para exibir os múltiplos.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Porcentagem em código",
-                    "paragrafos": [
-                        "Para calcular uma porcentagem de um total, multiplicamos o total pelo percentual e dividimos por 100.",
-                        "Por exemplo, 25% de 80 é (80 * 25) / 100 = 20.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina total e percentual e calcule parte_percentual7 com resultado >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A condição n % divisor == 0 seleciona apenas os números divisíveis por divisor sem resto."]},
+                {"titulo": "História e contexto", "paragrafos": ["Separe de numeros = [10, 15, 20, 25, 30] os múltiplos de divisor = 10."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [3, 6, 8, 9]\ndiv = 3\nprint([x for x in xs if x % div == 0])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [n for n in numeros if n % divisor == 0] usando print()."]},
             ],
-            "regras_ast": [
-                ["Operações", "Use * e /."],
-                ["Resultado", "parte_percentual7 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Múltiplos filtrados com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print([n for n in numeros if n % divisor == 0])."],
+        },
+        {
+            "titulo": "Somar múltiplos de divisor (10) em numeros",
+            "objetivo": "Use print(sum(n for n in numeros if n % divisor == 0)) para exibir a soma.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar sum() sobre n for n in numeros if n % divisor == 0 soma apenas os múltiplos exatos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma dos números em numeros que são múltiplos de 10."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [3, 6, 8, 9]\ndiv = 3\nprint(sum(x for x in xs if x % div == 0))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(n for n in numeros if n % divisor == 0) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Cálculo percentual concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Defina total = 100 e percentual = 20.",
-                "Calcule parte_percentual7 = (total * percentual) / 100.",
-                "(100 * 20) / 100 resulta em 20 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma dos múltiplos calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(n for n in numeros if n % divisor == 0))."],
+        },
     ],
 }

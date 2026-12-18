@@ -1,68 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 201 — Cidade 05 | Conceito: variáveis iniciais e atribuição na Cidade 05."""
-import ast
+"""Fase 201 — Criar dicionários numerados com enumerate() e dict comprehension."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": ["Rota Alfa", "Rota Beta", "Rota Gama"],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_assign = any(
-        isinstance(no, ast.Assign)
-        and any(isinstance(t, ast.Name) and t.id == "pulso_setor7" for t in no.targets)
-        for no in ast.walk(arvore)
-    )
-    val = env.get("pulso_setor7")
-    if tem_assign and isinstance(val, int) and not isinstance(val, bool) and val >= 20:
-        return None
-    if not tem_assign:
-        return "Crie a variável pulso_setor7 e atribua um número inteiro a ela."
-    return "A variável pulso_setor7 deve ser inteira e >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie um dicionário {idx: rota for idx, rota in enumerate(rotas)} e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": ["Rota Alfa", "Rota Beta", "Rota Gama"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie um dicionário {idx: rota for idx, rota in enumerate(rotas, start=1)} e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 201,
-    "titulo": "Pulso Inicial da Cidade 05",
-    "conceito_logica": "Variáveis e atribuição de estado inicial na Cidade 05",
-    "boas_vindas_aria": "Bem-vindo à Cidade 05! Na Fase 201 você registra pulso_setor7 para abrir o novo setor.",
+    "titulo": "Índice em Mapa",
+    "conceito_logica": "Mapear índices a itens com dict comprehension e enumerate()",
+    "boas_vindas_aria": "Fase 201: bem-vindo à Cidade 05! Transformar uma lista em mapa numerado facilita consultas por posição.",
     "missoes": [
         {
-            "titulo": "Registrar pulso_setor7 >= 20",
-            "objetivo": "Defina pulso_setor7 como número inteiro >= 20.",
+            "titulo": "Criar mapa {idx: rota} começando em 0 com enumerate()",
+            "objetivo": "Use print({idx: rota for idx, rota in enumerate(rotas)}) para exibir o dicionário.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Estado inicial da Cidade 05",
-                    "paragrafos": [
-                        "Ao iniciar a Cidade 05, definimos pulso_setor7 com um valor inteiro claro para representar o sinal inicial.",
-                        "Nomes bem escolhidos tornam o código mais legível em cada etapa.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie pulso_setor7 com valor inteiro maior ou igual a 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar dict comprehension com enumerate(rotas) cria chaves numéricas ligadas a cada item."]},
+                {"titulo": "História e contexto", "paragrafos": ["A lista rotas tem [\"Rota Alfa\", \"Rota Beta\", \"Rota Gama\"]. Mapeie cada índice a sua rota."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = ["X", "Y"]\nprint({i: v for i, v in enumerate(itens)})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba {idx: rota for idx, rota in enumerate(rotas)} usando print()."]},
             ],
-            "regras_ast": [
-                ["Variável", "Atribua um inteiro a pulso_setor7."],
-                ["Meta", "pulso_setor7 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa com índice base 0 criado! Energia atual: {energia}.",
+            "dicas": ["Escreva print({idx: rota for idx, rota in enumerate(rotas)})."],
+        },
+        {
+            "titulo": "Criar mapa {idx: rota} começando em 1 com start=1",
+            "objetivo": "Use print({idx: rota for idx, rota in enumerate(rotas, start=1)}) para numerar de 1 a 3.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar start=1 dentro de enumerate() gera chaves numéricas a partir de 1 no dicionário."]},
+                {"titulo": "História e contexto", "paragrafos": ["Numere as rotas de rotas começando em 1 dentro de um dicionário."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'itens = ["X", "Y"]\nprint({i: v for i, v in enumerate(itens, start=1)})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba {idx: rota for idx, rota in enumerate(rotas, start=1)} com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Cidade 05 iniciada! Energia atual: {energia}.",
-            "dicas": [
-                "Use pulso_setor7 = 25.",
-                "Mantenha como inteiro (sem aspas).",
-                "Confira o nome exato: pulso_setor7.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Mapa com índice base 1 criado! Energia atual: {energia}.",
+            "dicas": ["Escreva print({idx: rota for idx, rota in enumerate(rotas, start=1)})."],
+        },
     ],
 }

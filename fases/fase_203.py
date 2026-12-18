@@ -1,70 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 203 — Cidade 05 | Conceito: faixa fechada com and dentro de if/else."""
-import ast
+"""Fase 203 — Combinar duas listas com zip() para calcular produtos."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "quantidades": [4, 6, 3],
+        "pesos": [5, 2, 10],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else_and = any(
-        isinstance(no, ast.If)
-        and len(no.orelse) > 0
-        and isinstance(no.test, ast.BoolOp)
-        and isinstance(no.test.op, ast.And)
-        for no in ast.walk(arvore)
-    )
-    ok = env.get("dentro_faixa7")
-    if tem_if_else_and and isinstance(ok, bool) and ok is True:
-        return None
-    if not tem_if_else_and:
-        return "Use if e else com uma condição and para testar faixa e definir dentro_faixa7."
-    return "A variável dentro_faixa7 deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule [q * p for q, p in zip(quantidades, pesos)] e exiba a lista com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "quantidades": [4, 6, 3],
+        "pesos": [5, 2, 10],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a soma dos produtos (sum(q * p for q, p in zip(quantidades, pesos))) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 203,
-    "titulo": "Faixa Fechada com if / else",
-    "conceito_logica": "Validação de intervalo numérico com and dentro de if / else",
-    "boas_vindas_aria": "Na Fase 203 você testa se um valor está dentro de uma faixa usando and dentro de if / else.",
+    "titulo": "Produto Ponderado",
+    "conceito_logica": "Multiplicar pares de listas com zip() e somar resultados ponderados",
+    "boas_vindas_aria": "Fase 203: multiplicar quantidade por peso em cada posição e somar tudo é a base de totais ponderados.",
     "missoes": [
         {
-            "titulo": "Confirmar dentro_faixa7 = True com if/else e and",
-            "objetivo": "Use if e else com and para deixar dentro_faixa7 = True.",
+            "titulo": "Gerar lista de produtos q * p com zip(quantidades, pesos)",
+            "objetivo": "Use print([q * p for q, p in zip(quantidades, pesos)]) para exibir cada produto.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Intervalo com and",
-                    "paragrafos": [
-                        "Para checar se um número está entre dois limites, combinamos a comparação inferior e a superior com and.",
-                        "O else trata o caso em que o valor fica fora do intervalo.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina um valor dentro da faixa, use if e else com and e deixe dentro_faixa7 = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Desempacotar q, p em zip(quantidades, pesos) permite calcular q * p para cada par correspondente."]},
+                {"titulo": "História e contexto", "paragrafos": ["Multiplique quantidades = [4, 6, 3] por pesos = [5, 2, 10] posição por posição."]},
+                {"titulo": "Exemplo neutro", "exemplo": "a = [2, 3]\nb = [4, 5]\nprint([x * y for x, y in zip(a, b)])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [q * p for q, p in zip(quantidades, pesos)] com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else com and."],
-                ["Resultado", "dentro_faixa7 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Produtos par a par calculados! Energia atual: {energia}.",
+            "dicas": ["Escreva print([q * p for q, p in zip(quantidades, pesos)])."],
+        },
+        {
+            "titulo": "Somar todos os produtos q * p com sum() e zip()",
+            "objetivo": "Use print(sum(q * p for q, p in zip(quantidades, pesos))) para exibir o total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar sum() sobre q * p para q, p in zip(...) soma todos os produtos em uma única expressão."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule o total ponderado somando q * p para todos os pares."]},
+                {"titulo": "Exemplo neutro", "exemplo": "a = [2, 3]\nb = [4, 5]\nprint(sum(x * y for x, y in zip(a, b)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(q * p for q, p in zip(quantidades, pesos)) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Faixa fechada validada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie sinal = 35.",
-                "Use if sinal >= 20 and sinal <= 50: dentro_faixa7 = True else: dentro_faixa7 = False.",
-                "35 está entre 20 e 50.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Total ponderado calculado! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(q * p for q, p in zip(quantidades, pesos)))."],
+        },
     ],
 }

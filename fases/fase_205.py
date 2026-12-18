@@ -1,71 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 205 — Cidade 05 | Conceito: sequência decrescente com passo negativo em range()."""
-import ast
+"""Fase 205 — Aplicar all() e any() sobre os valores de um dicionário."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "checks": {"energia": True, "rede": True, "sensores": True},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_range_3 = any(
-        isinstance(no, ast.Call)
-        and isinstance(no.func, ast.Name)
-        and no.func.id == "range"
-        and len(no.args) == 3
-        for no in ast.walk(arvore)
-    )
-    soma = env.get("soma_regressiva7")
-    if tem_for and tem_range_3 and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 12:
-        return None
-    if not (tem_for and tem_range_3):
-        return "Use for com range(inicio, fim, passo) de 3 argumentos para calcular soma_regressiva7."
-    return "Faça soma_regressiva7 chegar a pelo menos 12."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique se todos os valores de checks são True usando all(checks.values()) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "checks": {"energia": True, "rede": False, "sensores": False},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique se algum valor de checks é True usando any(checks.values()) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 205,
-    "titulo": "Sequência Decrescente em range()",
-    "conceito_logica": "Contagem regressiva com passo negativo em for e range()",
-    "boas_vindas_aria": "Na Fase 205 você percorre uma sequência decrescente com range() de 3 argumentos e soma em soma_regressiva7.",
+    "titulo": "Painel de Checagens",
+    "conceito_logica": "Avaliar dicionários booleanos com all(d.values()) e any(d.values())",
+    "boas_vindas_aria": "Fase 205: all(d.values()) confirma se todos os sistemas estão prontos; any(d.values()) indica se há pelo menos um ativo.",
     "missoes": [
         {
-            "titulo": "Acumular soma_regressiva7 >= 12 em ordem decrescente",
-            "objetivo": "Use for com range() de 3 argumentos e deixe soma_regressiva7 >= 12.",
+            "titulo": "Confirmar se todos os itens de checks estão True com all()",
+            "objetivo": "Use print(all(checks.values())) para exibir True ou False.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Passo negativo em range()",
-                    "paragrafos": [
-                        "Quando o terceiro argumento de range() é negativo (como -1), a contagem caminha de um número maior para um menor.",
-                        "Lembre-se de que o limite final não é incluído na sequência.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_regressiva7 = 0, use for com range() decrescente de 3 argumentos e acumule >= 12.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar checks.values() para all() retorna True apenas quando todos os valores do dicionário são verdadeiros."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique se todos os subsistemas em checks estão prontos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'st = {"a": True, "b": True}\nprint(all(st.values()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba all(checks.values()) usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Use for com range() de 3 argumentos."],
-                ["Meta", "soma_regressiva7 >= 12."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Checagem universal com all() concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(all(checks.values()))."],
+        },
+        {
+            "titulo": "Verificar se algum item de checks está True com any()",
+            "objetivo": "Use print(any(checks.values())) para exibir True ou False.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar checks.values() para any() retorna True se ao menos um valor do dicionário for verdadeiro."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confira se existe pelo menos um subsistema ativo em checks."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'st = {"a": True, "b": False}\nprint(any(st.values()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba any(checks.values()) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Sequência decrescente concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_regressiva7 = 0.",
-                "Use for n in range(6, 1, -1): e dentro faça soma_regressiva7 += n.",
-                "6 + 5 + 4 + 3 + 2 resulta em 20 (>= 12).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Checagem de existência com any() concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(any(checks.values()))."],
+        },
     ],
 }

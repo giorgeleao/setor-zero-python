@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 213 — Cidade 05 | Conceito: acumular com += 6 em laço while até >= 24."""
-import ast
+"""Fase 213 — Separar e unir tokens de texto com split() e join()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "comando": "ATIVAR SETOR 05"}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    carga = env.get("carga_while7")
-    if tem_while and isinstance(carga, (int, float)) and not isinstance(carga, bool) and carga >= 24:
-        return None
-    if not tem_while:
-        return "Use um laço while para acumular carga_while7."
-    return "A variável carga_while7 deve atingir >= 24."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Divida comando com comando.split() e exiba a lista de partes com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "comando": "ATIVAR SETOR 05"}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Una as partes de comando.split() com '-' usando '-'.join(...) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 213,
-    "titulo": "Acumulador em Saltos de 6 com while",
-    "conceito_logica": "Incremento por salto fixo (+= 6) em repetição while",
-    "boas_vindas_aria": "Na Fase 213 você soma de 6 em 6 dentro de um while até carga_while7 atingir pelo menos 24.",
+    "titulo": "Tokens de Comando",
+    "conceito_logica": "Quebrar strings em palavras com split() e recombinar separadores com join()",
+    "boas_vindas_aria": "Fase 213: split() fatia o texto em palavras e join() monta o formato padronizado de saída.",
     "missoes": [
         {
-            "titulo": "Elevar carga_while7 >= 24 com while",
-            "objetivo": "Use while e some até carga_while7 >= 24.",
+            "titulo": "Separar comando em palavras com comando.split()",
+            "objetivo": "Use print(comando.split()) para exibir a lista de palavras.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Saltos de 6 em while",
-                    "paragrafos": [
-                        "Usar += 6 dentro de um while faz o valor avançar em degraus de 6 unidades.",
-                        "Verifique a condição do while para parar quando alcançar a meta.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie carga_while7 = 0, use while e some até carga_while7 >= 24.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método .split() sem argumentos separa a string pelos espaços em branco e devolve uma lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Quebre comando = \"ATIVAR SETOR 05\" em suas palavras."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'frase = "MODO SEGURO ON"\nprint(frase.split())'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba comando.split() usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Meta", "carga_while7 >= 24."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Comando dividido em lista de palavras! Energia atual: {energia}.",
+            "dicas": ["Escreva print(comando.split())."],
+        },
+        {
+            "titulo": "Unir palavras de comando.split() com '-'",
+            "objetivo": "Use print(\"-\".join(comando.split())) para exibir as palavras ligadas por '-'.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método \"-\".join(lista) junta os elementos de uma lista de strings usando \"-\" como separador."]},
+                {"titulo": "História e contexto", "paragrafos": ["Junte as palavras de comando separando por \"-\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'frase = "MODO SEGURO ON"\nprint("-".join(frase.split()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba \"-\".join(comando.split()) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Acumulador em saltos de 6 concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com carga_while7 = 0.",
-                "Use while carga_while7 < 24: e dentro faça carga_while7 += 6.",
-                "0 -> 6 -> 12 -> 18 -> 24.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Palavras unidas com separador '-'! Energia atual: {energia}.",
+            "dicas": ["Escreva print(\"-\".join(comando.split()))."],
+        },
     ],
 }

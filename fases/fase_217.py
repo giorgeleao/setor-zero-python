@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 217 — Cidade 05 | Conceito: função com return combinando multiplicação e soma."""
-import ast
+"""Fase 217 — Usar função predicado (retorna bool) em compreensões de lista."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "numeros": [12, 25, 38, 41, 50]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(m, ast.BinOp) and isinstance(m.op, ast.Mult) for m in ast.walk(no))
-        and any(isinstance(a, ast.BinOp) and isinstance(a.op, ast.Add) for a in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 20:
-        return None
-    if not tem_func_ret:
-        return "Crie uma função com def que combine * e + e devolva com return."
-    return "Chame a função para que resultado seja >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função eh_par(n) retornando (n % 2 == 0) e exiba [n for n in numeros if eh_par(n)] com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "numeros": [12, 25, 38, 41, 50]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use eh_par(n) dentro de sum(1 for n in numeros if eh_par(n)) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 217,
-    "titulo": "Função com Produto e Soma",
-    "conceito_logica": "Função com def e return combinando multiplicação e adição",
-    "boas_vindas_aria": "Na Fase 217 você cria uma função que combina multiplicação e soma e devolve com return.",
+    "titulo": "Função Predicado",
+    "conceito_logica": "Criar função booleana (predicado) e reutilizá-la em filtros e contagens",
+    "boas_vindas_aria": "Fase 217: funções que retornam True ou False tornam filtros e contagens mais legíveis.",
     "missoes": [
         {
-            "titulo": "Criar função com *, + e return >= 20",
-            "objetivo": "Defina função com *, + e return (>= 20) e chame a função.",
+            "titulo": "Definir eh_par(n) e filtrar números pares de numeros",
+            "objetivo": "Defina eh_par(n) retornando (n % 2 == 0) e exiba print([n for n in numeros if eh_par(n)]).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Produto + soma em função",
-                    "paragrafos": [
-                        "Encapsular uma expressão com * e + dentro de def facilita reutilizar fórmulas escalonadas.",
-                        "Chame a função para obter o retorno em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def usando * e +, retorne valor >= 20 e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Uma função predicado retorna True ou False e pode ser chamada diretamente na cláusula if de uma compreensão."]},
+                {"titulo": "História e contexto", "paragrafos": ["Filtre os números pares de numeros = [12, 25, 38, 41, 50] usando a função eh_par(n)."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def maior_dez(x):\n    return x > 10\n\nxs = [5, 12, 8, 20]\nprint([x for x in xs if maior_dez(x)])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina eh_par(n) e imprima [n for n in numeros if eh_par(n)] com print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter *, + e return."],
-                ["Resultado", "Chame a função para resultado >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pares filtrados com função predicado! Energia atual: {energia}.",
+            "dicas": ["Defina eh_par(n) retornando (n % 2 == 0) e chame print([n for n in numeros if eh_par(n)])."],
+        },
+        {
+            "titulo": "Contar quantos números em numeros satisfazem eh_par(n)",
+            "objetivo": "Use print(sum(1 for n in numeros if eh_par(n))) para exibir a contagem.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Reaproveitar eh_par(n) dentro de sum(1 for n in numeros if eh_par(n)) evita duplicar a condição."]},
+                {"titulo": "História e contexto", "paragrafos": ["Conte quantos números em numeros são pares usando eh_par(n)."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def maior_dez(x):\n    return x > 10\n\nxs = [5, 12, 8, 20]\nprint(sum(1 for x in xs if maior_dez(x)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(1 for n in numeros if eh_par(n)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função com produto e soma executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def calcular_setor7(): return 6 * 4 + 2.",
-                "Fora da função, chame calcular_setor7().",
-                "6 * 4 + 2 devolve 26 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Contagem com função predicado concluída! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(1 for n in numeros if eh_par(n)))."],
+        },
     ],
 }

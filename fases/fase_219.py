@@ -1,69 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 219 — Cidade 05 | Conceito: classificação em três faixas com if / elif / else."""
-import ast
+"""Fase 219 — Calcular interseção (&) e diferença (-) entre conjuntos."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "ativos": {"N1", "N2", "N3"},
+        "seguros": {"N2", "N3", "N4"},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_elif = any(
-        isinstance(no, ast.If)
-        and len(no.orelse) == 1
-        and isinstance(no.orelse[0], ast.If)
-        for no in ast.walk(arvore)
-    )
-    faixa = env.get("classificacao_setor7")
-    if tem_elif and isinstance(faixa, str) and len(faixa.strip()) > 0:
-        return None
-    if not tem_elif:
-        return "Use if e elif (com else) para definir classificacao_setor7."
-    return "Defina classificacao_setor7 como um texto não vazio."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba a interseção ativos & seguros usando print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "ativos": {"N1", "N2", "N3"},
+        "seguros": {"N2", "N3", "N4"},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba os itens que estão em ativos mas não em seguros (ativos - seguros) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 219,
-    "titulo": "Três Faixas na Cidade 05",
-    "conceito_logica": "Decisão encadeada com if / elif / else na Cidade 05",
-    "boas_vindas_aria": "Na Fase 219 você classifica o sinal em três faixas usando if, elif e else.",
+    "titulo": "Interseção e Diferença",
+    "conceito_logica": "Aplicar operações de conjunto (& para interseção e - para diferença)",
+    "boas_vindas_aria": "Fase 219: & mostra o que aparece em ambos os conjuntos; - mostra o que sobra no primeiro.",
     "missoes": [
         {
-            "titulo": "Definir classificacao_setor7 com if / elif / else",
-            "objetivo": "Use if e elif (com else) para definir classificacao_setor7 como texto.",
+            "titulo": "Exibir interseção entre ativos e seguros com ativos & seguros",
+            "objetivo": "Use print(ativos & seguros) para mostrar os elementos comuns.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Encadeamento com elif",
-                    "paragrafos": [
-                        "O elif avalia uma segunda condição apenas quando o if inicial não se cumpre.",
-                        "O else define o resultado para o restante dos valores.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina uma variável numérica, use if / elif / else e atribua classificacao_setor7 (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O operador & entre conjuntos retorna apenas os elementos presentes nos dois conjuntos ao mesmo tempo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Compare ativos = {\"N1\", \"N2\", \"N3\"} e seguros = {\"N2\", \"N3\", \"N4\"} para achar os comuns."]},
+                {"titulo": "Exemplo neutro", "exemplo": 's1 = {"A", "B"}\ns2 = {"B", "C"}\nprint(s1 & s2)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba ativos & seguros usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e elif (e else)."],
-                ["Variável", "classificacao_setor7 deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Interseção de conjuntos exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(ativos & seguros)."],
+        },
+        {
+            "titulo": "Exibir diferença ativos - seguros",
+            "objetivo": "Use print(ativos - seguros) para mostrar o que está em ativos e não em seguros.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["O operador - entre conjuntos remove do primeiro conjunto tudo que também pertence ao segundo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Identifique quais elementos de ativos não estão em seguros."]},
+                {"titulo": "Exemplo neutro", "exemplo": 's1 = {"A", "B"}\ns2 = {"B", "C"}\nprint(s1 - s2)'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba ativos - seguros usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Classificação na Cidade 05 concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Crie nivel = 65.",
-                'Use if nivel < 30: classificacao_setor7 = "inicial" elif nivel < 70: classificacao_setor7 = "estavel" else: classificacao_setor7 = "maximo".',
-                "Com nivel = 65, fica 'estavel'.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Diferença de conjuntos exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print(ativos - seguros)."],
+        },
     ],
 }

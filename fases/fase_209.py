@@ -1,65 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 209 — Cidade 05 | Conceito: contar múltiplos de 5 com % 5 == 0 em for."""
-import ast
+"""Fase 209 — Escrever funções que agregam campos de listas de dicionários."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "tarefas": [
+            {"id": "T1", "pts": 20},
+            {"id": "T2", "pts": 35},
+            {"id": "T3", "pts": 15},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    qtd = env.get("qtd_mult5")
-    if tem_for and tem_mod and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 2:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para contar múltiplos de 5 em qtd_mult5."
-    return "A variável qtd_mult5 deve ser inteira e >= 2."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que some 'pts' de uma lista de dicionários, chame com tarefas e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "tarefas": [
+            {"id": "T1", "pts": 20},
+            {"id": "T2", "pts": 35},
+            {"id": "T3", "pts": 15},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que retorne o 'id' da tarefa com maior 'pts', chame com tarefas e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 209,
-    "titulo": "Contador de Múltiplos de 5",
-    "conceito_logica": "Detecção de múltiplos de 5 (% 5 == 0) dentro de laço for",
-    "boas_vindas_aria": "Na Fase 209 você usa for e % para contar quantos múltiplos de 5 aparecem na faixa.",
+    "titulo": "Agregador em Função",
+    "conceito_logica": "Encapsular soma e busca de máximo por chave em funções sobre listas de dicionários",
+    "boas_vindas_aria": "Fase 209: encapsular a agregação de campos em funções deixa a leitura do código mais limpa.",
     "missoes": [
         {
-            "titulo": "Contar qtd_mult5 >= 2 com for e %",
-            "objetivo": "Use for e % para contar pelo menos 2 múltiplos de 5 em qtd_mult5.",
+            "titulo": "Somar 'pts' das tarefas por meio de função",
+            "objetivo": "Defina total_pts(ts) retornando sum(t.get(\"pts\", 0) for t in ts), chame com tarefas e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Múltiplos de 5",
-                    "paragrafos": [
-                        "Um número é múltiplo de 5 quando o resto da divisão por 5 é zero (n % 5 == 0).",
-                        "Some +1 em qtd_mult5 a cada múltiplo encontrado no laço.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie qtd_mult5 = 0, use for e % e conte pelo menos 2 múltiplos de 5.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Receber uma lista de dicionários em uma função permite somar um campo específico em um único ponto."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some todos os valores de \"pts\" em tarefas por meio de uma função."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def soma_v(xs):\n    return sum(x.get("v", 0) for x in xs)\n\nprint(soma_v([{"v": 10}, {"v": 20}]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina total_pts(ts), chame com tarefas e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Contador", "qtd_mult5 inteiro >= 2."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Total de 'pts' calculado por função! Energia atual: {energia}.",
+            "dicas": ["Retorne sum(t.get(\"pts\", 0) for t in ts) e imprima total_pts(tarefas)."],
+        },
+        {
+            "titulo": "Retornar 'id' da tarefa de maior 'pts' por meio de função",
+            "objetivo": "Defina maior_tarefa(ts) retornando max(ts, key=lambda t: t.get(\"pts\", 0))[\"id\"], chame com tarefas e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar max(..., key=lambda t: t.get(\"pts\", 0))[\"id\"] dentro da função retorna direto o identificador do maior item."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra o \"id\" da tarefa com maior pontuação em tarefas usando uma função."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def top_cod(xs):\n    return max(xs, key=lambda x: x.get("v", 0))["cod"]\n\nprint(top_cod([{"cod": "A", "v": 5}, {"cod": "B", "v": 15}]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina maior_tarefa(ts), chame com tarefas e exiba com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Múltiplos de 5 contados! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com qtd_mult5 = 0.",
-                "Use for n in range(1, 16): e if n % 5 == 0: qtd_mult5 += 1.",
-                "5, 10 e 15 são múltiplos de 5 (total 3).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Tarefa de maior pontuação identificada por função! Energia atual: {energia}.",
+            "dicas": ["Retorne max(ts, key=lambda t: t.get(\"pts\", 0))[\"id\"] e imprima maior_tarefa(tarefas)."],
+        },
     ],
 }

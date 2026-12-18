@@ -1,87 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 220 — Cidade 05 | Conceito: consolidar bloco 211–220 com função, laço, if e print."""
-import ast
+"""Fase 220 — Checkpoint da Cidade 05: integrar funções, filtros e métricas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "linhas": [
+            {"cod": "L1", "carga": 60, "ativa": True},
+            {"cod": "L2", "carga": 95, "ativa": True},
+            {"cod": "L3", "carga": 40, "ativa": False},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    total = env.get("energia_setor7_b")
-    if (
-        tem_func_ret
-        and tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(total, (int, float))
-        and not isinstance(total, bool)
-        and total >= 30
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not (tem_func_ret and tem_loop and tem_if):
-        return "Combine função com return (def/return), laço (for/while) e decisão if."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Exiba o resultado final com print(...)."
-    return "Faça energia_setor7_b atingir pelo menos 30."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba os 'cod' das linhas com ativa == True e carga >= 60 usando print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "linhas": [
+            {"cod": "L1", "carga": 60, "ativa": True},
+            {"cod": "L2", "carga": 95, "ativa": True},
+            {"cod": "L3", "carga": 40, "ativa": False},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some 'carga' das linhas com ativa == True e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "carga_ativa": 155, "meta": 140}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que compare carga_ativa >= meta e exiba o resultado com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 220,
-    "titulo": "Síntese da Cidade 05 II",
-    "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Na Fase 220 você consolida o bloco de 20 fases unindo função com return, repetição, decisão e print().",
+    "titulo": "Posto de Controle 05",
+    "conceito_logica": "Consolidar filtro composto, soma condicional e validação por função",
+    "boas_vindas_aria": "Fase 220: checkpoint da Cidade 05! Complete as 3 missões.",
     "missoes": [
         {
-            "titulo": "Consolidar energia_setor7_b >= 30",
-            "objetivo": "Use def + return, laço, if e print() com energia_setor7_b >= 30.",
+            "titulo": "Listar 'cod' das linhas ativas com carga >= 60",
+            "objetivo": "Use print([l[\"cod\"] for l in linhas if l[\"ativa\"] and l[\"carga\"] >= 60]) para exibir os códigos.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Síntese do bloco 211–220",
-                    "paragrafos": [
-                        "Unir função com retorno, laço, decisão e print() consolida a construção de programas estruturados.",
-                        "Confira se energia_setor7_b atinge >= 30 e imprime uma saída clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use def + return, laço e if para alcançar energia_setor7_b >= 30 e exiba com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar l[\"ativa\"] and l[\"carga\"] >= 60 no filtro seleciona apenas linhas ativas com carga suficiente."]},
+                {"titulo": "História e contexto", "paragrafos": ["Extraia os códigos das linhas que estejam ativas e tenham carga >= 60."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'recs = [{"id": "X", "ok": True, "v": 50}]\nprint([r["id"] for r in recs if r["ok"] and r["v"] >= 40])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [l[\"cod\"] for l in linhas if l[\"ativa\"] and l[\"carga\"] >= 60] com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Inclua def + return, laço (for/while), if e print()."],
-                ["Resultado", "energia_setor7_b >= 30 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Códigos das linhas ativas exibidos! Energia atual: {energia}.",
+            "dicas": ["Escreva print([l[\"cod\"] for l in linhas if l[\"ativa\"] and l[\"carga\"] >= 60])."],
+        },
+        {
+            "titulo": "Somar 'carga' das linhas ativas (ativa == True)",
+            "objetivo": "Use print(sum(l[\"carga\"] for l in linhas if l[\"ativa\"])) para exibir a carga ativa.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar l[\"carga\"] para cada item com l[\"ativa\"] calcula o total das linhas ativas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some o campo \"carga\" das linhas com ativa == True."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'recs = [{"v": 25, "ok": True}, {"v": 35, "ok": False}]\nprint(sum(r["v"] for r in recs if r["ok"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(l[\"carga\"] for l in linhas if l[\"ativa\"]) com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Bloco de 20 fases (201–220) concluído com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina energia_setor7_b = 0, use for i in range(6): e if i >= 0: energia_setor7_b += 5.",
-                "Crie uma função com def e return, chame-a e use print(energia_setor7_b).",
-                "Ao final, energia_setor7_b chega a 30.",
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Carga ativa das linhas somada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(l[\"carga\"] for l in linhas if l[\"ativa\"]))."],
+        },
+        {
+            "titulo": "Validar meta do Posto de Controle 05 com função",
+            "objetivo": "Defina uma função que compare carga_ativa >= meta e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular a comparação em uma função torna a validação clara e reutilizável."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com carga_ativa = 155 e meta = 140, valide se a meta foi atingida."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def atingiu(atual, alvo):\n    return atual >= alvo\n\nprint(atingiu(90, 80))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com carga_ativa e meta e exiba com print()."]},
             ],
-        }
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
+            "sucesso": "Posto de Controle 05 concluído! Energia atual: {energia}.",
+            "dicas": ["Defina uma função que compare carga_ativa >= meta e chame print(...) com o retorno."],
+        },
     ],
 }

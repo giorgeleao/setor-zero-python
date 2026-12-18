@@ -1,64 +1,73 @@
 # -*- coding: utf-8 -*-
-"""Fase 206 — Cidade 05 | Conceito: laço while com variável de passo."""
-import ast
+"""Fase 206 — Encadear limpeza, substituição e caixa alta em códigos."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "codigo": "  setor 05 norte  "}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    total = env.get("acumulo_passo7")
-    if tem_while and isinstance(total, (int, float)) and not isinstance(total, bool) and total >= 20:
-        return None
-    if not tem_while:
-        return "Use um laço while para acumular acumulo_passo7."
-    return "Faça acumulo_passo7 atingir pelo menos 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Limpe espaços nas bordas (.strip()), troque ' ' por '_' e deixe em maiúsculas (.upper()) exibindo com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "codigos": ["  rota 1 ", " rota 2  "],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Padronize cada item de codigos com .strip().replace(' ', '_').upper() e exiba a lista com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 206,
-    "titulo": "Passo em Variável no while",
-    "conceito_logica": "Incremento por variável de passo dentro de repetição while",
-    "boas_vindas_aria": "Na Fase 206 você usa uma variável de passo dentro de um while para acumular acumulo_passo7.",
+    "titulo": "Padronizador de Códigos",
+    "conceito_logica": "Encadear métodos de string (.strip(), .replace(), .upper()) em sequência",
+    "boas_vindas_aria": "Fase 206: encadear métodos de string transforma entradas soltas em identificadores limpos.",
     "missoes": [
         {
-            "titulo": "Elevar acumulo_passo7 >= 20 com while",
-            "objetivo": "Use while e uma variável de passo para deixar acumulo_passo7 >= 20.",
+            "titulo": "Padronizar codigo com .strip(), .replace(' ', '_') e .upper()",
+            "objetivo": "Use print(codigo.strip().replace(\" \", \"_\").upper()) para exibir o código limpo.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Passo armazenado em variável",
-                    "paragrafos": [
-                        "Guardar o tamanho do passo em uma variável facilita alterar o ritmo do avanço sem caçar números soltos no laço.",
-                        "Garanta que acumulo_passo7 chegue a pelo menos 20.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável de passo, inicie acumulo_passo7 = 0, use while e acumule >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Como cada método de string retorna uma nova string, você pode encadear .strip().replace(\" \", \"_\").upper() na mesma expressão."]},
+                {"titulo": "História e contexto", "paragrafos": ["Limpe codigo = \"  setor 05 norte  \" trocando espaços internos por \"_\" e convertendo para maiúsculas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'raw = "  zona a  "\nprint(raw.strip().replace(" ", "_").upper())'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba codigo.strip().replace(\" \", \"_\").upper() usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Meta", "acumulo_passo7 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Código padronizado com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print(codigo.strip().replace(\" \", \"_\").upper())."],
+        },
+        {
+            "titulo": "Padronizar todos os itens da lista codigos",
+            "objetivo": "Use [c.strip().replace(\" \", \"_\").upper() for c in codigos] e exiba com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar a cadeia de métodos de string em uma list comprehension padroniza toda a lista de uma vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["Padronize cada item de codigos = [\"  rota 1 \", \" rota 2  \"]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'lista = ["  p 1 ", " p 2  "]\nprint([x.strip().replace(" ", "_").upper() for x in lista])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Padronize cada item de codigos e imprima a lista com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Passo em variável concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Defina passo = 5 e acumulo_passo7 = 0.",
-                "Use while acumulo_passo7 < 20: e dentro faça acumulo_passo7 += passo.",
-                "0 -> 5 -> 10 -> 15 -> 20.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista de códigos padronizada! Energia atual: {energia}.",
+            "dicas": ["Use [c.strip().replace(\" \", \"_\").upper() for c in codigos] dentro de print()."],
+        },
     ],
 }

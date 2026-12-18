@@ -1,65 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 215 — Cidade 05 | Conceito: acumular o triplo de cada passo em laço for."""
-import ast
+"""Fase 215 — Contar ocorrências de um elemento com .count()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "estados": ["OK", "FALHA", "OK", "OK", "FALHA"],
+        "alvo": "OK",
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mult = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mult) for no in ast.walk(arvore))
-    soma = env.get("soma_triplos7")
-    if tem_for and tem_mult and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 15:
-        return None
-    if not (tem_for and tem_mult):
-        return "Use for e multiplicação (*) para somar o triplo de cada passo em soma_triplos7."
-    return "Faça soma_triplos7 chegar a pelo menos 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Conte quantas vezes alvo aparece em estados com estados.count(alvo) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "estados": ["OK", "FALHA", "OK", "OK", "FALHA"],
+        "alvo": "OK",
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Calcule a proporção estados.count(alvo) / len(estados) e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 215,
-    "titulo": "Acumulador de Triplos em for",
-    "conceito_logica": "Multiplicar o passo por 3 antes de acumular em repetição for",
-    "boas_vindas_aria": "Na Fase 215 você multiplica cada passo do for por 3 e acumula em soma_triplos7.",
+    "titulo": "Contagem Direta",
+    "conceito_logica": "Contar ocorrências com .count() e calcular proporção sobre o total",
+    "boas_vindas_aria": "Fase 215: lista.count(item) conta quantas vezes o item aparece sem exigir laço manual.",
     "missoes": [
         {
-            "titulo": "Acumular soma_triplos7 >= 15 com for e *",
-            "objetivo": "Use for e * para acumular soma_triplos7 >= 15.",
+            "titulo": "Contar quantas vezes alvo ('OK') aparece em estados",
+            "objetivo": "Use print(estados.count(alvo)) para exibir a contagem.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Soma de triplos",
-                    "paragrafos": [
-                        "Dentro de um for, multiplicar o índice atual por 3 antes de somar cria um acumulador triplicado.",
-                        "Confira o total ao final das iterações.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_triplos7 = 0, use for e * e termine com soma_triplos7 >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["O método .count(alvo) retorna o número de vezes que alvo ocorre dentro da lista."]},
+                {"titulo": "História e contexto", "paragrafos": ["Conte quantas ocorrências de alvo = \"OK\" existem em estados."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tags = ["sim", "nao", "sim"]\nprint(tags.count("sim"))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba estados.count(alvo) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e *."],
-                ["Meta", "soma_triplos7 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Ocorrências contadas com .count()! Energia atual: {energia}.",
+            "dicas": ["Escreva print(estados.count(alvo))."],
+        },
+        {
+            "titulo": "Calcular proporção estados.count(alvo) / len(estados)",
+            "objetivo": "Use print(estados.count(alvo) / len(estados)) para exibir a proporção.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Dividir estados.count(alvo) por len(estados) expressa a fração de ocorrências em relação ao total."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a proporção de \"OK\" em estados."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'tags = ["sim", "nao", "sim", "sim"]\nprint(tags.count("sim") / len(tags))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba estados.count(alvo) / len(estados) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma de triplos concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_triplos7 = 0.",
-                "Use for i in range(1, 5): e dentro faça soma_triplos7 += i * 3.",
-                "3 + 6 + 9 + 12 resulta em 30 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Proporção calculada com sucesso! Energia atual: {energia}.",
+            "dicas": ["Escreva print(estados.count(alvo) / len(estados))."],
+        },
     ],
 }
