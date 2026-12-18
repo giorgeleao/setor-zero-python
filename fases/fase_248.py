@@ -1,65 +1,74 @@
 # -*- coding: utf-8 -*-
-"""Fase 248 — Cidade 05 | Conceito: acumular valores estritamente > 4 em laço for."""
-import ast
+"""Fase 248 — Limitar valores a um teto máximo com min(x, teto)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "potencia": 135, "teto": 100}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    soma = env.get("soma_maior4_5")
-    if tem_for and tem_if and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 15:
-        return None
-    if not (tem_for and tem_if):
-        return "Use for e if para somar valores > 4 em soma_maior4_5."
-    return "A variável soma_maior4_5 deve chegar a pelo menos 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina limitar_teto(val, teto) retornando min(val, teto), chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "leituras": [60, 120, 90, 150],
+        "teto": 100,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba [min(x, teto) for x in leituras] com print() para limitar cada leitura ao teto."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 248,
-    "titulo": "Acumulador Acima de 4 em for",
-    "conceito_logica": "Filtragem estrita (> 4) com acumulador em repetição for",
-    "boas_vindas_aria": "Na Fase 248 você percorre uma faixa com for e acumula em soma_maior4_5 apenas valores > 4.",
+    "titulo": "Teto de Segurança",
+    "conceito_logica": "Aplicar limite superior usando min(valor, teto) em valores isolados e listas",
+    "boas_vindas_aria": "Fase 248: min(valor, teto) impede que um número ultrapasse o teto permitido.",
     "missoes": [
         {
-            "titulo": "Acumular soma_maior4_5 >= 15 com for e if",
-            "objetivo": "Use for e if para somar valores > 4 e deixar soma_maior4_5 >= 15.",
+            "titulo": "Criar limitar_teto(val, teto) retornando min(val, teto)",
+            "objetivo": "Defina limitar_teto(val, teto) retornando min(val, teto), chame com potencia e teto e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Filtro estrito em acumulador",
-                    "paragrafos": [
-                        "Usar > 4 dentro de um if no laço for soma apenas os valores estritamente acima de 4.",
-                        "Valores iguais a 4 ou menores ficam de fora da soma.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_maior4_5 = 0, use for e if e termine com soma_maior4_5 >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A função min(val, teto) devolve val quando val <= teto, ou teto quando val passa do limite."]},
+                {"titulo": "História e contexto", "paragrafos": ["Limite potencia = 135 ao teto = 100 usando função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def tope(n, max_v):\n    return min(n, max_v)\n\nprint(tope(85, 70))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina limitar_teto(val, teto), chame com potencia e teto e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e if."],
-                ["Meta", "soma_maior4_5 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Potência limitada ao teto por função! Energia atual: {energia}.",
+            "dicas": ["Retorne min(val, teto) e chame print(limitar_teto(potencia, teto))."],
+        },
+        {
+            "titulo": "Limitar cada item de leituras ao teto (100) com compreensão",
+            "objetivo": "Use print([min(x, teto) for x in leituras]) para exibir a lista limitada.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar min(x, teto) dentro de uma compreensão de lista limita todos os valores de uma vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique teto = 100 a cada leitura de leituras = [60, 120, 90, 150]."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [20, 50, 35]\nprint([min(x, 30) for x in xs])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [min(x, teto) for x in leituras] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Acumulador acima de 4 concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_maior4_5 = 0.",
-                "Use for n in range(1, 9): e if n > 4: soma_maior4_5 += n.",
-                "5 + 6 + 7 + 8 resulta em 26 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista limitada ao teto exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print([min(x, teto) for x in leituras])."],
+        },
     ],
 }

@@ -1,69 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 249 — Cidade 05 | Conceito: classificação em três faixas com if / elif / else."""
-import ast
+"""Fase 249 — Selecionar e somar elementos em índices pares com enumerate()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "sinais": [10, 99, 20, 88, 30]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_elif = any(
-        isinstance(no, ast.If)
-        and len(no.orelse) == 1
-        and isinstance(no.orelse[0], ast.If)
-        for no in ast.walk(arvore)
-    )
-    est = env.get("estabilidade_setor5")
-    if tem_elif and isinstance(est, str) and len(est.strip()) > 0:
-        return None
-    if not tem_elif:
-        return "Use if e elif (com else) para definir estabilidade_setor5."
-    return "Defina estabilidade_setor5 como um texto não vazio."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba [val for idx, val in enumerate(sinais) if idx % 2 == 0] com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "sinais": [10, 99, 20, 88, 30]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some os valores nos índices pares com sum(val for idx, val in enumerate(sinais) if idx % 2 == 0) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 249,
-    "titulo": "Estabilidade em Três Faixas",
-    "conceito_logica": "Decisão encadeada com if / elif / else no fechamento da Cidade 05",
-    "boas_vindas_aria": "Na Fase 249 você avalia a estabilidade da Cidade 05 em três faixas usando if, elif e else.",
+    "titulo": "Índices Pares",
+    "conceito_logica": "Filtrar e somar elementos cuja posição (índice) é par usando enumerate()",
+    "boas_vindas_aria": "Fase 249: testar idx % 2 == 0 com enumerate() isola apenas os elementos nas posições pares.",
     "missoes": [
         {
-            "titulo": "Definir estabilidade_setor5 com if / elif / else",
-            "objetivo": "Use if e elif (com else) para definir estabilidade_setor5 como texto.",
+            "titulo": "Listar valores de sinais em índices pares (idx % 2 == 0)",
+            "objetivo": "Use print([val for idx, val in enumerate(sinais) if idx % 2 == 0]) para exibir os valores.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Três níveis de estabilidade",
-                    "paragrafos": [
-                        "Encadear if, elif e else permite classificar o estado em três faixas claras antes do encerramento.",
-                        "Confira se estabilidade_setor5 recebe um texto não vazio.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina uma variável de estabilidade, use if / elif / else e atribua estabilidade_setor5 (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com enumerate(sinais), idx % 2 == 0 seleciona os elementos nos índices 0, 2, 4..."]},
+                {"titulo": "História e contexto", "paragrafos": ["Extraia de sinais = [10, 99, 20, 88, 30] os valores com índice par."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [3, 7, 5, 9]\nprint([v for i, v in enumerate(xs) if i % 2 == 0])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [val for idx, val in enumerate(sinais) if idx % 2 == 0] usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e elif (e else)."],
-                ["Variável", "estabilidade_setor5 deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Valores em índices pares listados! Energia atual: {energia}.",
+            "dicas": ["Escreva print([val for idx, val in enumerate(sinais) if idx % 2 == 0])."],
+        },
+        {
+            "titulo": "Somar valores de sinais em índices pares (idx % 2 == 0)",
+            "objetivo": "Use print(sum(val for idx, val in enumerate(sinais) if idx % 2 == 0)) para exibir a soma.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar a expressão filtrada para sum() soma apenas os elementos das posições pares."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma dos valores nos índices pares de sinais."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [3, 7, 5, 9]\nprint(sum(v for i, v in enumerate(xs) if i % 2 == 0))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(val for idx, val in enumerate(sinais) if idx % 2 == 0) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Estabilidade da Cidade 05 avaliada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie indice = 85.",
-                'Use if indice < 40: estabilidade_setor5 = "instavel" elif indice < 75: estabilidade_setor5 = "moderada" else: estabilidade_setor5 = "estavel".',
-                "Com indice = 85, fica 'estavel'.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma dos índices pares calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(val for idx, val in enumerate(sinais) if idx % 2 == 0))."],
+        },
     ],
 }

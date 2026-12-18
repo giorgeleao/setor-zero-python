@@ -1,70 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 247 — Cidade 05 | Conceito: função com return combinando potência (**) e soma (+)."""
-import ast
+"""Fase 247 — Ordenar strings pelo tamanho com key=len."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotulos": ["Norte", "Leste", "Oeste", "Sul"],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(p, ast.BinOp) and isinstance(p.op, ast.Pow) for p in ast.walk(no))
-        and any(isinstance(a, ast.BinOp) and isinstance(a.op, ast.Add) for a in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 20:
-        return None
-    if not tem_func_ret:
-        return "Crie uma função com def que combine ** e + e devolva com return."
-    return "Chame a função para que resultado seja >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene rotulos pelo tamanho com sorted(rotulos, key=len) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotulos": ["Norte", "Leste", "Oeste", "Sul"],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba o primeiro item de sorted(rotulos, key=len) (menor tamanho) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 247,
-    "titulo": "Função com Potência e Soma",
-    "conceito_logica": "Função com def e return combinando exponenciação (**) e adição (+)",
-    "boas_vindas_aria": "Na Fase 247 você cria uma função que combina potência (**) e soma (+) e devolve com return.",
+    "titulo": "Ordenar por Tamanho",
+    "conceito_logica": "Ordenar palavras pelo número de caracteres usando key=len",
+    "boas_vindas_aria": "Fase 247: key=len ordena as palavras da mais curta para a mais longa.",
     "missoes": [
         {
-            "titulo": "Criar função com **, + e return >= 20",
-            "objetivo": "Defina função com **, + e return (>= 20) e chame a função.",
+            "titulo": "Ordenar rotulos pelo tamanho com sorted(rotulos, key=len)",
+            "objetivo": "Use print(sorted(rotulos, key=len)) para exibir os rótulos ordenados por tamanho.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: ** e + dentro de def",
-                    "paragrafos": [
-                        "Encapsular uma potência somada a um reforço dentro de def permite calcular valores escalonados.",
-                        "Chame a função para obter o retorno em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def usando ** e +, retorne valor >= 20 e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar key=len faz sorted() comparar cada palavra pelo seu comprimento (len(palavra))."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ordene rotulos = [\"Norte\", \"Leste\", \"Oeste\", \"Sul\"] do menor para o maior tamanho."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'palavras = ["sol", "estrela", "lua"]\nprint(sorted(palavras, key=len))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(rotulos, key=len) usando print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter **, + e return."],
-                ["Resultado", "Chame a função para resultado >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Rótulos ordenados por tamanho! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(rotulos, key=len))."],
+        },
+        {
+            "titulo": "Exibir o rótulo mais curto com sorted(rotulos, key=len)[0]",
+            "objetivo": "Use print(sorted(rotulos, key=len)[0]) para exibir o menor rótulo.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Pegar o índice [0] após sorted(rotulos, key=len) devolve o rótulo mais curto."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre o rótulo de menor tamanho em rotulos."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'palavras = ["sol", "estrela", "lua"]\nprint(sorted(palavras, key=len)[0])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(rotulos, key=len)[0] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função com potência e soma executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def pulso_potencia5(): return 4 ** 2 + 5.",
-                "Fora da função, chame pulso_potencia5().",
-                "16 + 5 devolve 21 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Rótulo mais curto exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(rotulos, key=len)[0])."],
+        },
     ],
 }
