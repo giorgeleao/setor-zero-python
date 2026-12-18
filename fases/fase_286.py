@@ -1,64 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 286 — Cidade 06 | Conceito: subtração entre valores com piso >= 18."""
-import ast
+"""Fase 286 — Agregar valores de tuplas (codigo, pts, ativo) com filtro."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "tarefas": [("T1", 20, True), ("T2", 45, False), ("T3", 30, True)],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_sub = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub) for no in ast.walk(arvore))
-    dif = env.get("diferenca_meta6")
-    if tem_sub and isinstance(dif, (int, float)) and not isinstance(dif, bool) and dif >= 18:
-        return None
-    if not tem_sub:
-        return "Use subtração (-) para calcular diferenca_meta6."
-    return "A variável diferenca_meta6 deve ser >= 18."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some pts das tarefas ativas com sum(pts for _, pts, ok in tarefas if ok) e print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "tarefas": [("T1", 20, True), ("T2", 45, False), ("T3", 30, True)],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba [cod for cod, _, ok in tarefas if ok] com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 286,
-    "titulo": "Diferença Com Piso 18 (-)",
-    "conceito_logica": "Subtração entre dois valores com validação de resultado >= 18",
-    "boas_vindas_aria": "Na Fase 286 você calcula diferenca_meta6 usando subtração (-) com resultado >= 18.",
+    "titulo": "Tarefas Ativas",
+    "conceito_logica": "Desempacotar tuplas triplas (cod, pts, ok) para somar e listar ativos",
+    "boas_vindas_aria": "Fase 286: desempacotar (_, pts, ok) torna o filtro por estado booleano direto e legível.",
     "missoes": [
         {
-            "titulo": "Calcular diferenca_meta6 >= 18 com -",
-            "objetivo": "Use subtração (-) para obter diferenca_meta6 >= 18.",
+            "titulo": "Somar pontos das tarefas ativas (ok == True)",
+            "objetivo": "Use print(sum(pts for _, pts, ok in tarefas if ok)) para exibir a soma.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Piso de diferença em 18",
-                    "paragrafos": [
-                        "Subtrair dois valores mede a folga disponível; garantir >= 18 assegura margem ampla na Cidade 06.",
-                        "Confira se diferenca_meta6 chega a pelo menos 18.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina dois valores e calcule diferenca_meta6 com - resultando em >= 18.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Em (_, pts, ok), o filtro if ok soma apenas os pontos das tarefas concluídas ou ativas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some os pontos das tarefas ativas em tarefas = [(\"T1\", 20, True), (\"T2\", 45, False), (\"T3\", 30, True)]."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ts = [("A", 5, True), ("B", 9, False)]\nprint(sum(p for _, p, ok in ts if ok))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(pts for _, pts, ok in tarefas if ok) usando print()."]},
             ],
-            "regras_ast": [
-                ["Operação", "Use subtração (-)."],
-                ["Resultado", "diferenca_meta6 >= 18."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pontos das tarefas ativas somados! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(pts for _, pts, ok in tarefas if ok))."],
+        },
+        {
+            "titulo": "Listar códigos das tarefas ativas (ok == True)",
+            "objetivo": "Use print([cod for cod, _, ok in tarefas if ok]) para exibir os códigos.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Selecionar cod quando ok é verdadeiro extrai apenas os identificadores ativos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre os códigos das tarefas ativas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'ts = [("A", 5, True), ("B", 9, False)]\nprint([c for c, _, ok in ts if ok])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [cod for cod, _, ok in tarefas if ok] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Diferença com piso 18 calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie pico = 60 e base = 35.",
-                "Calcule diferenca_meta6 = pico - base.",
-                "60 - 35 resulta em 25 (>= 18).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Códigos das tarefas ativas listados! Energia atual: {energia}.",
+            "dicas": ["Escreva print([cod for cod, _, ok in tarefas if ok])."],
+        },
     ],
 }

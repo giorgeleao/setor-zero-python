@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 293 — Cidade 06 | Conceito: laço while acumulando com += 6 até >= 24."""
-import ast
+"""Fase 293 — Contar elementos acima de um limiar por meio de função."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [20, 75, 40, 90, 60], "limiar": 60}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    carga = env.get("carga_while6_e")
-    if tem_while and isinstance(carga, (int, float)) and not isinstance(carga, bool) and carga >= 24:
-        return None
-    if not tem_while:
-        return "Use um laço while para acumular carga_while6_e."
-    return "A variável carga_while6_e deve atingir >= 24."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina contar_acima(xs, lim) retornando sum(1 for x in xs if x >= lim), chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [20, 75, 40, 90, 60], "limiar": 60}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Verifique contar_acima(leituras, limiar) >= 2 e exiba True ou False com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 293,
-    "titulo": "Acumulador em Saltos de 6 no Setor 6",
-    "conceito_logica": "Incremento por salto fixo (+= 6) em repetição while",
-    "boas_vindas_aria": "Na Fase 293 você soma de 6 em 6 dentro de um while até carga_while6_e atingir pelo menos 24.",
+    "titulo": "Contador por Limiar",
+    "conceito_logica": "Encapsular contagem condicional em função e validar quorum",
+    "boas_vindas_aria": "Fase 293: contar_acima() mede quantos sensores atingiram o limiar antes de aprovar o lote.",
     "missoes": [
         {
-            "titulo": "Elevar carga_while6_e >= 24 com while",
-            "objetivo": "Use while e some até carga_while6_e >= 24.",
+            "titulo": "Criar contar_acima(xs, lim) e aplicar em leituras e limiar (60)",
+            "objetivo": "Defina contar_acima(xs, lim) retornando sum(1 for x in xs if x >= lim), chame e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Saltos de 6 no Setor 6",
-                    "paragrafos": [
-                        "Usar += 6 dentro de um while faz o acumulador avançar em degraus maiores de 6 unidades.",
-                        "Verifique a condição do while para parar quando atingir >= 24.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie carga_while6_e = 0, use while e some até carga_while6_e >= 24.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A expressão sum(1 for x in xs if x >= lim) dentro de contar_acima() conta quantos itens passam do corte."]},
+                {"titulo": "História e contexto", "paragrafos": ["Conte quantas leituras em [20, 75, 40, 90, 60] são >= limiar = 60."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def qtd_acima(nums, corte):\n    return sum(1 for n in nums if n >= corte)\n\nprint(qtd_acima([10, 25, 30], 20))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina contar_acima(xs, lim), chame com leituras e limiar e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Meta", "carga_while6_e >= 24."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Contagem por limiar executada! Energia atual: {energia}.",
+            "dicas": ["Retorne sum(1 for x in xs if x >= lim) e chame print(contar_acima(leituras, limiar))."],
+        },
+        {
+            "titulo": "Verificar se contar_acima(leituras, limiar) >= 2",
+            "objetivo": "Use print(contar_acima(leituras, limiar) >= 2) para exibir True ou False.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Comparar o retorno de contar_acima() com um quórum mínimo valida se o lote tem cobertura suficiente."]},
+                {"titulo": "História e contexto", "paragrafos": ["Confira se há pelo menos 2 leituras acima do limiar."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def qtd_acima(nums, corte):\n    return sum(1 for n in nums if n >= corte)\n\nprint(qtd_acima([10, 25, 30], 20) >= 2)"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba contar_acima(leituras, limiar) >= 2 usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Acumulador em saltos de 6 concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com carga_while6_e = 0.",
-                "Use while carga_while6_e < 24: e dentro faça carga_while6_e += 6.",
-                "0 -> 6 -> 12 -> 18 -> 24.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Quórum de leituras validado! Energia atual: {energia}.",
+            "dicas": ["Escreva print(contar_acima(leituras, limiar) >= 2)."],
+        },
     ],
 }

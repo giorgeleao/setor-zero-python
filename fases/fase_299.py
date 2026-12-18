@@ -1,69 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 299 — Cidade 06 | Conceito: classificação em três faixas com if / elif / else."""
-import ast
+"""Fase 299 — Pré-portal da Cidade 06: validar prontidão com funções e all()."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "checks": [
+            {"nome": "rede", "ok": True},
+            {"nome": "dados", "ok": True},
+            {"nome": "energia", "ok": True},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_elif = any(
-        isinstance(no, ast.If)
-        and len(no.orelse) == 1
-        and isinstance(no.orelse[0], ast.If)
-        for no in ast.walk(arvore)
-    )
-    est = env.get("estabilidade_setor6")
-    if tem_elif and isinstance(est, str) and len(est.strip()) > 0:
-        return None
-    if not tem_elif:
-        return "Use if e elif (com else) para definir estabilidade_setor6."
-    return "Defina estabilidade_setor6 como um texto não vazio."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina prontidao_ok(itens) retornando all(c['ok'] for c in itens), chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "checks": [
+            {"nome": "rede", "ok": True},
+            {"nome": "dados", "ok": True},
+            {"nome": "energia", "ok": True},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba [c['nome'] for c in checks if c['ok']] com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 299,
-    "titulo": "Estabilidade em Três Faixas no Setor 6",
-    "conceito_logica": "Decisão encadeada com if / elif / else no fechamento da Cidade 06",
-    "boas_vindas_aria": "Na Fase 299 você avalia a estabilidade da Cidade 06 em três faixas usando if, elif e else.",
+    "titulo": "Pré-Portal 06",
+    "conceito_logica": "Encapsular verificação de prontidão com all() e listar checagens aprovadas",
+    "boas_vindas_aria": "Fase 299: última etapa antes do portal da Cidade 06! Confirme a prontidão.",
     "missoes": [
         {
-            "titulo": "Definir estabilidade_setor6 com if / elif / else",
-            "objetivo": "Use if e elif (com else) para definir estabilidade_setor6 como texto.",
+            "titulo": "Criar prontidao_ok(itens) usando all(c['ok'] for c in itens)",
+            "objetivo": "Defina prontidao_ok(itens) retornando all(c[\"ok\"] for c in itens), chame com checks e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Três níveis de estabilidade no Setor 6",
-                    "paragrafos": [
-                        "Encadear if, elif e else permite classificar o estado em três faixas claras antes de fechar a Cidade 06.",
-                        "Confira se estabilidade_setor6 recebe um texto não vazio.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina uma variável de estabilidade, use if / elif / else e atribua estabilidade_setor6 (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular all(c[\"ok\"] for c in itens) em uma função valida se todas as checagens passaram."]},
+                {"titulo": "História e contexto", "paragrafos": ["Verifique se todos os itens de checks estão aprovados."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def tudo_ok(xs):\n    return all(x["ok"] for x in xs)\n\nprint(tudo_ok([{"ok": True}, {"ok": True}]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina prontidao_ok(itens), chame com checks e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e elif (e else)."],
-                ["Variável", "estabilidade_setor6 deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Prontidão validada pela função! Energia atual: {energia}.",
+            "dicas": ["Retorne all(c[\"ok\"] for c in itens) e chame print(prontidao_ok(checks))."],
+        },
+        {
+            "titulo": "Listar nomes das checagens aprovadas com compreensão",
+            "objetivo": "Use print([c[\"nome\"] for c in checks if c[\"ok\"]]) para exibir os nomes.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Filtrar c[\"ok\"] na compreensão extrai o nome de cada checagem aprovada."]},
+                {"titulo": "História e contexto", "paragrafos": ["Liste os nomes das checagens aprovadas em checks."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = [{"n": "a", "ok": True}, {"n": "b", "ok": False}]\nprint([x["n"] for x in xs if x["ok"]])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [c[\"nome\"] for c in checks if c[\"ok\"]] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Estabilidade da Cidade 06 avaliada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie indice = 88.",
-                'Use if indice < 40: estabilidade_setor6 = "instavel" elif indice < 75: estabilidade_setor6 = "moderada" else: estabilidade_setor6 = "estavel".',
-                "Com indice = 88, fica 'estavel'.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Checagens aprovadas listadas! Energia atual: {energia}.",
+            "dicas": ["Escreva print([c[\"nome\"] for c in checks if c[\"ok\"]])."],
+        },
     ],
 }

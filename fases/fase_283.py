@@ -1,64 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 283 — Cidade 06 | Conceito: laço while acumulando com += 3 até >= 21."""
-import ast
+"""Fase 283 — Gerar contagens regressivas com range(inicio, fim, -passo)."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "inicio": 30, "fim": 0, "passo": 10}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_while = any(isinstance(no, ast.While) for no in ast.walk(arvore))
-    carga = env.get("carga_while6_d")
-    if tem_while and isinstance(carga, (int, float)) and not isinstance(carga, bool) and carga >= 21:
-        return None
-    if not tem_while:
-        return "Use um laço while para acumular carga_while6_d."
-    return "A variável carga_while6_d deve atingir >= 21."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba list(range(inicio, fim, -passo)) com print() para gerar a contagem regressiva."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "inicio": 30, "fim": 0, "passo": 10}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba sum(range(inicio, fim, -passo)) com print() para somar a regressão."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 283,
-    "titulo": "Acumulador em Saltos de 3 no Setor 6",
-    "conceito_logica": "Incremento por salto fixo (+= 3) em repetição while",
-    "boas_vindas_aria": "Na Fase 283 você soma de 3 em 3 dentro de um while até carga_while6_d atingir pelo menos 21.",
+    "titulo": "Contagem Regressiva",
+    "conceito_logica": "Produzir sequências decrescentes com passo negativo em range()",
+    "boas_vindas_aria": "Fase 283: um passo negativo em range(inicio, fim, -passo) desce até antes de fim.",
     "missoes": [
         {
-            "titulo": "Elevar carga_while6_d >= 21 com while",
-            "objetivo": "Use while e some até carga_while6_d >= 21.",
+            "titulo": "Gerar contagem regressiva com list(range(inicio, fim, -passo))",
+            "objetivo": "Use print(list(range(inicio, fim, -passo))) para exibir a lista.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Saltos de 3 no Setor 6",
-                    "paragrafos": [
-                        "Usar += 3 dentro de um while faz carga_while6_d subir em etapas de 3 unidades.",
-                        "Confira a condição de parada para encerrar quando alcançar >= 21.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie carga_while6_d = 0, use while e some até carga_while6_d >= 21.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Com passo negativo, range(inicio, fim, -passo) decrementa de inicio até o próximo valor maior que fim."]},
+                {"titulo": "História e contexto", "paragrafos": ["Gere a regressão de inicio = 30 até fim = 0 caindo de passo = 10."]},
+                {"titulo": "Exemplo neutro", "exemplo": "print(list(range(15, 0, -5)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba list(range(inicio, fim, -passo)) usando print()."]},
             ],
-            "regras_ast": [
-                ["Laço", "Utilize while."],
-                ["Meta", "carga_while6_d >= 21."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Contagem regressiva gerada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(list(range(inicio, fim, -passo)))."],
+        },
+        {
+            "titulo": "Somar valores da contagem regressiva com sum()",
+            "objetivo": "Use print(sum(range(inicio, fim, -passo))) para exibir a soma.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar range(inicio, fim, -passo) para sum() acumula todos os termos da regressão."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma da contagem regressiva."]},
+                {"titulo": "Exemplo neutro", "exemplo": "print(sum(range(15, 0, -5)))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(range(inicio, fim, -passo)) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Acumulador em saltos de 3 concluído! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com carga_while6_d = 0.",
-                "Use while carga_while6_d < 21: e dentro faça carga_while6_d += 3.",
-                "0 -> 3 -> 6 -> 9 -> 12 -> 15 -> 18 -> 21.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma da regressão calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(range(inicio, fim, -passo)))."],
+        },
     ],
 }

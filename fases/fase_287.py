@@ -1,70 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 287 — Cidade 06 | Conceito: função com return combinando divisão e soma."""
-import ast
+"""Fase 287 — Inverter pares chave:valor de dicionários por meio de função."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": {"R1": "Norte", "R2": "Sul"},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(d, ast.BinOp) and isinstance(d.op, (ast.Div, ast.FloorDiv)) for d in ast.walk(no))
-        and any(isinstance(a, ast.BinOp) and isinstance(a.op, ast.Add) for a in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 18:
-        return None
-    if not tem_func_ret:
-        return "Crie uma função com def que combine divisão (/ ou //) e + e devolva com return."
-    return "Chame a função para que resultado seja >= 18."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina inverter_mapa(d) retornando {v: k for k, v in d.items()}, chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": {"R1": "Norte", "R2": "Sul"},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Use inverter_mapa(rotas)['Sul'] e exiba com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 287,
-    "titulo": "Função com Divisão e Soma",
-    "conceito_logica": "Função com def e return combinando divisão e adição",
-    "boas_vindas_aria": "Na Fase 287 você cria uma função que combina divisão e soma e devolve com return.",
+    "titulo": "Mapa Invertido",
+    "conceito_logica": "Trocar chaves e valores de dicionário com dict comprehension em função",
+    "boas_vindas_aria": "Fase 287: inverter_mapa() permite buscar o código a partir do nome da região.",
     "missoes": [
         {
-            "titulo": "Criar função com divisão, + e return >= 18",
-            "objetivo": "Defina função com divisão, + e return (>= 18) e chame a função.",
+            "titulo": "Criar inverter_mapa(d) e inverter rotas",
+            "objetivo": "Defina inverter_mapa(d) retornando {v: k for k, v in d.items()}, chame com rotas e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Divisão e soma dentro de def",
-                    "paragrafos": [
-                        "Combinar divisão e soma dentro de def permite reduzir uma leitura e somar um bônus em seguida.",
-                        "Chame a função para obter o retorno em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def usando divisão e +, retorne valor >= 18 e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A compreensão {v: k for k, v in d.items()} cria um novo dicionário usando os valores originais como chaves."]},
+                {"titulo": "História e contexto", "paragrafos": ["Inverta rotas = {\"R1\": \"Norte\", \"R2\": \"Sul\"} usando função."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def trocar(m):\n    return {v: k for k, v in m.items()}\n\nprint(trocar({"A": "X"}))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina inverter_mapa(d), chame com rotas e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter divisão (/ ou //), + e return."],
-                ["Resultado", "Chame a função para resultado >= 18."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa invertido por função! Energia atual: {energia}.",
+            "dicas": ["Retorne {v: k for k, v in d.items()} e chame print(inverter_mapa(rotas))."],
+        },
+        {
+            "titulo": "Consultar inverter_mapa(rotas)['Sul']",
+            "objetivo": "Use print(inverter_mapa(rotas)[\"Sul\"]) para exibir o código associado a 'Sul'.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Consultar [\"Sul\"] no mapa invertido devolve o código correspondente à região."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra qual código corresponde a \"Sul\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'def trocar(m):\n    return {v: k for k, v in m.items()}\n\nprint(trocar({"A": "X"})["X"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba inverter_mapa(rotas)[\"Sul\"] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função com divisão e soma executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def calibrar_setor6(): return (40 / 2) + 5.",
-                "Fora da função, chame calibrar_setor6().",
-                "20 + 5 devolve 25 (>= 18).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Código de 'Sul' consultado no mapa invertido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(inverter_mapa(rotas)[\"Sul\"])."],
+        },
     ],
 }

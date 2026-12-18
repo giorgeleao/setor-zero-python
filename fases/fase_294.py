@@ -1,65 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 294 — Cidade 06 | Conceito: combinar and, or e not em expressão booleana."""
-import ast
+"""Fase 294 — Detectar diferenças exclusivas de ambos os lados com ^."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "antes": {"N1", "N2", "N3"},
+        "depois": {"N2", "N3", "N4"},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    ops = {type(no.op) for no in ast.walk(arvore) if isinstance(no, ast.BoolOp)}
-    tem_not = any(isinstance(no, ast.UnaryOp) and isinstance(no.op, ast.Not) for no in ast.walk(arvore))
-    ok = env.get("validacao_tripla6")
-    if (ast.And in ops) and (ast.Or in ops) and tem_not and isinstance(ok, bool) and ok is True:
-        return None
-    if not ((ast.And in ops) and (ast.Or in ops) and tem_not):
-        return "Use and, or e not na mesma expressão para definir validacao_tripla6."
-    return "A variável validacao_tripla6 deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba sorted(antes ^ depois) com print() para mostrar os itens exclusivos de cada lado."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "antes": {"N1", "N2", "N3"},
+        "depois": {"N2", "N3", "N4"},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba len(antes ^ depois) com print() para mostrar o total de alterações."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 294,
-    "titulo": "Combinação Tripla com and, or e not",
-    "conceito_logica": "Expressão lógica combinando and, or e not na Cidade 06",
-    "boas_vindas_aria": "Na Fase 294 você combina and, or e not para validar validacao_tripla6 na Cidade 06.",
+    "titulo": "Diferença Simétrica",
+    "conceito_logica": "Identificar elementos exclusivos de cada conjunto usando ^",
+    "boas_vindas_aria": "Fase 294: o operador ^ mantém o que mudou entre antes e depois, descartando o que ficou igual.",
     "missoes": [
         {
-            "titulo": "Validar validacao_tripla6 = True com and, or e not",
-            "objetivo": "Use and, or e not no código e deixe validacao_tripla6 = True.",
+            "titulo": "Listar elementos exclusivos de antes ou depois com sorted(antes ^ depois)",
+            "objetivo": "Use print(sorted(antes ^ depois)) para exibir os elementos alterados.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: and + or + not combinados",
-                    "paragrafos": [
-                        "Reunir and, or e not permite expressar regras compostas com precisão na Cidade 06.",
-                        "Use parênteses para deixar a ordem de avaliação bem clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use and, or e not para obter validacao_tripla6 = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A diferença simétrica antes ^ depois retorna os itens que estão em apenas um dos conjuntos."]},
+                {"titulo": "História e contexto", "paragrafos": ["Compare antes = {\"N1\", \"N2\", \"N3\"} e depois = {\"N2\", \"N3\", \"N4\"}."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'a = {"X", "Y"}\nb = {"Y", "Z"}\nprint(sorted(a ^ b))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(antes ^ depois) usando print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use and, or e not."],
-                ["Resultado", "validacao_tripla6 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Diferenças simétricas listadas! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(antes ^ depois))."],
+        },
+        {
+            "titulo": "Contar o total de alterações com len(antes ^ depois)",
+            "objetivo": "Use print(len(antes ^ depois)) para exibir a quantidade de diferenças.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar len(antes ^ depois) mede quantos elementos entraram ou saíram entre os dois estados."]},
+                {"titulo": "História e contexto", "paragrafos": ["Informe quantos itens diferem entre antes e depois."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'a = {"X", "Y"}\nb = {"Y", "Z"}\nprint(len(a ^ b))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba len(antes ^ depois) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Combinação tripla validada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina a = True, b = True e erro = False.",
-                "Escreva validacao_tripla6 = (a and (not erro)) or b.",
-                "(True and True) or True resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Total de alterações exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(len(antes ^ depois))."],
+        },
     ],
 }

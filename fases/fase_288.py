@@ -1,65 +1,84 @@
 # -*- coding: utf-8 -*-
-"""Fase 288 — Cidade 06 | Conceito: contar valores pares a partir de 4 em laço for."""
-import ast
+"""Fase 288 — Ordenar com critério primário e desempate via key=lambda."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "itens": [
+            {"cod": "I1", "pts": 50, "ordem": 2},
+            {"cod": "I2", "pts": 50, "ordem": 1},
+            {"cod": "I3", "pts": 80, "ordem": 1},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    qtd = env.get("qtd_pares4_6")
-    if tem_for and tem_mod and isinstance(qtd, int) and not isinstance(qtd, bool) and qtd >= 2:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para contar números pares em qtd_pares4_6."
-    return "A variável qtd_pares4_6 deve ser inteira e >= 2."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene com key=lambda x: (-x['pts'], x['ordem']) e exiba os 'cod' com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "itens": [
+            {"cod": "I1", "pts": 50, "ordem": 2},
+            {"cod": "I2", "pts": 50, "ordem": 1},
+            {"cod": "I3", "pts": 80, "ordem": 1},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba o 'cod' do primeiro item após ordenar por (-x['pts'], x['ordem']) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 288,
-    "titulo": "Pares a Partir de 4 no Setor 6",
-    "conceito_logica": "Contador de números pares (% 2 == 0) em faixa inicializada em 4",
-    "boas_vindas_aria": "Na Fase 288 você percorre uma faixa a partir de 4 com for e conta números pares em qtd_pares4_6.",
+    "titulo": "Desempate Ordenado",
+    "conceito_logica": "Aplicar chave composta (-pts, ordem) em sorted() para desempates",
+    "boas_vindas_aria": "Fase 288: uma tupla em key=lambda ordena pelo primeiro campo e usa o segundo para desempatar.",
     "missoes": [
         {
-            "titulo": "Contar qtd_pares4_6 >= 2 com for e %",
-            "objetivo": "Use for e % para contar pelo menos 2 números pares em qtd_pares4_6.",
+            "titulo": "Ordenar itens por (-pts, ordem) e exibir os códigos",
+            "objetivo": "Use ord = sorted(itens, key=lambda x: (-x[\"pts\"], x[\"ordem\"])) e exiba print([x[\"cod\"] for x in ord]).",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Pares a partir de 4",
-                    "paragrafos": [
-                        "Começar o range() em 4 avalia apenas valores a partir desse ponto da malha.",
-                        "Some +1 em qtd_pares4_6 cada vez que n % 2 == 0 for verdadeiro.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie qtd_pares4_6 = 0, use for e % e conte pelo menos 2 números pares.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Usar -x[\"pts\"] ordena pontos do maior para o menor; x[\"ordem\"] desempata do menor para o maior."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ordene itens priorizando maior \"pts\" e desempatando por menor \"ordem\"."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'recs = [{"id": "A", "v": 10, "o": 2}, {"id": "B", "v": 10, "o": 1}]\nord = sorted(recs, key=lambda r: (-r["v"], r["o"]))\nprint([r["id"] for r in ord])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Ordene itens com (-x[\"pts\"], x[\"ordem\"]) e imprima os \"cod\" com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Contador", "qtd_pares4_6 inteiro >= 2."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Ordenação com desempate concluída! Energia atual: {energia}.",
+            "dicas": ["Use key=lambda x: (-x[\"pts\"], x[\"ordem\"]) e imprima [x[\"cod\"] for x in ord]."],
+        },
+        {
+            "titulo": "Exibir o 'cod' do primeiro item após desempate",
+            "objetivo": "Ordene com (-x[\"pts\"], x[\"ordem\"]) e exiba print(ord[0][\"cod\"]).",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Após ordenar com chave composta, ord[0][\"cod\"] identifica o primeiro colocado."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre o código do primeiro item no ranking."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'recs = [{"id": "A", "v": 10, "o": 2}, {"id": "B", "v": 10, "o": 1}]\nord = sorted(recs, key=lambda r: (-r["v"], r["o"]))\nprint(ord[0]["id"])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Ordene itens e imprima ord[0][\"cod\"] com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Pares a partir de 4 contados! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com qtd_pares4_6 = 0.",
-                "Use for n in range(4, 11): e if n % 2 == 0: qtd_pares4_6 += 1.",
-                "4, 6, 8 e 10 são pares (total 4).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Primeiro colocado identificado! Energia atual: {energia}.",
+            "dicas": ["Monte ord com sorted(...) e chame print(ord[0][\"cod\"])."],
+        },
     ],
 }

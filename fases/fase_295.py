@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 295 — Cidade 06 | Conceito: somar múltiplos de 5 com % 5 == 0 em laço for."""
-import ast
+"""Fase 295 — Achatar listas aninhadas com compreensão em duas cláusulas for."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "grade": [[1, 2], [3, 4], [5]]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_for = any(isinstance(no, ast.For) for no in ast.walk(arvore))
-    tem_mod = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Mod) for no in ast.walk(arvore))
-    soma = env.get("soma_mult5_6")
-    if tem_for and tem_mod and isinstance(soma, (int, float)) and not isinstance(soma, bool) and soma >= 15:
-        return None
-    if not (tem_for and tem_mod):
-        return "Use for e % para somar múltiplos de 5 em soma_mult5_6."
-    return "Faça soma_mult5_6 chegar a pelo menos 15."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Achate grade com [x for linha in grade for x in linha] e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "grade": [[1, 2], [3, 4], [5]]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some todos os elementos de grade com sum(x for linha in grade for x in linha) e print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 295,
-    "titulo": "Soma de Múltiplos de 5 no Setor 6",
-    "conceito_logica": "Filtrar e somar múltiplos de 5 (% 5 == 0) em repetição for",
-    "boas_vindas_aria": "Na Fase 295 você percorre uma faixa com for e soma os múltiplos de 5 em soma_mult5_6.",
+    "titulo": "Grade Linear",
+    "conceito_logica": "Achatar listas aninhadas em uma única sequência com for encadeado",
+    "boas_vindas_aria": "Fase 295: [x for linha in grade for x in linha] reúne todas as linhas em uma lista contínua.",
     "missoes": [
         {
-            "titulo": "Acumular soma_mult5_6 >= 15 com for e %",
-            "objetivo": "Use for e % para somar múltiplos de 5 e deixar soma_mult5_6 >= 15.",
+            "titulo": "Achatar grade em lista única com compreensão",
+            "objetivo": "Use print([x for linha in grade for x in linha]) para exibir a lista achatada.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Soma de múltiplos de 5",
-                    "paragrafos": [
-                        "Testar n % 5 == 0 dentro de um for permite selecionar apenas múltiplos de 5.",
-                        "Acumule esses valores em soma_mult5_6.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Inicie soma_mult5_6 = 0, use for e % e termine com soma_mult5_6 >= 15.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Na compreensão, o primeiro for percorre cada linha e o segundo percorre cada elemento x da linha."]},
+                {"titulo": "História e contexto", "paragrafos": ["Transforme grade = [[1, 2], [3, 4], [5]] em uma única lista."]},
+                {"titulo": "Exemplo neutro", "exemplo": "m = [[2, 4], [6]]\nprint([v for l in m for v in l])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [x for linha in grade for x in linha] usando print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Use for e %."],
-                ["Meta", "soma_mult5_6 >= 15."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Grade achatada em lista única! Energia atual: {energia}.",
+            "dicas": ["Escreva print([x for linha in grade for x in linha])."],
+        },
+        {
+            "titulo": "Somar todos os elementos da grade achatada",
+            "objetivo": "Use print(sum(x for linha in grade for x in linha)) para exibir a soma total.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar a expressão encadeada para sum() soma todos os valores da grade."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma total de grade."]},
+                {"titulo": "Exemplo neutro", "exemplo": "m = [[2, 4], [6]]\nprint(sum(v for l in m for v in l))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(x for linha in grade for x in linha) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Soma de múltiplos de 5 concluída! Energia atual: {energia}.",
-            "dicas": [
-                "Comece com soma_mult5_6 = 0.",
-                "Use for n in range(1, 16): e if n % 5 == 0: soma_mult5_6 += n.",
-                "5 + 10 + 15 resulta em 30 (>= 15).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma da grade calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(x for linha in grade for x in linha))."],
+        },
     ],
 }

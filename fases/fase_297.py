@@ -1,70 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 297 — Cidade 06 | Conceito: função com return combinando potência (**) e subtração (-)."""
-import ast
+"""Fase 297 — Ordenar rótulos em ordem alfabética inversa com reverse=True."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "setores": ["Alfa", "Gama", "Beta", "Delta"]}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef)
-        and any(isinstance(p, ast.BinOp) and isinstance(p.op, ast.Pow) for p in ast.walk(no))
-        and any(isinstance(s, ast.BinOp) and isinstance(s.op, ast.Sub) for s in ast.walk(no))
-        and any(isinstance(r, ast.Return) for r in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    res = env.get("resultado")
-    if tem_func_ret and isinstance(res, (int, float)) and not isinstance(res, bool) and res >= 20:
-        return None
-    if not tem_func_ret:
-        return "Crie uma função com def que combine ** e - e devolva com return."
-    return "Chame a função para que resultado seja >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Ordene setores em ordem inversa com sorted(setores, reverse=True) e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "setores": ["Alfa", "Gama", "Beta", "Delta"]}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba o primeiro item de sorted(setores, reverse=True) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 297,
-    "titulo": "Função com Potência e Subtração",
-    "conceito_logica": "Função com def e return combinando exponenciação (**) e subtração (-)",
-    "boas_vindas_aria": "Na Fase 297 você cria uma função que combina potência (**) e subtração (-) e devolve com return.",
+    "titulo": "Ordem Z-A",
+    "conceito_logica": "Ordenar strings de Z para A com sorted(..., reverse=True)",
+    "boas_vindas_aria": "Fase 297: reverse=True também funciona em listas de texto, ordenando de Z para A.",
     "missoes": [
         {
-            "titulo": "Criar função com **, - e return >= 20",
-            "objetivo": "Defina função com **, - e return (>= 20) e chame a função.",
+            "titulo": "Ordenar setores de Z para A com sorted(setores, reverse=True)",
+            "objetivo": "Use print(sorted(setores, reverse=True)) para exibir a lista ordenada.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: ** e - dentro de def",
-                    "paragrafos": [
-                        "Encapsular uma potência subtraída por um ajuste dentro de def ajuda a calcular margens escalonadas.",
-                        "Chame a função para obter o retorno em resultado.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma função com def usando ** e -, retorne valor >= 20 e chame a função.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Passar reverse=True para sorted() inverte a ordem alfabética de uma lista de strings."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ordene setores = [\"Alfa\", \"Gama\", \"Beta\", \"Delta\"] de Z para A."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["Um", "Tres", "Dois"]\nprint(sorted(xs, reverse=True))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(setores, reverse=True) usando print()."]},
             ],
-            "regras_ast": [
-                ["Função", "def deve conter **, - e return."],
-                ["Resultado", "Chame a função para resultado >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Setores ordenados de Z para A! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(setores, reverse=True))."],
+        },
+        {
+            "titulo": "Exibir o primeiro setor na ordem Z-A",
+            "objetivo": "Use print(sorted(setores, reverse=True)[0]) para exibir o primeiro setor.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Indexar [0] após sorted(setores, reverse=True) mostra o último nome na ordem alfabética padrão."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre o primeiro setor da ordenação reversa."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'xs = ["Um", "Tres", "Dois"]\nprint(sorted(xs, reverse=True)[0])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(setores, reverse=True)[0] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Função com potência e subtração executada! Energia atual: {energia}.",
-            "dicas": [
-                "Escreva def ajuste_potencia6(): return (5 ** 2) - 3.",
-                "Fora da função, chame ajuste_potencia6().",
-                "25 - 3 devolve 22 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Primeiro setor da ordem Z-A exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(setores, reverse=True)[0])."],
+        },
     ],
 }

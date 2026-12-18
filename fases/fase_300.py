@@ -1,87 +1,113 @@
 # -*- coding: utf-8 -*-
-"""Fase 300 — Cidade 06 | Conceito: encerrar Cidade 06 unindo def/return, laço, if e print."""
-import ast
+"""Fase 300 — Portal da Cidade 06: consolidar agregações, ordenação e validação."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": [
+            {"cod": "R1", "pts": 75, "ok": True},
+            {"cod": "R2", "pts": 95, "ok": True},
+            {"cod": "R3", "pts": 35, "ok": False},
+        ],
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_func_ret = any(
-        isinstance(no, ast.FunctionDef) and any(isinstance(sub, ast.Return) for sub in ast.walk(no))
-        for no in ast.walk(arvore)
-    )
-    tem_loop = any(isinstance(no, (ast.For, ast.While)) for no in ast.walk(arvore))
-    tem_if = any(isinstance(no, ast.If) for no in ast.walk(arvore))
-    tem_print = any(
-        isinstance(no, ast.Expr)
-        and isinstance(no.value, ast.Call)
-        and isinstance(no.value.func, ast.Name)
-        and no.value.func.id == "print"
-        for no in ast.walk(arvore)
-    )
-    nucleo = env.get("nucleo_setor6_encerramento")
-    if (
-        tem_func_ret
-        and tem_loop
-        and tem_if
-        and tem_print
-        and isinstance(nucleo, (int, float))
-        and not isinstance(nucleo, bool)
-        and nucleo >= 30
-        and len(saida.strip()) > 0
-    ):
-        return None
-    if not (tem_func_ret and tem_loop and tem_if):
-        return "Combine função com return (def/return), laço (for/while) e decisão if."
-    if not tem_print or len(saida.strip()) == 0:
-        return "Exiba o encerramento da Cidade 06 com print(...)."
-    return "Faça nucleo_setor6_encerramento atingir pelo menos 30."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Some 'pts' das rotas com ok == True e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 20
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "rotas": [
+            {"cod": "R1", "pts": 75, "ok": True},
+            {"cod": "R2", "pts": 95, "ok": True},
+            {"cod": "R3", "pts": 35, "ok": False},
+        ],
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba os 'cod' das rotas com ok == True em ordem decrescente de 'pts' com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m3(ctx):
+    return {"energia": ctx.get("energia", 0), "total_ok": 170, "meta": 160}
+
+
+def _ver_m3(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina uma função que compare total_ok >= meta e exiba o resultado com print()."
+    return None
+
+
+def _ef_m3(env, ini, saida):
+    return int(ini.get("energia", 0)) + 15
 
 
 FASE = {
     "numero": 300,
-    "titulo": "Encerramento da Cidade 06 (Fase 300)",
-    "conceito_logica": "Integração de função com return, laço, decisão (if) e saída (print)",
-    "boas_vindas_aria": "Fase 300! Você encerra a Cidade 06 unindo função com return, repetição, decisão e print().",
+    "titulo": "Portal da Cidade 06",
+    "conceito_logica": "Consolidar soma condicional, ordenação decrescente por chave e função de validação",
+    "boas_vindas_aria": "Fase 300: portal de encerramento da Cidade 06! Complete as 3 missões.",
     "missoes": [
         {
-            "titulo": "Consolidar nucleo_setor6_encerramento >= 30 na Fase 300",
-            "objetivo": "Use def + return, laço, if e print() com nucleo_setor6_encerramento >= 30.",
+            "titulo": "Somar 'pts' das rotas com ok == True",
+            "objetivo": "Use print(sum(r[\"pts\"] for r in rotas if r[\"ok\"])) para exibir o total.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Fechamento completo da Cidade 06",
-                    "paragrafos": [
-                        "Encerrar a Cidade 06 reunindo função com retorno, repetição, decisão e print() consolida todo o setor.",
-                        "Verifique se nucleo_setor6_encerramento chega a >= 30 e imprime uma saída clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use def + return, laço e if para alcançar nucleo_setor6_encerramento >= 30 e exiba com print().",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar r[\"pts\"] apenas quando r[\"ok\"] é True acumula os pontos das rotas válidas."]},
+                {"titulo": "História e contexto", "paragrafos": ["Some \"pts\" das rotas com ok == True em rotas."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'recs = [{"v": 30, "ok": True}, {"v": 20, "ok": False}]\nprint(sum(r["v"] for r in recs if r["ok"]))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(r[\"pts\"] for r in rotas if r[\"ok\"]) com print()."]},
             ],
-            "regras_ast": [
-                ["Estruturas", "Inclua def + return, laço (for/while), if e print()."],
-                ["Resultado", "nucleo_setor6_encerramento >= 30 e saída não vazia."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Pontos das rotas válidas somados! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(r[\"pts\"] for r in rotas if r[\"ok\"]))."],
+        },
+        {
+            "titulo": "Listar 'cod' das rotas válidas em ordem decrescente de 'pts'",
+            "objetivo": "Ordene válidas com sorted([r for r in rotas if r[\"ok\"]], key=lambda r: r[\"pts\"], reverse=True) e exiba os 'cod' com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Combinar key=lambda r: r[\"pts\"] com reverse=True ordena as rotas válidas do maior para o menor."]},
+                {"titulo": "História e contexto", "paragrafos": ["Mostre os \"cod\" das rotas com ok == True ordenados por \"pts\" decrescente."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'recs = [{"id": "U", "v": 10, "ok": True}, {"id": "V", "v": 40, "ok": True}]\nord = sorted([r for r in recs if r["ok"]], key=lambda r: r["v"], reverse=True)\nprint([r["id"] for r in ord])'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Ordene as rotas válidas por \"pts\" (reverse=True) e imprima os \"cod\" com print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Ranking decrescente das rotas exibido! Energia atual: {energia}.",
+            "dicas": ["Filtre r[\"ok\"], ordene com key=lambda r: r[\"pts\"], reverse=True e imprima [r[\"cod\"] for r in ord]."],
+        },
+        {
+            "titulo": "Validar meta final da Cidade 06 com função",
+            "objetivo": "Defina uma função que compare total_ok >= meta e exiba o resultado com print().",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Encapsular a comparação em uma função deixa a verificação final limpa e reutilizável."]},
+                {"titulo": "História e contexto", "paragrafos": ["Com total_ok = 170 e meta = 160, valide se a meta da Cidade 06 foi atingida."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def atingiu(atual, alvo):\n    return atual >= alvo\n\nprint(atingiu(95, 80))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina a função, chame com total_ok e meta e exiba com print()."]},
+            ],
+            "inicial": _inicial_m3,
+            "verificar": _ver_m3,
+            "energia_final": _ef_m3,
             "sucesso": "Cidade 06 concluída com sucesso! Energia atual: {energia}.",
-            "dicas": [
-                "Defina nucleo_setor6_encerramento = 0, use for i in range(6): e if i >= 0: nucleo_setor6_e += 5 (nucleo_setor6_encerramento += 5).",
-                "Crie uma função com def e return, chame-a e use print(nucleo_setor6_encerramento).",
-                "Ao final, nucleo_setor6_encerramento chega a 30.",
-            ],
-        }
+            "dicas": ["Defina uma função que compare total_ok >= meta e chame print(...) com o retorno."],
+        },
     ],
 }

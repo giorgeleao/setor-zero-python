@@ -1,65 +1,70 @@
 # -*- coding: utf-8 -*-
-"""Fase 284 — Cidade 06 | Conceito: combinar or e not na Cidade 06."""
-import ast
+"""Fase 284 — Garantir piso mínimo com max(valor, piso) em funções e listas."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {"energia": ctx.get("energia", 0), "carga": 18, "piso": 25}
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_or = any(isinstance(no, ast.BoolOp) and isinstance(no.op, ast.Or) for no in ast.walk(arvore))
-    tem_not = any(isinstance(no, ast.UnaryOp) and isinstance(no.op, ast.Not) for no in ast.walk(arvore))
-    ok = env.get("rota_ativa6")
-    if tem_or and tem_not and isinstance(ok, bool) and ok is True:
-        return None
-    if not (tem_or and tem_not):
-        return "Use or e not juntos na mesma expressão para definir rota_ativa6."
-    return "A variável rota_ativa6 deve terminar com True."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Defina aplicar_piso(val, piso) retornando max(val, piso), chame e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {"energia": ctx.get("energia", 0), "leituras": [10, 40, 20, 50], "piso": 25}
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba [max(x, piso) for x in leituras] com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 284,
-    "titulo": "Combinação de or e not na Cidade 06",
-    "conceito_logica": "Expressão lógica combinando disjunção (or) e negação (not)",
-    "boas_vindas_aria": "Na Fase 284 você combina or e not para validar rota_ativa6 na Cidade 06.",
+    "titulo": "Piso de Reserva",
+    "conceito_logica": "Aplicar limite inferior com max(valor, piso) em valores e sequências",
+    "boas_vindas_aria": "Fase 284: max(val, piso) garante que nenhuma leitura fique abaixo da reserva mínima.",
     "missoes": [
         {
-            "titulo": "Validar rota_ativa6 = True com or e not",
-            "objetivo": "Use or e not no código e deixe rota_ativa6 = True.",
+            "titulo": "Criar aplicar_piso(val, piso) e aplicar em carga (18)",
+            "objetivo": "Defina aplicar_piso(val, piso) retornando max(val, piso), chame com carga, piso e exiba com print().",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: or + not no Setor 6",
-                    "paragrafos": [
-                        "Combinar or com not permite aceitar uma rota alternativa ou a ausência de bloqueio.",
-                        "Use parênteses para deixar a leitura bem clara.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Use or e not para obter rota_ativa6 = True.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["A função max(val, piso) eleva val para piso sempre que val estiver abaixo do mínimo."]},
+                {"titulo": "História e contexto", "paragrafos": ["Aplique piso = 25 sobre carga = 18 usando função."]},
+                {"titulo": "Exemplo neutro", "exemplo": "def base_min(n, min_v):\n    return max(n, min_v)\n\nprint(base_min(8, 15))"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Defina aplicar_piso(val, piso), chame com carga, piso e exiba com print()."]},
             ],
-            "regras_ast": [
-                ["Operadores", "Use or e not."],
-                ["Resultado", "rota_ativa6 deve ser True."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Piso aplicado por função! Energia atual: {energia}.",
+            "dicas": ["Retorne max(val, piso) e chame print(aplicar_piso(carga, piso))."],
+        },
+        {
+            "titulo": "Aplicar piso (25) a todas as leituras com compreensão",
+            "objetivo": "Use print([max(x, piso) for x in leituras]) para exibir a lista ajustada.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar max(x, piso) na compreensão corrige todos os valores baixos de uma só vez."]},
+                {"titulo": "História e contexto", "paragrafos": ["Ajuste leituras = [10, 40, 20, 50] para respeitar piso = 25."]},
+                {"titulo": "Exemplo neutro", "exemplo": "xs = [5, 25, 12]\nprint([max(x, 15) for x in xs])"},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba [max(x, piso) for x in leituras] usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Combinação or e not validada! Energia atual: {energia}.",
-            "dicas": [
-                "Defina alternativa = False e bloqueio = False.",
-                "Escreva rota_ativa6 = alternativa or (not bloqueio).",
-                "False or (not False) resulta em True.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Lista ajustada ao piso exibida! Energia atual: {energia}.",
+            "dicas": ["Escreva print([max(x, piso) for x in leituras])."],
+        },
     ],
 }

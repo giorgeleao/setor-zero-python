@@ -1,64 +1,78 @@
 # -*- coding: utf-8 -*-
-"""Fase 282 — Cidade 06 | Conceito: rótulo textual com > em if/else."""
-import ast
+"""Fase 282 — Filtrar entradas de dicionário com .items() e compreensão."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "carga": {"Norte": 40, "Sul": 88, "Leste": 92, "Oeste": 30},
+        "corte": 80,
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_if_else = any(isinstance(no, ast.If) and len(no.orelse) > 0 for no in ast.walk(arvore))
-    rotulo = env.get("estado_sinal6")
-    if tem_if_else and isinstance(rotulo, str) and len(rotulo.strip()) > 0:
-        return None
-    if not tem_if_else:
-        return "Use if e else para definir estado_sinal6."
-    return "Defina estado_sinal6 como um texto não vazio."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba sorted(k for k, v in carga.items() if v >= corte) com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "carga": {"Norte": 40, "Sul": 88, "Leste": 92, "Oeste": 30},
+        "corte": 80,
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba sum(v for _, v in carga.items() if v >= corte) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 282,
-    "titulo": "Rótulo com > em if / else",
-    "conceito_logica": "Decisão if / else com > definindo rótulo textual",
-    "boas_vindas_aria": "Na Fase 282 você usa if e else com > para definir estado_sinal6 como texto.",
+    "titulo": "Regiões em Pico",
+    "conceito_logica": "Selecionar chaves e somar valores de dicionário acima do corte com .items()",
+    "boas_vindas_aria": "Fase 282: .items() permite filtrar regiões pelo valor e ordenar os nomes em uma única linha.",
     "missoes": [
         {
-            "titulo": "Definir estado_sinal6 com if e else",
-            "objetivo": "Use if e else para atribuir um texto a estado_sinal6.",
+            "titulo": "Listar regiões de carga com valor >= corte (80) em ordem",
+            "objetivo": "Use print(sorted(k for k, v in carga.items() if v >= corte)) para exibir as regiões.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Comparação > em if / else",
-                    "paragrafos": [
-                        "Usar > dentro de um if / else permite escolher um texto quando o valor supera um limite.",
-                        "O else define o rótulo alternativo quando não supera.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Crie uma variável numérica, use if e else com > e defina estado_sinal6 (texto).",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Filtrar k, v in carga.items() com v >= corte e ordenar com sorted() lista as regiões em pico."]},
+                {"titulo": "História e contexto", "paragrafos": ["Identifique em carga as regiões com valor >= corte = 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"B": 50, "A": 10}\nprint(sorted(k for k, v in d.items() if v >= 30))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sorted(k for k, v in carga.items() if v >= corte) usando print()."]},
             ],
-            "regras_ast": [
-                ["Estrutura", "Use if e else."],
-                ["Variável", "estado_sinal6 deve ser texto não vazio."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Regiões em pico listadas! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sorted(k for k, v in carga.items() if v >= corte))."],
+        },
+        {
+            "titulo": "Somar valores de carga que estão >= corte (80)",
+            "objetivo": "Use print(sum(v for _, v in carga.items() if v >= corte)) para exibir a soma.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Somar v apenas quando v >= corte agrega o volume das regiões em pico."]},
+                {"titulo": "História e contexto", "paragrafos": ["Calcule a soma das cargas com valor >= 80."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"B": 50, "A": 10}\nprint(sum(v for _, v in d.items() if v >= 30))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba sum(v for _, v in carga.items() if v >= corte) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Estado do sinal definido! Energia atual: {energia}.",
-            "dicas": [
-                "Crie potencia = 80.",
-                'Use if potencia > 50: estado_sinal6 = "forte" else: estado_sinal6 = "fraco".',
-                "Com potencia = 80, estado_sinal6 fica 'forte'.",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Soma das regiões em pico calculada! Energia atual: {energia}.",
+            "dicas": ["Escreva print(sum(v for _, v in carga.items() if v >= corte))."],
+        },
     ],
 }

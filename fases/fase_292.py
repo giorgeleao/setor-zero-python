@@ -1,64 +1,76 @@
 # -*- coding: utf-8 -*-
-"""Fase 292 — Cidade 06 | Conceito: subtração entre valores com piso >= 20."""
-import ast
+"""Fase 292 — Converter valores de dicionário para percentual com dict comprehension."""
 
 
-def _inicial(ctx):
-    return {"energia": int(ctx.get("energia", 0))}
+def _inicial_m1(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "fracoes": {"Norte": 0.5, "Sul": 0.75, "Leste": 0.25},
+    }
 
 
-def _verificar(arvore, saida, env, ini):
-    tem_sub = any(isinstance(no, ast.BinOp) and isinstance(no.op, ast.Sub) for no in ast.walk(arvore))
-    dif = env.get("margem_fecho6")
-    if tem_sub and isinstance(dif, (int, float)) and not isinstance(dif, bool) and dif >= 20:
-        return None
-    if not tem_sub:
-        return "Use subtração (-) para calcular margem_fecho6."
-    return "A variável margem_fecho6 deve ser >= 20."
+def _ver_m1(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Crie {k: round(v * 100) for k, v in fracoes.items()} e exiba com print()."
+    return None
 
 
-def _energia_final(env, ini, saida):
-    return int(ini["energia"]) + 10
+def _ef_m1(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
+
+
+def _inicial_m2(ctx):
+    return {
+        "energia": ctx.get("energia", 0),
+        "fracoes": {"Norte": 0.5, "Sul": 0.75, "Leste": 0.25},
+    }
+
+
+def _ver_m2(arvore, saida, env, ini):
+    if not saida.strip():
+        return "Exiba max(round(v * 100) for v in fracoes.values()) com print()."
+    return None
+
+
+def _ef_m2(env, ini, saida):
+    return int(ini.get("energia", 0)) + 10
 
 
 FASE = {
     "numero": 292,
-    "titulo": "Margem Com Piso 20 no Setor 6",
-    "conceito_logica": "Subtração entre dois valores com validação de resultado >= 20",
-    "boas_vindas_aria": "Na Fase 292 você calcula margem_fecho6 usando subtração (-) com resultado >= 20.",
+    "titulo": "Escala Percentual",
+    "conceito_logica": "Transformar frações em percentuais arredondados com dict comprehension",
+    "boas_vindas_aria": "Fase 292: dict comprehension converte frações em percentuais prontos para leitura.",
     "missoes": [
         {
-            "titulo": "Calcular margem_fecho6 >= 20 com -",
-            "objetivo": "Use subtração (-) para obter margem_fecho6 >= 20.",
+            "titulo": "Converter fracoes para percentuais inteiros em novo dicionário",
+            "objetivo": "Use print({k: round(v * 100) for k, v in fracoes.items()}) para exibir o mapa.",
             "secoes": [
-                {
-                    "titulo": "Novo conceito: Margem mínima de 20",
-                    "paragrafos": [
-                        "Subtrair dois valores mede a folga final do setor; garantir >= 20 assegura estabilidade no fechamento.",
-                        "Confira se margem_fecho6 atinge pelo menos 20.",
-                    ],
-                },
-                {
-                    "titulo": "Meta da missão",
-                    "paragrafos": [
-                        "Defina dois valores e calcule margem_fecho6 com - resultando em >= 20.",
-                    ],
-                    "destaque": True,
-                },
+                {"titulo": "O que você vai aprender", "paragrafos": ["Multiplicar v por 100 e aplicar round() dentro de {k: ... for k, v in fracoes.items()} converte o mapa inteiro."]},
+                {"titulo": "História e contexto", "paragrafos": ["Converta fracoes = {\"Norte\": 0.5, \"Sul\": 0.75, \"Leste\": 0.25} para percentuais."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"a": 0.2, "b": 0.8}\nprint({k: round(v * 100) for k, v in d.items()})'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba {k: round(v * 100) for k, v in fracoes.items()} usando print()."]},
             ],
-            "regras_ast": [
-                ["Operação", "Use subtração (-)."],
-                ["Resultado", "margem_fecho6 >= 20."],
+            "inicial": _inicial_m1,
+            "verificar": _ver_m1,
+            "energia_final": _ef_m1,
+            "sucesso": "Mapa percentual criado! Energia atual: {energia}.",
+            "dicas": ["Escreva print({k: round(v * 100) for k, v in fracoes.items()})."],
+        },
+        {
+            "titulo": "Exibir o maior percentual arredondado de fracoes",
+            "objetivo": "Use print(max(round(v * 100) for v in fracoes.values())) para exibir o pico.",
+            "secoes": [
+                {"titulo": "O que você vai aprender", "paragrafos": ["Aplicar max() sobre a expressão geradora encontra o maior percentual sem montar dicionário extra."]},
+                {"titulo": "História e contexto", "paragrafos": ["Descubra o maior percentual entre as frações."]},
+                {"titulo": "Exemplo neutro", "exemplo": 'd = {"a": 0.2, "b": 0.8}\nprint(max(round(v * 100) for v in d.values()))'},
+                {"titulo": "Sua missão", "destaque": True, "paragrafos": ["Exiba max(round(v * 100) for v in fracoes.values()) usando print()."]},
             ],
-            "inicial": _inicial,
-            "verificar": _verificar,
-            "energia_final": _energia_final,
-            "sucesso": "Margem com piso 20 calculada! Energia atual: {energia}.",
-            "dicas": [
-                "Crie total_setor = 70 e perda = 42.",
-                "Calcule margem_fecho6 = total_setor - perda.",
-                "70 - 42 resulta em 28 (>= 20).",
-            ],
-        }
+            "inicial": _inicial_m2,
+            "verificar": _ver_m2,
+            "energia_final": _ef_m2,
+            "sucesso": "Maior percentual exibido! Energia atual: {energia}.",
+            "dicas": ["Escreva print(max(round(v * 100) for v in fracoes.values()))."],
+        },
     ],
 }
